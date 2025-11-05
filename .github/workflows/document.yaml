@@ -2,19 +2,17 @@
 ########### Workflow: Document Build and Release ###########
 ############################################################
 
-########## AUTHOR: Jan Rother
-########## DATE:   2025-03
-
 name: Build and Release PDF Document from LaTeX
 
 on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional Release Tag'
+        required: false
+        default: ''
   push:
     branches:
-      - main
-      - 'release/**'
-  pull_request:
-    branches:
-      - main
       - 'release/**'
 
 jobs:
@@ -32,7 +30,7 @@ jobs:
         id: compile_document
         uses: xu-cheng/latex-action@v3
         with:
-          root_file: main.tex
+          root_file: thesis/main.tex
           docker_image: janrother/latex-environment:latest
           pre_compile: "tlmgr update --self && tlmgr update --all && git lfs fetch --all && git lfs pull"
 
@@ -41,7 +39,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: main
-          path: out/main.pdf
+          path: thesis/out/main.pdf
           overwrite: 'true'
 
       - name: Release PDF Document
@@ -64,6 +62,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: out/main.pdf
+          asset_path: thesis/out/main.pdf
           asset_name: main.pdf
           asset_content_type: application/pdf
