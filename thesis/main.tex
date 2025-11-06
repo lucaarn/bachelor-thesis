@@ -27,7 +27,7 @@
 \input{./meta/header}									% set document header and page layout
 \input{./meta/hyphenation}								% define hyphenation rules
 
-\setcounter{chapter}{-1}								% reset chapter counter to start with 0
+%\setcounter{chapter}{-1}								% reset chapter counter to start with 0
 
 \addbibresource{literature.bib}							% import bibliography
 
@@ -44,72 +44,72 @@
 
 \begin{document}
 
-	%-------------------------------------------------------------------------------
-	% FRONT MATTER
-	%-------------------------------------------------------------------------------
+%-------------------------------------------------------------------------------
+% FRONT MATTER
+%-------------------------------------------------------------------------------
 
-	\listoftodos
-	\input{main/cover}
+\listoftodos
+\input{main/cover}
 
-	\ifbool{thesis}{
-		\input{./main/preface}
-		\input{./main/abstract}
-	}{}
+\ifbool{thesis}{
+	\input{./main/preface}
+	\input{./main/abstract}
+}{}
 
-	\input{./main/affidavit}
+\input{./main/affidavit}
 
-	\tableofcontents
+\tableofcontents
 
-	\printglossary[type=\acronymtype, title=Abkürzungsverzeichnis, style=listdotted]
-	\printglossary[type=\glsdefaulttype, title=Glossar] % style: see meta/header.tex
+\printglossary[type=\acronymtype, title=Abkürzungsverzeichnis, style=listdotted]
+\printglossary[type=\glsdefaulttype, title=Glossar] % style: see meta/header.tex
 
-	\glsresetall
+\glsresetall
 
-	%-------------------------------------------------------------------------------
-	% CONTENT
-	%-------------------------------------------------------------------------------
+%-------------------------------------------------------------------------------
+% CONTENT
+%-------------------------------------------------------------------------------
 
-	\mainmatter
-	
-	\input{./chapters/00/00_introduction-and-motivation}
-	\input{./chapters/01/00_fundamentals}
-	\input{./chapters/02/00_requirements}
-	\input{./chapters/03/00_prototype}
-	\input{./chapters/04/00_analysis}
-	% \input{./chapters/template/template}				% template for new chapters, remove from main
-	% \input{./chapters/example/example}				% example chapter, remove from main
-	\input{./chapters/99/00_ending-and-conclusion}
+\mainmatter
 
-	%---------------------------------------------------------------------------
-	% BIBLIOGRAPHY
-	%---------------------------------------------------------------------------
+\input{./chapters/01/00_introduction-and-motivation}
+\input{./chapters/02/00_fundamentals}
+\input{./chapters/03/00_requirements}
+\input{./chapters/04/00_prototype}
+\input{./chapters/05/00_analysis}
+% \input{./chapters/template/template}				% template for new chapters, remove from main
+% \input{./chapters/example/example}				% example chapter, remove from main
+\input{./chapters/99/00_ending-and-conclusion}
 
-	\clearpage\phantomsection
-	\renewcommand{\bibname}{Literaturverzeichnis}		% set bibliography title, default: Literatur
-	\addcontentsline{toc}{chapter}{Literaturverzeichnis}
-	\printbibliography
+%---------------------------------------------------------------------------
+% BIBLIOGRAPHY
+%---------------------------------------------------------------------------
 
-	\begingroup
-		\clearpage\phantomsection
-		\addcontentsline{toc}{chapter}{Abbildungsverzeichnis}
-		\listoffigures
-		%\let\clearpage\relax
-		%\let\cleardoublepage\relax
-		\clearpage\phantomsection
-		\addcontentsline{toc}{chapter}{Tabellenverzeichnis}
-		\listoftables
-	\endgroup
-	
-	\clearpage
+\clearpage\phantomsection
+\renewcommand{\bibname}{Literaturverzeichnis}		% set bibliography title, default: Literatur
+\addcontentsline{toc}{chapter}{Literaturverzeichnis}
+\printbibliography
 
-	%---------------------------------------------------------------------------
-	% APPENDIX
-	%---------------------------------------------------------------------------
+\begingroup
+\clearpage\phantomsection
+\addcontentsline{toc}{chapter}{Abbildungsverzeichnis}
+\listoffigures
+%\let\clearpage\relax
+%\let\cleardoublepage\relax
+\clearpage\phantomsection
+\addcontentsline{toc}{chapter}{Tabellenverzeichnis}
+\listoftables
+\endgroup
 
-	\appendix
-	\renewcommand{\chaptername}{Anhang}
-	\pagenumbering{Roman}
-	\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
-	\input{./chapters/AA/00_attachment}
+\clearpage
+
+%---------------------------------------------------------------------------
+% APPENDIX
+%---------------------------------------------------------------------------
+
+\appendix
+\renewcommand{\chaptername}{Anhang}
+\pagenumbering{Roman}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\input{./chapters/AA/00_attachment}
 
 \end{document}
