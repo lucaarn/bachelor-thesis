@@ -1,0 +1,19 @@
+\chapter{Testing}
+
+\begin{table}
+    \centering
+    \begin{tabulary}{\textwidth}{|L|L|L|L|}
+        \hline
+        Dimension & Metrik & Messmethode & Bewertungskriterien \\\hline
+        Performance & End-to-End-Latenz (ms) & Publisher $\rightarrow$ Broker $\rightarrow$ Subscriber & Niedrigere Latenz = besser\\
+        & Jitter (ms) & Standardabweichung der Latenzen & Stabilität der Übertragung; niedriger Jitter = besser\\\hline
+        & Paketverlust (\%) & $\frac{\text{verlorene Pakete}}{\text{gesendete Pakete}} \cdot 100$ & $\leq 0.1 \%$ für sicherheitskritische Daten, $\leq 1 \%$ für Statusmeldungen\\\hline
+        & Durchsatz (Mbit/s) & Gesamtmenge $\frac{\text{Daten}}{\text{Zeit}}$ & Höher = besser\\\hline
+
+        Skalierbarkeit & Max. Anzahl Publisher/Subscriber & Schrittweise Erhöhung bis Abbruch / Fehlerrate > Schwelle & Mehr = besser; Bewertung in Stufen\\\hline
+        & Ressourcenauslastung & CPU \& RAM der Broker / Publisher / Subscriber & $\leq 50 \%$ Auslastung bei Normalbetrieb, $\leq 80 \%$ bei Spitzenlast\\\hline
+
+        Sicherheit & Latenz \& Durchsatz mit TLS / Auth & Vergleich mit unverschlüsseltem Szenario & Performanceeinbußen quantifizieren\\\hline
+    \end{tabulary}
+    \caption{Tabelle}
+\end{table}
