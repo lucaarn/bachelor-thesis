@@ -1,0 +1,8 @@
+[project]
+name = "pubsub-experiments"
+version = "0.1.0"
+description = "Python Project for running and evaluating experiments with Publish/Subscribe-Protocols"
+requires-python = ">=3.14"
+dependencies = [
+    "paho-mqtt==2.1.0",
+]
