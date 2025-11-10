@@ -1,5 +1,6 @@
 import json
 import os
+import statistics
 import time
 from datetime import datetime
 from pathlib import Path
@@ -12,15 +13,18 @@ class MQTTSubscriber:
         # Umgebungsvariablen abrufen
         self.broker_host = os.getenv("BROKER_HOST", "localhost")
         self.broker_port = int(os.getenv("BROKER_PORT", 1883))
-        self.topic = os.getenv("TOPIC", "test/latency")
+        self.topic = os.getenv("TOPIC", "test")
+        self.message_size = int(os.getenv("MESSAGE_SIZE", 100))
         self.message_count = int(os.getenv("MESSAGE_COUNT", 1000))
+        self.publish_rate = int(os.getenv("PUBLISH_RATE", 10))
         self.qos = int(os.getenv("QOS_LEVEL", 1))
         self.experiment_name = os.getenv("EXPERIMENT_NAME", "test")
 
         # MQTT Client
+        self.client_id = f"subscriber_{datetime.now().timestamp()}"
         self.client = client.Client(
             callback_api_version=enums.CallbackAPIVersion.VERSION2,
-            client_id=f"subscriber_{datetime.now().timestamp()}",
+            client_id=self.client_id,
         )
         self.client.on_connect = self.on_connect
         self.client.on_message = self.on_message
@@ -50,19 +54,19 @@ class MQTTSubscriber:
             payload = json.loads(message.payload.decode("utf-8"))
 
             # Metriken berechnen
-            send_time = payload["timestamp"]
             sequence = payload["sequence"]
+            publisher_id = payload["publisher_id"]
+            send_time = payload["timestamp"]
             latency_ms = (receive_time - send_time) * 1000
 
             # Metriken speichern
             metric = {
                 "sequence": sequence,
+                "publisher_id": publisher_id,
+                "subscriber_id": self.client_id,
                 "timestamp_sent": send_time,
                 "timestamp_received": receive_time,
                 "latency_ms": latency_ms,
-                "message_size": len(message.payload),
-                "topic": message.topic,
-                "qos": message.qos,
             }
             self.received_messages.append(metric)
             self.received_count += 1
@@ -82,29 +86,38 @@ class MQTTSubscriber:
         self.connected = False
 
     def save_results(self):
-        """Ergebnisse als JSON speichern"""
-        results_dir = Path("/app/results")
+        """Testergebnis in Ordner als meta.json (Metadaten) und results.csv (Metriken pro Nachricht) speichern"""
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+        # Verzeichnis anlegen
+        results_dir = Path(f"/app/results/mqtt/{self.experiment_name}/{timestamp}")
         results_dir.mkdir(parents=True, exist_ok=True)
 
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"mqtt_{self.experiment_name}_{timestamp}.json"
-        filepath = results_dir / filename
+        # Jitter berechnen
+        latencies = [m["latency_ms"] for m in self.received_messages]
+        jitter = statistics.stdev(latencies) if len(latencies) > 1 else 0.0
 
-        results = {
+        # Metadaten speichern
+        filepath_meta = results_dir / "meta.json"
+        metadata = {
             "experiment": self.experiment_name,
             "protocol": "mqtt",
             "configuration": {
                 "broker": f"{self.broker_host}:{self.broker_port}",
                 "topic": self.topic,
                 "qos": self.qos,
+                "message_size": self.message_size,
+                "publish_rate": self.publish_rate,
                 "expected_messages": self.message_count,
                 "received_messages": self.received_count,
+                "packet_loss": (self.message_count - self.received_count)
+                / self.message_count
+                * 100,
+                "jitter": jitter,
             },
-            "metrics": self.received_messages,
         }
-
-        with open(filepath, "w") as f:
-            json.dump(results, f, indent=2)
+        with open(filepath_meta, "w") as f:
+            json.dump(metadata, f, indent=2)
 
     def run(self):
         try:

@@ -20,9 +20,10 @@ class MQTTPublisher:
         self.experiment_name = os.getenv("EXPERIMENT_NAME", "test")
 
         # MQTT Client
+        self.client_id = f"publisher_{datetime.now().timestamp()}"
         self.client = client.Client(
             callback_api_version=enums.CallbackAPIVersion.VERSION2,
-            client_id=f"publisher_{datetime.now().timestamp()}",
+            client_id=self.client_id,
         )
         self.client.on_connect = self.on_connect
         self.client.on_publish = self.on_publish
@@ -51,6 +52,7 @@ class MQTTPublisher:
         # Basis-Daten
         message_data = {
             "sequence": sequence_number,
+            "publisher_id": self.client_id,
             "timestamp": time.time(),
         }
 
