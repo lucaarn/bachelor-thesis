@@ -54,7 +54,9 @@
         // Additional Python Tools
         "ms-toolsai.jupyter",
         "ms-toolsai.vscode-jupyter-cell-tags",
-        "ms-toolsai.jupyter-renderers"
+        "ms-toolsai.jupyter-renderers",
+        // Makefile
+        "ms-vscode.makefile-tools"
       ]
     }
   }
