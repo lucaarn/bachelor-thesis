@@ -29,16 +29,18 @@ class MQTTPublisher:
         self.connected = False
         self.published_count = 0
 
-    def on_connect(self, client, userdata, flags, rc, properties):
-        if rc == 0:
+    def on_connect(self, client, userdata, connect_flags, reason_code, properties):
+        if reason_code == 0:
             self.connected = True
         else:
-            print(f"Connection failed with code {rc}")
+            print(f"Connection failed with code {reason_code}")
 
-    def on_publish(self, client, userdata, mid, rc, properties):
+    def on_publish(self, client, userdata, mid, reason_code, properties):
         self.published_count += 1
 
-    def on_disconnect(self, client, userdata, flags, rc, properties):
+    def on_disconnect(
+        self, client, userdata, disconnect_flags, reason_code, properties
+    ):
         self.connected = False
 
     def create_message(self, sequence_number):

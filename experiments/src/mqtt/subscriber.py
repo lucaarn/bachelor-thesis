@@ -29,21 +29,21 @@ class MQTTSubscriber:
         self.received_count = 0
         self.start_time = None
 
-    def on_connect(self, client, userdata, flags, rc, properties):
-        if rc == 0:
+    def on_connect(self, client, userdata, connect_flags, reason_code, properties):
+        if reason_code == 0:
             self.connected = True
             self.client.subscribe(self.topic, qos=self.qos)
         else:
-            print(f"Connection failed with code {rc}")
+            print(f"Connection failed with code {reason_code}")
 
-    def on_message(self, client, userdata, msg):
+    def on_message(self, client, userdata, message):
         receive_time = time.time()
 
         if self.start_time is None:
             self.start_time = receive_time
 
         try:
-            payload = json.loads(msg.payload.decode("utf-8"))
+            payload = json.loads(message.payload.decode("utf-8"))
 
             send_time = payload["timestamp"]
             sequence = payload["sequence"]
@@ -54,9 +54,9 @@ class MQTTSubscriber:
                 "timestamp_sent": send_time,
                 "timestamp_received": receive_time,
                 "latency_ms": latency_ms,
-                "message_size": len(msg.payload),
-                "topic": msg.topic,
-                "qos": msg.qos,
+                "message_size": len(message.payload),
+                "topic": message.topic,
+                "qos": message.qos,
             }
             self.received_messages.append(metric)
             self.received_count += 1
@@ -68,7 +68,9 @@ class MQTTSubscriber:
         except Exception as e:
             print(f"Error while processing the message: {e}")
 
-    def on_disconnect(self, client, userdata, flags, rc, properties):
+    def on_disconnect(
+        self, client, userdata, disconnect_flags, reason_code, properties
+    ):
         self.connected = False
 
     def save_results(self):
