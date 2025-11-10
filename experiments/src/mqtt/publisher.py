@@ -8,6 +8,7 @@ from paho.mqtt import client, enums
 
 class MQTTPublisher:
     def __init__(self):
+        # Umgebungsvariablen abrufen
         self.broker_host = os.getenv("BROKER_HOST", "localhost")
         self.broker_port = int(os.getenv("BROKER_PORT", 1883))
         self.topic = os.getenv("TOPIC", "test/latency")
@@ -18,6 +19,7 @@ class MQTTPublisher:
         self.retain = os.getenv("RETAIN_MESSAGES", "false").lower() == "true"
         self.experiment_name = os.getenv("EXPERIMENT_NAME", "test")
 
+        # MQTT Client
         self.client = client.Client(
             callback_api_version=enums.CallbackAPIVersion.VERSION2,
             client_id=f"publisher_{datetime.now().timestamp()}",
@@ -26,6 +28,7 @@ class MQTTPublisher:
         self.client.on_publish = self.on_publish
         self.client.on_disconnect = self.on_disconnect
 
+        # Metriken
         self.connected = False
         self.published_count = 0
 
@@ -44,14 +47,17 @@ class MQTTPublisher:
         self.connected = False
 
     def create_message(self, sequence_number):
+        """Erstellt Nachricht mit Sequenznummer, Zeitstempel und Payload"""
+        # Basis-Daten
         message_data = {
             "sequence": sequence_number,
             "timestamp": time.time(),
-            "experiment": self.experiment_name,
         }
 
+        # JSON serialisieren
         base_message = json.dumps(message_data)
 
+        # Auffüllen auf gewünschte Größe
         current_size = len(base_message.encode("utf-8"))
         if current_size < self.message_size:
             padding_size = self.message_size - current_size
@@ -61,9 +67,11 @@ class MQTTPublisher:
 
     def run(self):
         try:
+            # Verbindung aufbauen
             self.client.connect(self.broker_host, self.broker_port)
             self.client.loop_start()
 
+            # Auf Verbindung warten
             timeout = 10
             start = time.time()
             while not self.connected and (time.time() - start) < timeout:
@@ -72,18 +80,19 @@ class MQTTPublisher:
             if not self.connected:
                 return
 
+            # Nachricht senden
             interval = 1.0 / self.publish_rate
-            start_time = time.time()
 
             for i in range(self.message_count):
                 message = self.create_message(i)
-
-                result = self.client.publish(
+                # Nachricht publishen
+                self.client.publish(
                     topic=self.topic, payload=message, qos=self.qos, retain=self.retain
                 )
 
                 time.sleep(interval)
 
+            # Auf Ankunft aller Nachrichten vor Schließen der Verbindung warten
             time.sleep(2)
 
         except Exception as e:

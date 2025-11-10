@@ -9,6 +9,7 @@ from paho.mqtt import client, enums
 
 class MQTTSubscriber:
     def __init__(self):
+        # Umgebungsvariablen abrufen
         self.broker_host = os.getenv("BROKER_HOST", "localhost")
         self.broker_port = int(os.getenv("BROKER_PORT", 1883))
         self.topic = os.getenv("TOPIC", "test/latency")
@@ -16,6 +17,7 @@ class MQTTSubscriber:
         self.qos = int(os.getenv("QOS_LEVEL", 1))
         self.experiment_name = os.getenv("EXPERIMENT_NAME", "test")
 
+        # MQTT Client
         self.client = client.Client(
             callback_api_version=enums.CallbackAPIVersion.VERSION2,
             client_id=f"subscriber_{datetime.now().timestamp()}",
@@ -24,6 +26,7 @@ class MQTTSubscriber:
         self.client.on_message = self.on_message
         self.client.on_disconnect = self.on_disconnect
 
+        # Metriken
         self.connected = False
         self.received_messages = []
         self.received_count = 0
@@ -43,12 +46,15 @@ class MQTTSubscriber:
             self.start_time = receive_time
 
         try:
+            # Nachricht dekodieren
             payload = json.loads(message.payload.decode("utf-8"))
 
+            # Metriken berechnen
             send_time = payload["timestamp"]
             sequence = payload["sequence"]
             latency_ms = (receive_time - send_time) * 1000
 
+            # Metriken speichern
             metric = {
                 "sequence": sequence,
                 "timestamp_sent": send_time,
@@ -61,8 +67,10 @@ class MQTTSubscriber:
             self.received_messages.append(metric)
             self.received_count += 1
 
+            # Prüfung ob alle Nachrichten empfangen
             if self.received_count >= self.message_count:
                 self.save_results()
+                # Verbindung schließen
                 self.client.disconnect()
 
         except Exception as e:
@@ -74,6 +82,7 @@ class MQTTSubscriber:
         self.connected = False
 
     def save_results(self):
+        """Ergebnisse als JSON speichern"""
         results_dir = Path("/app/results")
         results_dir.mkdir(parents=True, exist_ok=True)
 
@@ -99,6 +108,7 @@ class MQTTSubscriber:
 
     def run(self):
         try:
+            # Verbindung aufbauen
             self.client.connect(self.broker_host, self.broker_port)
             self.client.loop_forever()
 
