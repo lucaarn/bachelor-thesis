@@ -18,7 +18,7 @@ RUN apt-get update && \
 
 # |--------------------- Customization --------------------|
 RUN apt-get update && \
-    apt-get install -y git && \
+    apt-get install -y git-lfs && \
     apt-get clean
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
