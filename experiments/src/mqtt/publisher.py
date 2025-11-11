@@ -56,14 +56,34 @@ class MQTTPublisher:
             "timestamp": time.time(),
         }
 
-        # JSON serialisieren
-        base_message = json.dumps(message_data)
+        def serialize(msg):
+            return json.dumps(
+                msg, separators=(",", ":"), sort_keys=True, ensure_ascii=True
+            )
 
-        # Auffüllen auf gewünschte Größe
-        current_size = len(base_message.encode("utf-8"))
-        if current_size < self.message_size:
-            padding_size = self.message_size - current_size
-            message_data["padding"] = "x" * padding_size
+        # Ohne Padding serialisieren
+        base_json = serialize(message_data)
+        base_size = len(base_json.encode("utf-8"))
+
+        # Zielgröße nicht möglich -> Fehler
+        if base_size > self.message_size:
+            raise ValueError(
+                f"Zielgröße {self.message_size} B kleiner als Basisdaten ({base_size} B)"
+            )
+
+        # Padding berechnen
+        padding_len = self.message_size - base_size
+        message_data["padding"] = "x" * padding_len
+
+        # Serialisieren
+        final_json = serialize(message_data)
+        final_size = len(final_json.encode("utf-8"))
+
+        # Größe überschritten -> Kürzen
+        if final_size > self.message_size:
+            overflow = final_size - self.message_size
+            message_data["padding"] = "x" * (padding_len - overflow)
+            final_json = serialize(message_data)
 
         return json.dumps(message_data)
 
