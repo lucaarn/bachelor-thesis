@@ -53,8 +53,7 @@ class MQTTPublisher:
         """Erstellt Nachricht mit Sequenznummer, Zeitstempel und Payload"""
         # Basis-Daten
         message_data = {
-            "sequence": sequence_number,
-            "publisher_id": self.client_id,
+            "message_id": f"{self.client_id}_{sequence_number}",
             "timestamp": time.time(),
         }
 

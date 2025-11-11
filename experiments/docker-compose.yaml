@@ -8,7 +8,9 @@ services:
       - ./configs/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
 
   mqtt-subscriber:
-    build: ./src/mqtt
+    build:
+      context: ./src
+      dockerfile: ./mqtt/Dockerfile
     env_file:
       - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
     environment:
@@ -21,7 +23,9 @@ services:
       - mqtt-broker
 
   mqtt-publisher:
-    build: ./src/mqtt
+    build:
+      context: ./src
+      dockerfile: ./mqtt/Dockerfile
     env_file:
       - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
     environment:

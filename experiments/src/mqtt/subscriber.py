@@ -7,6 +7,8 @@ from pathlib import Path
 
 from paho.mqtt import client, enums
 
+from common.data_logger import CSVLogger
+
 
 class MQTTSubscriber:
     def __init__(self):
@@ -38,6 +40,14 @@ class MQTTSubscriber:
         self.received_count = 0
         self.start_time = None
 
+        # Logger
+        self.logger = CSVLogger(
+            base_dir="/app/results",
+            protocol="mqtt",
+            experiment_name=self.experiment_name,
+            client_id=self.client_id,
+        )
+
         # Timeout
         self.last_message_time = None
         self.timeout_seconds = int(os.getenv("SUBSCRIBER_TIMEOUT", 5))
@@ -61,21 +71,21 @@ class MQTTSubscriber:
             payload = json.loads(message.payload.decode("utf-8"))
 
             # Metriken berechnen
-            sequence = payload["sequence"]
-            publisher_id = payload["publisher_id"]
+            message_id = payload["message_id"]
             send_time = payload["timestamp"]
             latency_ms = (receive_time - send_time) * 1000
 
             # Metriken speichern
             metric = {
-                "sequence": sequence,
-                "publisher_id": publisher_id,
                 "subscriber_id": self.client_id,
-                "timestamp_sent": send_time,
-                "timestamp_received": receive_time,
+                "message_id": message_id,
+                "topic": self.topic,
+                "qos": self.qos,
+                "publish_ts_ms": send_time,
+                "subscriber_recv_ts_ms": receive_time,
                 "latency_ms": latency_ms,
             }
-            self.received_messages.append(metric)
+            self.logger.write_row(metric)
             self.received_count += 1
 
         except Exception as e:
@@ -94,6 +104,7 @@ class MQTTSubscriber:
 
     def shutdown(self):
         """Schließt Verbindung nach Timeout"""
+        self.logger.close()
         self.save_results()
         self.client.disconnect()
 
