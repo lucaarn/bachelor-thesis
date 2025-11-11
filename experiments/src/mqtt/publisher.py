@@ -20,7 +20,9 @@ class MQTTPublisher:
         self.experiment_name = os.getenv("EXPERIMENT_NAME", "test")
 
         # MQTT Client
-        self.client_id = f"publisher_{datetime.now().timestamp()}"
+        self.client_id = os.getenv(
+            "HOSTNAME", f"publisher_{datetime.now().timestamp()}"
+        )
         self.client = client.Client(
             callback_api_version=enums.CallbackAPIVersion.VERSION2,
             client_id=self.client_id,

@@ -1,6 +1,5 @@
 import json
 import os
-import statistics
 import time
 from datetime import datetime
 from pathlib import Path
@@ -21,7 +20,9 @@ class MQTTSubscriber:
         self.experiment_name = os.getenv("EXPERIMENT_NAME", "test")
 
         # MQTT Client
-        self.client_id = f"subscriber_{datetime.now().timestamp()}"
+        self.client_id = os.getenv(
+            "HOSTNAME", f"subscriber_{datetime.now().timestamp()}"
+        )
         self.client = client.Client(
             callback_api_version=enums.CallbackAPIVersion.VERSION2,
             client_id=self.client_id,
@@ -93,10 +94,6 @@ class MQTTSubscriber:
         results_dir = Path(f"/app/results/mqtt/{self.experiment_name}/{timestamp}")
         results_dir.mkdir(parents=True, exist_ok=True)
 
-        # Jitter berechnen
-        latencies = [m["latency_ms"] for m in self.received_messages]
-        jitter = statistics.stdev(latencies) if len(latencies) > 1 else 0.0
-
         # Metadaten speichern
         filepath_meta = results_dir / "meta.json"
         metadata = {
@@ -110,10 +107,6 @@ class MQTTSubscriber:
                 "publish_rate": self.publish_rate,
                 "expected_messages": self.message_count,
                 "received_messages": self.received_count,
-                "packet_loss": (self.message_count - self.received_count)
-                / self.message_count
-                * 100,
-                "jitter": jitter,
             },
         }
         with open(filepath_meta, "w") as f:

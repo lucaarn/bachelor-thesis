@@ -9,7 +9,6 @@ services:
 
   mqtt-subscriber:
     build: ./src/mqtt
-    container_name: mqtt-subscriber
     env_file:
       - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
     environment:
@@ -23,7 +22,6 @@ services:
 
   mqtt-publisher:
     build: ./src/mqtt
-    container_name: mqtt-publisher
     env_file:
       - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
     environment:
