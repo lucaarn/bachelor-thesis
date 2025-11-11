@@ -15,14 +15,14 @@ class MQTTSubscriber:
         self.broker_port = int(os.getenv("BROKER_PORT", 1883))
         self.topic = os.getenv("TOPIC", "test")
         self.message_size = int(os.getenv("MESSAGE_SIZE", 100))
-        self.message_count = int(os.getenv("MESSAGE_COUNT", 1000))
+        self.expected_messages = int(os.getenv("SUBSCRIBER_EXPECTED_MESSAGES", 1000))
         self.publish_rate = int(os.getenv("PUBLISH_RATE", 10))
         self.qos = int(os.getenv("QOS_LEVEL", 1))
         self.experiment_name = os.getenv("EXPERIMENT_NAME", "test")
 
         # MQTT Client
-        self.client_id = os.getenv(
-            "HOSTNAME", f"subscriber_{datetime.now().timestamp()}"
+        self.client_id = (
+            f"subscriber_{os.getenv('HOSTNAME', datetime.now().timestamp())}"
         )
         self.client = client.Client(
             callback_api_version=enums.CallbackAPIVersion.VERSION2,
@@ -113,6 +113,7 @@ class MQTTSubscriber:
         # Metadaten speichern
         filepath_meta = results_dir / "meta.json"
         metadata = {
+            "subscriber_id": self.client_id,
             "experiment": self.experiment_name,
             "protocol": "mqtt",
             "configuration": {
@@ -121,7 +122,7 @@ class MQTTSubscriber:
                 "qos": self.qos,
                 "message_size": self.message_size,
                 "publish_rate": self.publish_rate,
-                "expected_messages": self.message_count,
+                "expected_messages": self.expected_messages,
                 "received_messages": self.received_count,
             },
         }
