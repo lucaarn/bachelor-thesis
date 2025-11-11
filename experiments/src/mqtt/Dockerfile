@@ -11,7 +11,7 @@ COPY mqtt /app/mqtt
 ENV PYTHONPATH=/app
 
 CMD if [ "$ROLE" = "publisher" ]; then \
-        python mqtt/publisher.py; \
+        python -u mqtt/publisher.py; \
     else \
-        python mqtt/subscriber.py; \
+        python -u mqtt/subscriber.py; \
     fi

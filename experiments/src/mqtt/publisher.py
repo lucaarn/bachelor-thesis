@@ -1,9 +1,11 @@
-import json
 import os
 import time
 from datetime import datetime
 
 from paho.mqtt import client, enums
+
+from common.data_logger import CSVLogger
+from common.message import create_message_with_size
 
 
 class MQTTPublisher:
@@ -35,6 +37,14 @@ class MQTTPublisher:
         # Metriken
         self.published_count = 0
 
+        # Logger
+        self.logger = CSVLogger(
+            base_dir="/app/results",
+            protocol="mqtt",
+            experiment_name=self.experiment_name,
+            client_id=self.client_id,
+        )
+
     def on_connect(self, client, userdata, connect_flags, reason_code, properties):
         if reason_code == 0:
             self.connected = True
@@ -51,42 +61,26 @@ class MQTTPublisher:
 
     def create_message(self, sequence_number):
         """Erstellt Nachricht mit Sequenznummer, Zeitstempel und Payload"""
-        # Basis-Daten
+        message_id = f"{self.client_id}_{sequence_number}"
+        timestamp = time.time()
         message_data = {
-            "message_id": f"{self.client_id}_{sequence_number}",
-            "timestamp": time.time(),
+            "message_id": message_id,
+            "timestamp": timestamp,
         }
 
-        def serialize(msg):
-            return json.dumps(
-                msg, separators=(",", ":"), sort_keys=True, ensure_ascii=True
-            )
+        metric = {
+            "publisher_id": self.client_id,
+            "message_id": message_id,
+            "topic": self.topic,
+            "qos": self.qos,
+            "retain": self.retain,
+            "sequence_no": sequence_number,
+            "message_size": self.message_size,
+            "publish_ts_ms": timestamp,
+        }
+        self.logger.write_row(metric)
 
-        # Ohne Padding serialisieren
-        base_json = serialize(message_data)
-        base_size = len(base_json.encode("utf-8"))
-
-        # Zielgröße nicht möglich -> Fehler
-        if base_size > self.message_size:
-            raise ValueError(
-                f"Zielgröße {self.message_size} B kleiner als Basisdaten ({base_size} B)"
-            )
-
-        # Padding berechnen
-        padding_len = self.message_size - base_size
-        message_data["padding"] = "x" * padding_len
-
-        # Serialisieren
-        final_json = serialize(message_data)
-        final_size = len(final_json.encode("utf-8"))
-
-        # Größe überschritten -> Kürzen
-        if final_size > self.message_size:
-            overflow = final_size - self.message_size
-            message_data["padding"] = "x" * (padding_len - overflow)
-            final_json = serialize(message_data)
-
-        return json.dumps(message_data)
+        return create_message_with_size(message_data, self.message_size)
 
     def run(self):
         try:
@@ -123,6 +117,7 @@ class MQTTPublisher:
         finally:
             self.client.loop_stop()
             self.client.disconnect()
+            self.logger.close()
 
 
 if __name__ == "__main__":
