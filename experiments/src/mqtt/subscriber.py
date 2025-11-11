@@ -1,5 +1,6 @@
 import json
 import os
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
@@ -30,12 +31,17 @@ class MQTTSubscriber:
         self.client.on_connect = self.on_connect
         self.client.on_message = self.on_message
         self.client.on_disconnect = self.on_disconnect
+        self.connected = False
 
         # Metriken
-        self.connected = False
         self.received_messages = []
         self.received_count = 0
         self.start_time = None
+
+        # Timeout
+        self.last_message_time = None
+        self.timeout_seconds = int(os.getenv("SUBSCRIBER_TIMEOUT", 5))
+        self.shutdown_timer = None
 
     def on_connect(self, client, userdata, connect_flags, reason_code, properties):
         if reason_code == 0:
@@ -72,14 +78,24 @@ class MQTTSubscriber:
             self.received_messages.append(metric)
             self.received_count += 1
 
-            # Prüfung ob alle Nachrichten empfangen
-            if self.received_count >= self.message_count:
-                self.save_results()
-                # Verbindung schließen
-                self.client.disconnect()
-
         except Exception as e:
             print(f"Error while processing the message: {e}")
+
+        finally:
+            self.reset_shutdown_timer()
+
+    def reset_shutdown_timer(self):
+        """Setzt bei Empfang einer Nachricht Shutdown-Timer zurück"""
+        if self.shutdown_timer:
+            self.shutdown_timer.cancel()
+
+        self.shutdown_timer = threading.Timer(self.timeout_seconds, self.shutdown)
+        self.shutdown_timer.start()
+
+    def shutdown(self):
+        """Schließt Verbindung nach Timeout"""
+        self.save_results()
+        self.client.disconnect()
 
     def on_disconnect(
         self, client, userdata, disconnect_flags, reason_code, properties

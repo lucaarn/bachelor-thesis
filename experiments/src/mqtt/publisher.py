@@ -30,9 +30,9 @@ class MQTTPublisher:
         self.client.on_connect = self.on_connect
         self.client.on_publish = self.on_publish
         self.client.on_disconnect = self.on_disconnect
+        self.connected = False
 
         # Metriken
-        self.connected = False
         self.published_count = 0
 
     def on_connect(self, client, userdata, connect_flags, reason_code, properties):
