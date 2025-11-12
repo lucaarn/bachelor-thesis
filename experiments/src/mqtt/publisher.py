@@ -56,26 +56,6 @@ class MQTTPublisher:
     ):
         self.connected = False
 
-    def create_message(self, sequence_number):
-        """Erstellt Nachricht mit Sequenznummer, Zeitstempel und Payload"""
-        message_id = f"{self.client_id}_{sequence_number}"
-        timestamp = time.time()
-        message_data = {
-            "message_id": message_id,
-            "timestamp": timestamp,
-        }
-
-        metric = {
-            "publisher_id": self.client_id,
-            "message_id": message_id,
-            "sequence_no": sequence_number,
-            "message_size": self.message_size,
-            "publish_ts_ms": timestamp,
-        }
-        self.logger.write_row(metric)
-
-        return create_message_with_size(message_data, self.message_size)
-
     def run(self):
         try:
             # Verbindung aufbauen
@@ -95,11 +75,32 @@ class MQTTPublisher:
             interval = 1.0 / self.publish_rate
 
             for i in range(self.message_count):
-                message = self.create_message(i)
+                # Inhalt generieren und serialisieren
+                timestamp = time.time()
+                message_id = f"{self.client_id}_{i}"
+                message_data = {
+                    "message_id": message_id,
+                    "timestamp": timestamp,
+                }
+                message = create_message_with_size(message_data, self.message_size)
+
                 # Nachricht publishen
                 self.client.publish(
-                    topic=self.topic, payload=message, qos=self.qos, retain=self.retain
+                    topic=self.topic,
+                    payload=message,
+                    qos=self.qos,
+                    retain=self.retain,
                 )
+
+                # Metriken in CSV speichern
+                metric = {
+                    "publisher_id": self.client_id,
+                    "message_id": message_id,
+                    "sequence_no": i,
+                    "message_size": self.message_size,
+                    "publish_ts_ms": timestamp,
+                }
+                self.logger.write_row(metric)
 
                 time.sleep(interval)
 

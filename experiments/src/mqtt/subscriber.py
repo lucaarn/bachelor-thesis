@@ -71,11 +71,10 @@ class MQTTSubscriber:
             send_time = payload["timestamp"]
             latency_ms = (receive_time - send_time) * 1000
 
-            # Metriken speichern
+            # Metriken in CSV speichern
             metric = {
                 "subscriber_id": self.client_id,
                 "message_id": message_id,
-                "publish_ts_ms": send_time,
                 "subscriber_recv_ts_ms": receive_time,
                 "latency_ms": latency_ms,
             }
