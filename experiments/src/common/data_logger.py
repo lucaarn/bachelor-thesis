@@ -7,9 +7,6 @@ CSV_COLUMNS: List[str] = [
     "publisher_id",
     "subscriber_id",
     "message_id",
-    "topic",
-    "qos",
-    "retain",
     "sequence_no",
     "message_size",
     "publish_ts_ms",
@@ -19,17 +16,8 @@ CSV_COLUMNS: List[str] = [
 
 
 class CSVLogger:
-    def __init__(
-        self,
-        base_dir: str,
-        protocol: str,
-        experiment_name: str,
-        run_id: str,
-        client_id: str,
-    ):
-        self.filepath = (
-            Path(base_dir) / protocol / experiment_name / run_id / f"{client_id}.csv"
-        )
+    def __init__(self, base_dir: str, client_id: str):
+        self.filepath = Path(base_dir) / f"{client_id}.csv"
         self.filepath.parent.mkdir(parents=True, exist_ok=True)
 
         # Datei öffnen

@@ -1,4 +1,19 @@
 services:
+  mqtt-metadata-writer:
+    build: ./src/tools/metadata-writer
+    env_file:
+      - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
+    environment:
+      - ROLE=subscriber
+      - BROKER_HOST=mqtt-broker
+      - BROKER_PORT=1883
+      - RUN_ID=${RUN_ID}
+      - PUBLISHERS=${PUBLISHERS}
+      - SUBSCRIBERS=${SUBSCRIBERS}
+    volumes:
+      - ./results/mqtt/${RUN_ID}:/app/results
+    restart: "no"
+
   mqtt-broker:
     image: eclipse-mosquitto:2
     container_name: mqtt-broker
@@ -6,6 +21,9 @@ services:
       - "1883:1883"
     volumes:
       - ./configs/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    depends_on:
+      mqtt-metadata-writer:
+        condition: service_completed_successfully
 
   mqtt-subscriber:
     build:
@@ -17,11 +35,13 @@ services:
       - ROLE=subscriber
       - BROKER_HOST=mqtt-broker
       - BROKER_PORT=1883
-      - RUN_ID=${RUN_ID}
     volumes:
-      - ./results:/app/results
+      - ./results/mqtt/${RUN_ID}:/app/results
     depends_on:
-      - mqtt-broker
+      mqtt-metadata-writer:
+        condition: service_completed_successfully
+      mqtt-broker:
+        condition: service_started
 
   mqtt-publisher:
     build:
@@ -33,9 +53,12 @@ services:
       - ROLE=publisher
       - BROKER_HOST=mqtt-broker
       - BROKER_PORT=1883
-      - RUN_ID=${RUN_ID}
     volumes:
-      - ./results:/app/results
+      - ./results/mqtt/${RUN_ID}:/app/results
     depends_on:
-      - mqtt-broker
-      - mqtt-subscriber
+      mqtt-metadata-writer:
+        condition: service_completed_successfully
+      mqtt-broker:
+        condition: service_started
+      mqtt-subscriber:
+        condition: service_started

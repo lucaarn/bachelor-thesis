@@ -16,12 +16,12 @@ up:
 	@echo "Using scenario: $(SCENARIO)"
 	@echo "RUN_ID: $(RUN_ID)"
 	@echo "SCALE: $(SCALE)"
-	SCENARIO_FILE=$(SCENARIO) RUN_ID=$(RUN_ID) docker compose up $(SCALE)
+	SCENARIO_FILE=$(SCENARIO) RUN_ID=$(RUN_ID) PUBLISHERS=$(PUBLISHERS) SUBSCRIBERS=$(SUBSCRIBERS) docker compose up $(SCALE)
 
 config:
 	@echo "Compose with scenario: $(SCENARIO)"
 	@echo "RUN_ID: $(RUN_ID)"
-	SCENARIO_FILE=$(SCENARIO) RUN_ID=$(RUN_ID) docker compose config
+	SCENARIO_FILE=$(SCENARIO) RUN_ID=$(RUN_ID) PUBLISHERS=$(PUBLISHERS) SUBSCRIBERS=$(SUBSCRIBERS) docker compose config
 
 down:
 	docker compose down -v

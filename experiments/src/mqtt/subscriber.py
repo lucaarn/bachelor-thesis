@@ -3,7 +3,6 @@ import os
 import threading
 import time
 from datetime import datetime
-from pathlib import Path
 
 from paho.mqtt import client, enums
 
@@ -20,7 +19,6 @@ class MQTTSubscriber:
         self.expected_messages = int(os.getenv("SUBSCRIBER_EXPECTED_MESSAGES", 1000))
         self.publish_rate = int(os.getenv("PUBLISH_RATE", 10))
         self.qos = int(os.getenv("QOS_LEVEL", 1))
-        self.experiment_name = os.getenv("EXPERIMENT_NAME", "test")
 
         # MQTT Client
         self.client_id = (
@@ -43,9 +41,6 @@ class MQTTSubscriber:
         # Logger
         self.logger = CSVLogger(
             base_dir="/app/results",
-            protocol="mqtt",
-            experiment_name=self.experiment_name,
-            run_id=os.getenv("RUN_ID", datetime.now().strftime("%Y%m%d_%H%M")),
             client_id=self.client_id,
         )
 
@@ -80,8 +75,6 @@ class MQTTSubscriber:
             metric = {
                 "subscriber_id": self.client_id,
                 "message_id": message_id,
-                "topic": self.topic,
-                "qos": self.qos,
                 "publish_ts_ms": send_time,
                 "subscriber_recv_ts_ms": receive_time,
                 "latency_ms": latency_ms,
@@ -104,52 +97,20 @@ class MQTTSubscriber:
         self.shutdown_timer.start()
 
     def shutdown(self):
-        """Schließt Verbindung nach Timeout"""
-        self.logger.close()
-        self.save_results()
+        """Schließt Verbindungen nach Timeout"""
         self.client.disconnect()
+        self.logger.close()
 
     def on_disconnect(
         self, client, userdata, disconnect_flags, reason_code, properties
     ):
         self.connected = False
 
-    def save_results(self):
-        """Testergebnis in Ordner als meta.json (Metadaten) und results.csv (Metriken pro Nachricht) speichern"""
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-
-        # Verzeichnis anlegen
-        results_dir = Path(f"/app/results/mqtt/{self.experiment_name}/{timestamp}")
-        results_dir.mkdir(parents=True, exist_ok=True)
-
-        # Metadaten speichern
-        filepath_meta = results_dir / "meta.json"
-        metadata = {
-            "subscriber_id": self.client_id,
-            "experiment": self.experiment_name,
-            "protocol": "mqtt",
-            "configuration": {
-                "broker": f"{self.broker_host}:{self.broker_port}",
-                "topic": self.topic,
-                "qos": self.qos,
-                "message_size": self.message_size,
-                "publish_rate": self.publish_rate,
-                "expected_messages": self.expected_messages,
-                "received_messages": self.received_count,
-            },
-        }
-        with open(filepath_meta, "w") as f:
-            json.dump(metadata, f, indent=2)
-
     def run(self):
         try:
             # Verbindung aufbauen
             self.client.connect(self.broker_host, self.broker_port)
             self.client.loop_forever()
-
-        except KeyboardInterrupt:
-            if self.received_messages:
-                self.save_results()
         except Exception as e:
             print(f"Error: {e}")
         finally:

@@ -19,7 +19,6 @@ class MQTTPublisher:
         self.publish_rate = int(os.getenv("PUBLISH_RATE", 10))
         self.qos = int(os.getenv("QOS_LEVEL", 1))
         self.retain = os.getenv("RETAIN_MESSAGES", "false").lower() == "true"
-        self.experiment_name = os.getenv("EXPERIMENT_NAME", "test")
 
         # MQTT Client
         self.client_id = (
@@ -40,9 +39,6 @@ class MQTTPublisher:
         # Logger
         self.logger = CSVLogger(
             base_dir="/app/results",
-            protocol="mqtt",
-            experiment_name=self.experiment_name,
-            run_id=os.getenv("RUN_ID", datetime.now().strftime("%Y%m%d_%H%M")),
             client_id=self.client_id,
         )
 
@@ -72,9 +68,6 @@ class MQTTPublisher:
         metric = {
             "publisher_id": self.client_id,
             "message_id": message_id,
-            "topic": self.topic,
-            "qos": self.qos,
-            "retain": self.retain,
             "sequence_no": sequence_number,
             "message_size": self.message_size,
             "publish_ts_ms": timestamp,
