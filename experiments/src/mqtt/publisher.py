@@ -42,6 +42,7 @@ class MQTTPublisher:
             base_dir="/app/results",
             protocol="mqtt",
             experiment_name=self.experiment_name,
+            run_id=os.getenv("RUN_ID", datetime.now().strftime("%Y%m%d_%H%M")),
             client_id=self.client_id,
         )
 

@@ -17,6 +17,7 @@ services:
       - ROLE=subscriber
       - BROKER_HOST=mqtt-broker
       - BROKER_PORT=1883
+      - RUN_ID=${RUN_ID}
     volumes:
       - ./results:/app/results
     depends_on:
@@ -32,6 +33,7 @@ services:
       - ROLE=publisher
       - BROKER_HOST=mqtt-broker
       - BROKER_PORT=1883
+      - RUN_ID=${RUN_ID}
     volumes:
       - ./results:/app/results
     depends_on:

@@ -1,6 +1,5 @@
 import csv
 import os
-from datetime import datetime
 from pathlib import Path
 from typing import Dict, List
 
@@ -21,11 +20,15 @@ CSV_COLUMNS: List[str] = [
 
 class CSVLogger:
     def __init__(
-        self, base_dir: str, protocol: str, experiment_name: str, client_id: str
+        self,
+        base_dir: str,
+        protocol: str,
+        experiment_name: str,
+        run_id: str,
+        client_id: str,
     ):
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M")
         self.filepath = (
-            Path(base_dir) / protocol / experiment_name / timestamp / f"{client_id}.csv"
+            Path(base_dir) / protocol / experiment_name / run_id / f"{client_id}.csv"
         )
         self.filepath.parent.mkdir(parents=True, exist_ok=True)
 
