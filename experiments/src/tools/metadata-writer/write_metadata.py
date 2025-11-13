@@ -6,7 +6,7 @@ from pathlib import Path
 
 def main():
     """Metadaten eines Durchlaufs in json speichern"""
-    now = datetime.now().astimezone().isoformat(timespec="seconds")
+    now = datetime.now().isoformat()
     path = Path("/app/results/_metadata.json")
 
     message_count_per_pub = os.getenv("MESSAGE_COUNT", 0)
