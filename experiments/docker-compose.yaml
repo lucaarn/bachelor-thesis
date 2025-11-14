@@ -53,6 +53,7 @@ services:
       - ROLE=publisher
       - BROKER_HOST=mqtt-broker
       - BROKER_PORT=1883
+      - NETWORK_TYPE=${NETWORK_TYPE:-none}
     volumes:
       - ./results/mqtt/${RUN_ID}:/app/results
     depends_on:
@@ -62,3 +63,5 @@ services:
         condition: service_started
       mqtt-subscriber:
         condition: service_started
+    cap_add:
+      - NET_ADMIN
