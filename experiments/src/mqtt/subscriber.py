@@ -81,6 +81,10 @@ class MQTTSubscriber:
             self.logger.write_row(metric)
             self.received_count += 1
 
+            # Fortschritt
+            if self.received_count % 100 == 0:
+                print(f"Empfangen: {self.received_count}")
+
         except Exception as e:
             print(f"Error while processing the message: {e}")
 

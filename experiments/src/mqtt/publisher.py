@@ -51,6 +51,10 @@ class MQTTPublisher:
     def on_publish(self, client, userdata, mid, reason_code, properties):
         self.published_count += 1
 
+        # Fortschritt
+        if self.published_count % 100 == 0:
+            print(f"Gesendet: {self.published_count}")
+
     def on_disconnect(
         self, client, userdata, disconnect_flags, reason_code, properties
     ):
