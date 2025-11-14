@@ -14,7 +14,7 @@ class MQTTSubscriber:
         # Umgebungsvariablen abrufen
         self.broker_host = os.getenv("BROKER_HOST", "localhost")
         self.broker_port = int(os.getenv("BROKER_PORT", 1883))
-        self.topic = os.getenv("TOPIC", "test")
+        self.topic = os.getenv("MQTT_TOPIC", "test")
         self.message_size = int(os.getenv("MESSAGE_SIZE", 100))
         self.expected_messages = int(os.getenv("SUBSCRIBER_EXPECTED_MESSAGES", 1000))
         self.publish_rate = int(os.getenv("PUBLISH_RATE", 10))
