@@ -1,4 +1,25 @@
 \section{Zielsetzung und Forschungsfragen}
 \label{ch:01-02-research-questions}
 
-Definieren, welche Ziele verfolgt werden und welche Forschungsfragen beantwortet werden sollen.
+Ziel der Bachelorarbeit ist die prototypische Umsetzung und Untersuchung einer Publish/Subscribe-basierten Kommunikation für den Datentransfer zwischen SDV und Digital Twin. Fokus der Arbeit sind die Aspekte:
+\begin{itemize}
+    \item Performance: Latenz, Jitter, Durchsatz, Paketverlust
+    \item Skalierbarkeit: Verhalten bei steigender Publisher-/Subscriber-Anzahl
+    \item Sicherheit: Einfluss von Verschlüsselung/Authentifizierung auf Performance
+    \item Priorisierung: Untersuchung von Nachrichtenklassen (Low, Medium, High Priority) und deren Anforderungen
+    \item Übertragbarkeit: Potenziale und Grenzen für den Automotive-Kontext
+\end{itemize}
+Auf dieser Basis soll eine Bewertung und Empfehlung erfolgen, welches Pub/Sub-Protokoll und welche Architektur sich für SDVs am besten eignet.
+
+Die Zielerreichung soll dabei über den Fokus auf drei zentrale Forschungsfragen gelingen:
+
+\vspace{1em}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{p{0.1\textwidth} p{0.8\textwidth}}
+        \textbf{RQ-0} & Wie unterscheiden sich MQTT und NATS hinsichtlich Latenz, Jitter, Zuverlässigkeit und Ressourceneffizienz bei der Übertragung von SDV-Daten an einen Digital Twin? \\[2em]
+        \textbf{RQ-1} & Welche Einflussfaktoren (z.B. Nachrichtenfrequenz, Payload-Größe, Verschlüsselung) wirken sich signifikant auf die Performance der Pub/Sub-Kommunikation aus?      \\[2em]
+        \textbf{RQ-2} & Wie lassen sich Architektur- und Sicherheitsaspekte gestalten, um die Anforderungen an Echtzeitkommunikation, Integrität und Skalierbarkeit zu erfüllen?           \\[2em]
+    \end{tabular}
+\end{table}
+\vspace{1em}
