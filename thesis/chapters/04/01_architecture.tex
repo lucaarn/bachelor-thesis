@@ -27,4 +27,19 @@ Die Architektur besteht aus vier Hauptkomponenten.
 \subsubsection{Broker}
 \label{subsubsec:04-01-02-01-broker}
 
-Der Message-Broker stellt die zentrale Komponente der Publish/Subscribe-Architektur dar. Für MQTT kommt Eclipse Mosquitto 2.0 \todo{Quelle} und für NATS \todo{NATS Broker Typ} zum Einsatz.
+Als zentrale Komponente der Publish/Subscribe-Architektur läuft der Message-Broker in einem eigenständigen Container und basiert auf einem offiziellen Image abhängig vom Protokoll. Bei der MQTT-Implementierung kommt Eclipse Mosquitto 2.0 \todo{Quelle} und bei NATS \todo{NATS Broker} zum Einsatz. Die Broker geben jeweils ihren Standard-Port im Container-Netzwerk. Die Konfiguration erfolgt über protokoll-spezifische Dateien, die als Volume gemountet werden.
+
+\subsubsection{Publisher}
+\label{subsubsec:04-01-02-02-publisher}
+
+Jede Publisher-Instanz läuft in einem eigenständigen Container und generiert sowie versendet Testnachrichten an den Broker unter einem bestimmten Topic. Der Inhalt der Nachricht setzt sich zusammen aus einer eindeutigen ID, dem aktuellen Zeitstempel und einem Payload, um die für den Testdurchlauf festgelegte Größe zu erreichen. Die Nachrichten werden vom Publisher in einer festgelegten Frequenz veröffentlicht und mit Publisher-seitigen Metriken in einer CSV-Datei geloggt. Diese Metriken umfassen die ID des Publishers (basierend auf dem Container-Hostname) und der Nachricht, eine laufende Sequenznummer, die Nachrichtengröße sowie den Versandzeitpunkt. Der Publisher schließt seine Verbindung und beendet den Durchlauf nach Versand der definierten Anzahl Nachrichten.
+
+\subsubsection{Subscriber}
+\label{subsubsec:04-01-02-03-subscriber}
+
+Auch jede Subscriber-Instanz läuft in einem eigenen Container und registriert sich bei dem Broker für das konfigurierte Topic. Vom Publisher gesendete Nachrichten werden verarbeitet und ebenfalls mit Subscriber-seitigen Metriken geloggt. Diese beinhalten die ID des Subscribers (ebenfalls basierend auf dem Container-Hostname) und der Nachricht, den Empfangszeitpunkt und die berechnete Ende-zu-Ende-Latenz als Differenz aus Empfangs- und Versandzeitpunkt. Die Verbindung zum Broker wird nach einem vordefinierten Timeout geschlossen.
+
+\subsubsection{Metadata Writer}
+\label{subsubsec:04-01-02-04-metadata}
+
+Der \textit{Metadata Writer} ist eine Hilfskomponente, die vor der Testdurchführung in einem eigenen Container hochfährt und die Testparameter in einer JSON-Datei persistiert. Die Metadaten setzen sich zusammen aus der \textit{RUN\_ID}, dem Ausführungszeitpunkt, dem Szenario und der Skalierung (Anzahl Publisher/Subscriber). Das Speichern der Metadaten ermöglicht eine anschließende Nachvollziehbarkeit der Testbedingungen.
