@@ -76,7 +76,7 @@ Der \textit{Metadata Writer} ist eine Hilfskomponente, die vor der Testdurchfüh
     \label{fig:01-directory-structure-of-measurements}
 \end{figure}
 
-Das von den Publishern und Subscribern exportierte CSV-Format folgt einem einheitlichen Schema mit den Spalten \texttt{publisher\_id}, \texttt{subscriber\_id}, \texttt{message\_id}, \texttt{sequence\_no}, \texttt{message\_size}, \texttt{publish\_ts\_ms}, \texttt{subscriber\_recv\_ts\_ms} und \texttt{latency\_ms}. In den einzelnen Dateien sind stets nicht alle Spalten gefüllt, allerdings ermöglicht das einheitliche Schema eine einfache Zusammenführung über die \texttt{message\_id}.
+Das von den Publishern und Subscribern exportierte CSV-Format folgt einem einheitlichen Schema mit den Spalten \texttt{publisher\_id}, \texttt{subscriber\_id}, \texttt{message\_id}, \texttt{sequence\_no}, \texttt{message\_size}, \texttt{publish\_ts\_ns}, \texttt{subscriber\_recv\_ts\_ns} und \texttt{latency\_ns}. In den einzelnen Dateien sind stets nicht alle Spalten gefüllt, allerdings ermöglicht das einheitliche Schema eine einfache Zusammenführung über die \texttt{message\_id}.
 
 \subsection{Lebenszyklus}
 \label{subsec:04-01-04-lifecycle}
