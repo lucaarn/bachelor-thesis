@@ -68,8 +68,8 @@ class MQTTPublisher:
 
             # Auf Verbindung warten
             timeout = 10
-            start = time.time()
-            while not self.connected and (time.time() - start) < timeout:
+            start = time.time_ns()
+            while not self.connected and (time.time_ns() - start) < timeout:
                 time.sleep(0.1)
 
             if not self.connected:
@@ -80,7 +80,7 @@ class MQTTPublisher:
 
             for i in range(self.message_count):
                 # Inhalt generieren und serialisieren
-                timestamp = time.time()
+                timestamp = time.time_ns()
                 message_id = f"{self.client_id}_{i}"
                 message_data = {
                     "message_id": message_id,
@@ -102,7 +102,7 @@ class MQTTPublisher:
                     "message_id": message_id,
                     "sequence_no": i,
                     "message_size": self.message_size,
-                    "publish_ts_ms": timestamp,
+                    "publish_ts_ns": timestamp,
                 }
                 self.logger.write_row(metric)
 

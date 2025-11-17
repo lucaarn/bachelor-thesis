@@ -9,9 +9,9 @@ CSV_COLUMNS: List[str] = [
     "message_id",
     "sequence_no",
     "message_size",
-    "publish_ts_ms",
-    "subscriber_recv_ts_ms",
-    "latency_ms",
+    "publish_ts_ns",
+    "subscriber_recv_ts_ns",
+    "latency_ns",
 ]
 
 

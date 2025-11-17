@@ -57,7 +57,7 @@ class MQTTSubscriber:
             print(f"Connection failed with code {reason_code}")
 
     def on_message(self, client, userdata, message):
-        receive_time = time.time()
+        receive_time = time.time_ns()
 
         if self.start_time is None:
             self.start_time = receive_time
@@ -69,14 +69,14 @@ class MQTTSubscriber:
             # Metriken berechnen
             message_id = payload["message_id"]
             send_time = payload["timestamp"]
-            latency_ms = (receive_time - send_time) * 1000
+            latency_ns = receive_time - send_time
 
             # Metriken in CSV speichern
             metric = {
                 "subscriber_id": self.client_id,
                 "message_id": message_id,
-                "subscriber_recv_ts_ms": receive_time,
-                "latency_ms": latency_ms,
+                "subscriber_recv_ts_ns": receive_time,
+                "latency_ns": latency_ns,
             }
             self.logger.write_row(metric)
             self.received_count += 1
