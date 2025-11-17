@@ -65,6 +65,17 @@
 
 \glsresetall
 
+\begingroup
+\clearpage\phantomsection
+\addcontentsline{toc}{chapter}{Abbildungsverzeichnis}
+\listoffigures
+%\let\clearpage\relax
+%\let\cleardoublepage\relax
+\clearpage\phantomsection
+\addcontentsline{toc}{chapter}{Tabellenverzeichnis}
+\listoftables
+\endgroup
+
 %-------------------------------------------------------------------------------
 % CONTENT
 %-------------------------------------------------------------------------------
@@ -90,17 +101,6 @@
 \renewcommand{\bibname}{Literaturverzeichnis}		% set bibliography title, default: Literatur
 \addcontentsline{toc}{chapter}{Literaturverzeichnis}
 \printbibliography
-
-\begingroup
-\clearpage\phantomsection
-\addcontentsline{toc}{chapter}{Abbildungsverzeichnis}
-\listoffigures
-%\let\clearpage\relax
-%\let\cleardoublepage\relax
-\clearpage\phantomsection
-\addcontentsline{toc}{chapter}{Tabellenverzeichnis}
-\listoftables
-\endgroup
 
 \clearpage
 
