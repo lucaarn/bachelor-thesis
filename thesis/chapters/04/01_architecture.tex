@@ -8,15 +8,15 @@ Die Testumgebung folgt einer containerbasierten Architektur, die eine Untersuchu
 
 Die Systemarchitektur orientiert sich am klassichen Publish/Subscribe-Pattern, bei dem Publisher und Subscriber über einen zentralen Broker miteinander kommunizieren. Dieses Modell entspricht dem Einsatzszenario eines Digital Twins, bei dem Sensor- und Telemetriedaten des Fahrzeugs (Publisher) über einen zentralen Knoten (Broker) an Drittsysteme (Subscriber) zur weiteren Verarbeitung verteilt werden. Die Architektur wurde im Hinblick auf Folgende Prinzipien entworfen:
 
-\textbf{Reproduzierbarkeit:} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Ermöglicht wird dies durch Containerisierung und deterministische Testabläufe.
+\paragraph{Reproduzierbarkeit} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Ermöglicht wird dies durch Containerisierung und deterministische Testabläufe.
 
-\textbf{Skalierbarkeit:} Die Architektur muss eine flexible Skalierung der Publisher und Subscriber ermöglichen, um die verschiedenen Test- und Last-Szenarien durchführen zu können. Die Anzahl der Clients ist zur Laufzeit ohne Code-Änderungen konfigurierbar.
+\paragraph{Skalierbarkeit} Die Architektur muss eine flexible Skalierung der Publisher und Subscriber ermöglichen, um die verschiedenen Test- und Last-Szenarien durchführen zu können. Die Anzahl der Clients ist zur Laufzeit ohne Code-Änderungen konfigurierbar.
 
-\textbf{Isolation:} Jede Komponente des Systems läuft in einem eigenen Container, wodurch die gegenseitige Beeinflussung minimiert werden.
+\paragraph{Isolation} Jede Komponente des Systems läuft in einem eigenen Container, wodurch die gegenseitige Beeinflussung minimiert werden.
 
-\textbf{Messbarkeit:} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese auf dem Host-System für die spätere Analyse. Die Metriken umfassen sowohl Metadaten für einen vollständigen Testdurchlauf als auch Messwerte eines einzelnen Clients.
+\paragraph{Messbarkeit} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese auf dem Host-System für die spätere Analyse. Die Metriken umfassen sowohl Metadaten für einen vollständigen Testdurchlauf als auch Messwerte eines einzelnen Clients.
 
-\textbf{Protokollneutralität:} Die Architektur ist so gestaltet, dass sowohl MQTT als auch NATS ohne grob strukturelle Änderungen evaluiert werden können. Die protokollspezifische Logik beschränkt sich auf die Client-Implementierung.
+\paragraph{Protokollneutralität} Die Architektur ist so gestaltet, dass sowohl MQTT als auch NATS ohne grob strukturelle Änderungen evaluiert werden können. Die protokollspezifische Logik beschränkt sich auf die Client-Implementierung.
 
 
 \subsection{Komponenten}

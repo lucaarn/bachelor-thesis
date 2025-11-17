@@ -1,10 +1,22 @@
 \section{Implementierung der Testumgebung}
 \label{sec:04-02-implementation}
 
-Technische Umsetzung der Testumgebung (Docker, Skripte, Code, Logging)
+\subsection{Broker}
+\label{subsec:04-02-01-broker}
 
-%\subsection{Broker}
-%\label{subsec:04-02-01-broker}
+\paragraph{MQTT}
+
+\begin{codebox}{yaml}{Auslöser der Pipelines für die Umgebungen}
+on:
+    workflow_run:
+        workflows: [ "Base Environment" ]
+        types:
+            - completed
+\end{codebox}
+
+\paragraph{NATS}
+
+test
 
 %\subsection{Publisher}
 %\label{subsec:04-02-02-publisher}
