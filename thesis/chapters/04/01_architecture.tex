@@ -43,3 +43,42 @@ Auch jede Subscriber-Instanz läuft in einem eigenen Container und registriert s
 \label{subsubsec:04-01-02-04-metadata}
 
 Der \textit{Metadata Writer} ist eine Hilfskomponente, die vor der Testdurchführung in einem eigenen Container hochfährt und die Testparameter in einer JSON-Datei persistiert. Die Metadaten setzen sich zusammen aus der \textit{RUN\_ID}, dem Ausführungszeitpunkt, dem Szenario und der Skalierung (Anzahl Publisher/Subscriber). Das Speichern der Metadaten ermöglicht eine anschließende Nachvollziehbarkeit der Testbedingungen.
+
+\subsection{Datenpersistierung}
+\label{subsec:04-01-03-persistence}
+
+\autoref{fig:01-directory-structure-of-measurements} zeigt die \nameref{fig:01-directory-structure-of-measurements} auf dem Host-System. Die Komponenten exportieren die Dateien per Docker Volumes vom Container-Dateisystem auf den Host. Für jeden Testdurchlauf wird ein Verzeichnis mit eindeutiger \textit{RUN\_ID} im Format \texttt{YYYYMMDD-HHMMSS} angelegt, in dem alle Ergebnisdaten gespeichert werden.
+
+\begin{figure}[H]
+    \begin{tikzpicture}[
+            grow via three points={one child at (0.5,-0.7) and
+                    two children at (0.5,-0.7) and (0.5,-1.4)},
+            edge from parent path={(\tikzparentnode.south) |- (\tikzchildnode.west)}]
+
+        \node [folder] {results}
+        child { node [folder] {mqtt}
+                child { node [folder] {\textit{RUN\_ID}}
+                        child { node {\_metadata.json}}
+                        child { node {publisher\_*.csv}}
+                        child { node {subscriber\_*.csv}}
+                    }
+                child [missing] {}
+                child [missing] {}
+                child [missing] {}
+            }
+        child [missing] {}
+        child [missing] {}
+        child [missing] {}
+        child [missing] {}
+        child { node [folder] {nats}};
+    \end{tikzpicture}
+    \caption{Verzeichnisstruktur der Messergebnisse}
+    \label{fig:01-directory-structure-of-measurements}
+\end{figure}
+
+Das von den Publishern und Subscribern exportierte CSV-Format folgt einem einheitlichen Schema mit den Spalten \texttt{publisher\_id}, \texttt{subscriber\_id}, \texttt{message\_id}, \texttt{sequence\_no}, \texttt{message\_size}, \texttt{publish\_ts\_ms}, \texttt{subscriber\_recv\_ts\_ms} und \texttt{latency\_ms}. In den einzelnen Dateien sind stets nicht alle Spalten gefüllt, allerdings ermöglicht das einheitliche Schema eine einfache Zusammenführung über die \texttt{message\_id}.
+
+\subsection{Lebenszyklus}
+\label{subsec:04-01-04-lifecycle}
+
+Alle Container der Testumgebung werden über Docker Compose orchestriert und entsprechend auch der Lebenszyklus verwaltet. In der ersten Phase startet der \textit{Metadata Writer} und schreibt die Metadaten. Nachdem der \textit{Metadata Writer} erfolgreich terminiert ist, starten schrittweise der Broker, die Subscriber und zuletzt die Publisher, sobald die vorangegangen Container hochgefahren sind. Durch den sequenziellen Ablauf wird sichergestellt, dass die Metadaten zum Testdurchlauf geschrieben sind, der Broker verfügbar ist, bevor sich die Clients verbinden und die Subscriber bereit sind, ehe die Publisher Nachrichten veröffentlichen.
