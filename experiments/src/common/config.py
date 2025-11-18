@@ -48,7 +48,7 @@ class SubscriberConfig:
     def from_env(cls, topic_env: str, default_topic: str):
         hostname = os.getenv("HOSTNAME", str(datetime.now().timestamp()))
         return cls(
-            client_id=f"publisher_{hostname}",
+            client_id=f"subscriber_{hostname}",
             topic=os.getenv(topic_env, default_topic),
             message_size=int(os.getenv("MESSAGE_SIZE", 100)),
             publish_rate=int(os.getenv("PUBLISH_RATE", 10)),

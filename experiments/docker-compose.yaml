@@ -1,4 +1,5 @@
 services:
+  # ===================== MQTT Services =====================
   mqtt-metadata-writer:
     build: ./src/tools/metadata-writer
     env_file:
@@ -13,6 +14,8 @@ services:
     volumes:
       - ./results/mqtt/${RUN_ID}:/app/results
     restart: "no"
+    profiles:
+      - mqtt
 
   mqtt-broker:
     image: eclipse-mosquitto:2
@@ -24,6 +27,8 @@ services:
     depends_on:
       mqtt-metadata-writer:
         condition: service_completed_successfully
+    profiles:
+      - mqtt
 
   mqtt-subscriber:
     build:
@@ -42,6 +47,8 @@ services:
         condition: service_completed_successfully
       mqtt-broker:
         condition: service_started
+    profiles:
+      - mqtt
 
   mqtt-publisher:
     build:
@@ -65,3 +72,56 @@ services:
         condition: service_started
     cap_add:
       - NET_ADMIN
+    profiles:
+      - mqtt
+
+  # ===================== NATS Services =====================
+  nats-broker:
+    image: nats:2.12.0
+    container_name: nats-broker
+    ports:
+      - "4222:4222"
+    # command: ["-js"]
+    profiles:
+      - nats
+
+  nats-subscriber:
+    build:
+      context: ./src
+      dockerfile: ./nats/Dockerfile
+    env_file:
+      - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
+    environment:
+      - ROLE=subscriber
+      - BROKER_HOST=nats-broker
+      - BROKER_PORT=4222
+    volumes:
+      - ./results/nats/${RUN_ID}:/app/results
+    depends_on:
+      nats-broker:
+        condition: service_started
+    profiles:
+      - nats
+
+  nats-publisher:
+    build:
+      context: ./src
+      dockerfile: ./nats/Dockerfile
+    env_file:
+      - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
+    environment:
+      - ROLE=publisher
+      - BROKER_HOST=nats-broker
+      - BROKER_PORT=4222
+      - NETWORK_TYPE=${NETWORK_TYPE:-none}
+    volumes:
+      - ./results/nats/${RUN_ID}:/app/results
+    depends_on:
+      nats-broker:
+        condition: service_started
+      nats-subscriber:
+        condition: service_started
+    cap_add:
+      - NET_ADMIN
+    profiles:
+      - nats

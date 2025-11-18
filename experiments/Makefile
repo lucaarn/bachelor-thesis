@@ -6,18 +6,25 @@ RUN_ID ?= $(shell date +%Y%m%d-%H%M%S)
 NET ?= none
 PUBS ?= 1
 SUBS ?= 1
-SCALE := --scale mqtt-publisher=$(PUBS) --scale mqtt-subscriber=$(SUBS)
 
-.PHONY: build up down
+.PHONY: build mqtt nats down
 
 build:
-	docker compose build
+	docker compose --profile mqtt --profile nats build
 
-up:
+mqtt:
+	@echo "Running MQTT experiment"
 	@echo "Using scenario: $(SCENARIO)"
 	@echo "RUN_ID: $(RUN_ID)"
-	@echo "SCALE: $(SCALE)"
-	SCENARIO_FILE=$(SCENARIO) RUN_ID=$(RUN_ID) NETWORK_TYPE=$(NET) PUBLISHERS=$(PUBS) SUBSCRIBERS=$(SUBS) docker compose up $(SCALE)
+	@echo "SCALE: $(PUBS) publisher(s), $(SUBS) subscriber(s)"
+	SCENARIO_FILE=$(SCENARIO) RUN_ID=$(RUN_ID) NETWORK_TYPE=$(NET) PUBLISHERS=$(PUBS) SUBSCRIBERS=$(SUBS) docker compose --profile mqtt up --scale mqtt-publisher=$(PUBS) --scale mqtt-subscriber=$(SUBS)
+
+nats:
+	@echo "Running NATS experiment"
+	@echo "Using scenario: $(SCENARIO)"
+	@echo "RUN_ID: $(RUN_ID)"
+	@echo "SCALE: $(PUBS) publisher(s), $(SUBS) subscriber(s)"
+	SCENARIO_FILE=$(SCENARIO) RUN_ID=$(RUN_ID) NETWORK_TYPE=$(NET) PUBLISHERS=$(PUBS) SUBSCRIBERS=$(SUBS) docker compose --profile nats up --scale nats-publisher=$(PUBS) --scale nats-subscriber=$(SUBS)
 
 config:
 	@echo "Compose with scenario: $(SCENARIO)"
@@ -25,4 +32,4 @@ config:
 	SCENARIO_FILE=$(SCENARIO) RUN_ID=$(RUN_ID) PUBLISHERS=$(PUBS) SUBSCRIBERS=$(SUBS) docker compose config
 
 down:
-	docker compose down -v
+	docker compose --profile mqtt --profile nats down -v

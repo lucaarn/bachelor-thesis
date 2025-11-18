@@ -4,5 +4,6 @@ version = "0.1.0"
 description = "Python Project for running and evaluating experiments with Publish/Subscribe-Protocols"
 requires-python = ">=3.14"
 dependencies = [
+    "nats-py==2.12.0",
     "paho-mqtt==2.1.0",
 ]

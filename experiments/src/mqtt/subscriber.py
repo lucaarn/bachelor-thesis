@@ -31,9 +31,7 @@ class MQTTSubscriber:
         self.connected = False
 
         # Metriken
-        self.received_messages = []
         self.received_count = 0
-        self.start_time = None
 
         # Logger
         self.logger = CSVLogger(
@@ -42,8 +40,6 @@ class MQTTSubscriber:
         )
 
         # Timeout
-        self.last_message_time = None
-        self.timeout_seconds = int(os.getenv("SUBSCRIBER_TIMEOUT", 5))
         self.shutdown_timer = None
 
     def on_connect(self, client, userdata, connect_flags, reason_code, properties):
@@ -55,9 +51,6 @@ class MQTTSubscriber:
 
     def on_message(self, client, userdata, message):
         receive_time = time.time_ns()
-
-        if self.start_time is None:
-            self.start_time = receive_time
 
         try:
             # Nachricht dekodieren
@@ -93,7 +86,9 @@ class MQTTSubscriber:
         if self.shutdown_timer:
             self.shutdown_timer.cancel()
 
-        self.shutdown_timer = threading.Timer(self.timeout_seconds, self.shutdown)
+        self.shutdown_timer = threading.Timer(
+            self.config.timeout_seconds, self.shutdown
+        )
         self.shutdown_timer.start()
 
     def shutdown(self):
