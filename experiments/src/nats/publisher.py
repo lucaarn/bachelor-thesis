@@ -11,7 +11,7 @@ from common.message import create_message_with_size
 class NATSPublisher:
     def __init__(self):
         # Konfigurationen laden
-        self.broker_config = BrokerConfig.from_env(default_port=1883)
+        self.broker_config = BrokerConfig.from_env(default_port=4222)
         self.config = PublisherConfig.from_env(
             topic_env="NATS_TOPIC", default_topic="test.latency"
         )
