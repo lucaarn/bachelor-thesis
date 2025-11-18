@@ -1,25 +1,47 @@
 \section{Implementierung der Testumgebung}
 \label{sec:04-02-implementation}
 
+Dieses Kapitel beschreibt die technische Umsetzung der in \autoref{sec:04-01-architecture} beschriebenen \nameref{sec:04-01-architecture}. Die Umsetzung erfolgte in Python mit bewährten Paketen und unter Berücksichtigung der in \autoref{subsec:04-01-01-overview} genannten Prinzipien.
+
 \subsection{Broker}
 \label{subsec:04-02-01-broker}
 
 \paragraph{MQTT}
 
-\begin{codebox}{yaml}{Auslöser der Pipelines für die Umgebungen}
-on:
-    workflow_run:
-        workflows: [ "Base Environment" ]
-        types:
-            - completed
+Als MQTT-Broker kommt Eclipse Mosquitto \todo{Link einfügen} in Version 2.0 zum Einsatz. Die Konfiguration ist minimalistisch gehalten, um die Performance des Protokolls, ohne zusätzliche Funktionen des Brokers und deren Overhead, zu zu messen:  
+
+\begin{codebox}{bash}{mosquitto.conf}
+listener 1883
+allow_anonymous true
+persistence false
 \end{codebox}
+
+\todo{Config anpassen und erklären}
+
+Das Starten des Brokers erfolgt zentral per Docker Compose mit dem offiziellen Eclipse Mosquitto Image:
+
+\begin{codebox}{yaml}{Auszug aus docker-compose.yaml}
+mqtt-broker:
+    image: eclipse-mosquitto:2
+    container_name: mqtt-broker
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./configs/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
+\end{codebox}
+
+Der Port 1883 wird dem Host-System freigegeben, um eine Verbindung von außen oder durch anderen Container, wie Publisher und Subscriber, zu ermöglichen. Die Konfigurationsdatei wird direkt als Volume gemountet, wodurch auch Änderungen möglich sind, ohne den Container neu zu bauen.
 
 \paragraph{NATS}
 
-test
+\todo{NATS Broker Implementierung}
 
-%\subsection{Publisher}
-%\label{subsec:04-02-02-publisher}
+\subsection{Publisher}
+\label{subsec:04-02-02-publisher}
+
+\paragraph{MQTT}
+
+Die Publisher-Komponente wird per paho-mqtt \todo{Quelle paho-mqtt} in der Version 2.1.0 implementiert. 
 
 %\subsection{Subscriber}
 %\label{subsec:04-02-03-subscriber}

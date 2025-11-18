@@ -22,12 +22,12 @@ Die Systemarchitektur orientiert sich am klassichen Publish/Subscribe-Pattern, b
 \subsection{Komponenten}
 \label{subsec:04-01-02-components}
 
-Die Architektur besteht aus vier Hauptkomponenten.
+Die Architektur besteht aus drei Hauptkomponenten und einem zusätzlichem Service, welcher vor einem Testdurchlauf gestartet wird. Die Hauptkomponenten umfassen die typischen Teilnehmer einer Publish/Subscribe-Architektur, den Message-Broker und jeweils mindestens einen Publisher sowie Subscriber.
 
 \subsubsection{Broker}
 \label{subsubsec:04-01-02-01-broker}
 
-Als zentrale Komponente der Publish/Subscribe-Architektur läuft der Message-Broker in einem eigenständigen Container und basiert auf einem offiziellen Image abhängig vom Protokoll. Bei der MQTT-Implementierung kommt Eclipse Mosquitto 2.0 \todo{Quelle} und bei NATS \todo{NATS Broker} zum Einsatz. Die Broker geben jeweils ihren Standard-Port im Container-Netzwerk. Die Konfiguration erfolgt über protokoll-spezifische Dateien, die als Volume gemountet werden.
+Als zentrale Komponente der Publish/Subscribe-Architektur läuft der Message-Broker in einem eigenständigen Container und basiert auf einem offiziellen Image abhängig vom Protokoll. Die Broker exponieren jeweils ihren Standard-Port im Container-Netzwerk. Die Konfiguration erfolgt über protokoll-spezifische Dateien, die als Volume gemountet werden.
 
 \subsubsection{Publisher}
 \label{subsubsec:04-01-02-02-publisher}
