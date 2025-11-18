@@ -2,31 +2,28 @@ import json
 import os
 import threading
 import time
-from datetime import datetime
 
 from paho.mqtt import client, enums
 
+from common.config import BrokerConfig, SubscriberConfig
 from common.data_logger import CSVLogger
 
 
 class MQTTSubscriber:
     def __init__(self):
-        # Umgebungsvariablen abrufen
-        self.broker_host = os.getenv("BROKER_HOST", "localhost")
-        self.broker_port = int(os.getenv("BROKER_PORT", 1883))
-        self.topic = os.getenv("MQTT_TOPIC", "test")
-        self.message_size = int(os.getenv("MESSAGE_SIZE", 100))
-        self.expected_messages = int(os.getenv("SUBSCRIBER_EXPECTED_MESSAGES", 1000))
-        self.publish_rate = int(os.getenv("PUBLISH_RATE", 10))
+        # Konfigurationen laden
+        self.broker_config = BrokerConfig.from_env(default_port=1883)
+        self.config = SubscriberConfig.from_env(
+            topic_env="MQTT_TOPIC", default_topic="test/latency"
+        )
+
+        # MQTT-spezifische Konfiguration
         self.qos = int(os.getenv("QOS_LEVEL", 1))
 
         # MQTT Client
-        self.client_id = (
-            f"subscriber_{os.getenv('HOSTNAME', datetime.now().timestamp())}"
-        )
         self.client = client.Client(
             callback_api_version=enums.CallbackAPIVersion.VERSION2,
-            client_id=self.client_id,
+            client_id=self.config.client_id,
         )
         self.client.on_connect = self.on_connect
         self.client.on_message = self.on_message
@@ -41,7 +38,7 @@ class MQTTSubscriber:
         # Logger
         self.logger = CSVLogger(
             base_dir="/app/results",
-            client_id=self.client_id,
+            client_id=self.config.client_id,
         )
 
         # Timeout
@@ -52,7 +49,7 @@ class MQTTSubscriber:
     def on_connect(self, client, userdata, connect_flags, reason_code, properties):
         if reason_code == 0:
             self.connected = True
-            self.client.subscribe(self.topic, qos=self.qos)
+            self.client.subscribe(self.config.topic, qos=self.qos)
         else:
             print(f"Connection failed with code {reason_code}")
 
@@ -73,7 +70,7 @@ class MQTTSubscriber:
 
             # Metriken in CSV speichern
             metric = {
-                "subscriber_id": self.client_id,
+                "subscriber_id": self.config.client_id,
                 "message_id": message_id,
                 "subscriber_recv_ts_ns": receive_time,
                 "latency_ns": latency_ns,
@@ -112,7 +109,7 @@ class MQTTSubscriber:
     def run(self):
         try:
             # Verbindung aufbauen
-            self.client.connect(self.broker_host, self.broker_port)
+            self.client.connect(self.broker_config.host, self.broker_config.port)
             self.client.loop_forever()
         except Exception as e:
             print(f"Error: {e}")
