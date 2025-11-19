@@ -1,14 +1,46 @@
 \section{Implementierung der Testumgebung}
 \label{sec:04-02-implementation}
 
-Dieses Kapitel beschreibt die technische Umsetzung der in \autoref{sec:04-01-architecture} beschriebenen \nameref{sec:04-01-architecture}. Die Umsetzung erfolgte in Python mit bewährten Paketen und unter Berücksichtigung der in \autoref{subsec:04-01-01-overview} genannten Prinzipien.
+Dieses Kapitel beschreibt die technische Umsetzung der in \autoref{sec:04-01-architecture} beschriebenen \nameref{sec:04-01-architecture}. Die Umsetzung erfolgte in Python mit bewährten Paketen und unter Berücksichtigung der in \autoref{subsec:04-01-01-overview} genannten Prinzipien. Die Publisher, Subscriber und der \textit{Metadata Writer} wurden in eigenständig in Python implementiert. Da der Aufbau eines Publisher/Subscribers für MQTT und NATS sehr änhlich ist, kann eine modulare und protokollunabhängige Implementierung gewährleistet werden. Mithilfe von Python \textit{Abstract Base Classes} \todo{Quelle?} wurde je eine abstrakte Base-Klasse für Publisher und Subscriber implementiert, von der die protokollspezifische Implementierung erben kann.
 
 \subsection{Broker}
 \label{subsec:04-02-01-broker}
 
+Sowohl der MQTT- als auch der NATS-Broker nutzen offiziell unterstützte Broker-Images, welche direkt per Docker deployt werden können. Als MQTT-Broker kommt Eclipse Mosquitto \todo{Link einfügen} in Version 2.0 \todo{Version} zum Einsatz. Für den NATS-Broker wird das Image \textit{nats} mit Version 2.12.0 verwendet. Einer der beiden Broker wird je nach Test per Docker Compose gestartet:
+
+\begin{codebox}{yaml}{Auszug aus docker-compose.yaml}
+mqtt-broker:
+  image: eclipse-mosquitto:2
+  container_name: mqtt-broker
+  ports:
+    - "1883:1883"
+  volumes:
+    - ./configs/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
+  depends_on:
+    metadata-writer:
+      condition: service_completed_successfully
+  profiles:
+    - mqtt
+
+nats-broker:
+  image: nats:2.12.0
+  container_name: nats-broker
+  ports:
+    - "4222:4222"
+  depends_on:
+    metadata-writer:
+      condition: service_completed_successfully
+  profiles:
+    - nats
+\end{codebox}
+\todo{Spezifische Version festlegen}
+\todo{NATS Broker Volumes}
+
+Beide Broker exponieren jeweils ihren Standard-Port im Docker Netzwerk, um für die anderen Clients erreichbar zu sein. Ebenfalls werden beide Broker über eine lokale Datei konfiguriert, welche als Volume gemountet wird. In beiden Fällen garantiert \texttt{depends\_on}, dass der Broker erst gestartet wird, sobald die Metadaten zum Testdurchlauf geschrieben wurden und der \texttt{metadata-writer}-Service erfolgreich terminiert ist.
+
 \paragraph{MQTT}
 
-Als MQTT-Broker kommt Eclipse Mosquitto \todo{Link einfügen} in Version 2.0 zum Einsatz. Die Konfiguration ist minimalistisch gehalten, um die Performance des Protokolls, ohne zusätzliche Funktionen des Brokers und deren Overhead, zu zu messen:  
+\todo{Config anpassen und erklären}
 
 \begin{codebox}{bash}{mosquitto.conf}
 listener 1883
@@ -16,32 +48,17 @@ allow_anonymous true
 persistence false
 \end{codebox}
 
-\todo{Config anpassen und erklären}
-
-Das Starten des Brokers erfolgt zentral per Docker Compose mit dem offiziellen Eclipse Mosquitto Image:
-
-\begin{codebox}{yaml}{Auszug aus docker-compose.yaml}
-mqtt-broker:
-    image: eclipse-mosquitto:2
-    container_name: mqtt-broker
-    ports:
-      - "1883:1883"
-    volumes:
-      - ./configs/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
-\end{codebox}
-
-Der Port 1883 wird dem Host-System freigegeben, um eine Verbindung von außen oder durch anderen Container, wie Publisher und Subscriber, zu ermöglichen. Die Konfigurationsdatei wird direkt als Volume gemountet, wodurch auch Änderungen möglich sind, ohne den Container neu zu bauen.
-
 \paragraph{NATS}
 
-\todo{NATS Broker Implementierung}
+\todo{NATS Broker Config}
+
+\begin{codebox}{bash}{nats-server.conf}
+\end{codebox}
 
 \subsection{Publisher}
 \label{subsec:04-02-02-publisher}
 
-\paragraph{MQTT}
 
-Die Publisher-Komponente wird per paho-mqtt \todo{Quelle paho-mqtt} in der Version 2.1.0 implementiert. 
 
 %\subsection{Subscriber}
 %\label{subsec:04-02-03-subscriber}
