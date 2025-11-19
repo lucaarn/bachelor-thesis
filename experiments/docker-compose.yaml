@@ -79,6 +79,9 @@ services:
     ports:
       - "4222:4222"
     # command: ["-js"]
+    depends_on:
+      metadata-writer:
+        condition: service_completed_successfully
     profiles:
       - nats
 
