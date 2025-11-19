@@ -2,7 +2,7 @@ import json
 from typing import Dict
 
 
-def create_message_with_size(data: Dict, target_size: int):
+def create_message_with_size(data: Dict, target_size: int) -> bytes:
     def serialize(msg):
         return json.dumps(msg, separators=(",", ":"), sort_keys=True, ensure_ascii=True)
 
@@ -10,7 +10,7 @@ def create_message_with_size(data: Dict, target_size: int):
     base = serialize(data)
     base_size = len(base.encode("utf-8"))
     if base_size == target_size:
-        return base
+        return base.encode("utf-8")
     if base_size > target_size:
         raise ValueError("Zielgröße kleiner als Basisdaten")
 
@@ -28,4 +28,4 @@ def create_message_with_size(data: Dict, target_size: int):
 
     # Benötigten Overhead ergänzen
     work["padding"] = "x" * remaining
-    return serialize(work)
+    return serialize(work).encode("utf-8")
