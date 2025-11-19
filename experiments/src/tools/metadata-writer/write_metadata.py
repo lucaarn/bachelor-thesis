@@ -9,26 +9,38 @@ def main():
     now = datetime.now().isoformat()
     path = Path("/app/results/_metadata.json")
 
-    message_count_per_pub = os.getenv("MESSAGE_COUNT", 0)
-    publishers = os.getenv("PUBLISHERS", 0)
+    # Szenario (Basisdaten)
+    broker_type = os.getenv("BROKER_TYPE")
+    scenario = {
+        "experiment_name": os.getenv("EXPERIMENT_NAME"),
+        "message_size": os.getenv("MESSAGE_SIZE"),
+        "message_count_per_pub": os.getenv("MESSAGE_COUNT"),
+        "publish_rate_per_pub": os.getenv("PUBLISH_RATE"),
+        "subscriber_timeout": os.getenv("SUBSCRIBER_TIMEOUT"),
+    }
 
+    # Szenario (Broker-spezifisch)
+    if broker_type == "mqtt":
+        scenario.update(
+            {
+                "topic": os.getenv("MQTT_TOPIC"),
+                "qos": os.getenv("QOS_LEVEL"),
+                "retain": os.getenv("RETAIN_MESSAGES"),
+            }
+        )
+    elif broker_type == "nats":
+        scenario.update({"subject": os.getenv("NATS_TOPIC")})
+
+    # Gesamte Metadaten
     metadata = {
         "run_id": os.getenv("RUN_ID"),
         "started_at": now,
-        "broker": f"{os.getenv('BROKER_HOST')}:{os.getenv('BROKER_PORT')}",
-        "scenario": {
-            "experiment_name": os.getenv("EXPERIMENT_NAME"),
-            "topic": os.getenv("TOPIC"),
-            "qos": os.getenv("QOS_LEVEL"),
-            "retain": os.getenv("RETAIN_MESSAGES"),
-            "message_size": os.getenv("MESSAGE_SIZE"),
-            "message_count_per_pub": message_count_per_pub,
-            "publish_rate_per_pub": os.getenv("PUBLISH_RATE"),
-            "subscriber_timeout": os.getenv("SUBSCRIBER_TIMEOUT"),
-            "subscriber_expected_messages": int(message_count_per_pub)
-            * int(publishers),
+        "broker_type": broker_type,
+        "scenario": scenario,
+        "scale": {
+            "publishers": os.getenv("PUBLISHERS"),
+            "subscribers": os.getenv("SUBSCRIBERS"),
         },
-        "scale": {"publishers": publishers, "subscribers": os.getenv("SUBSCRIBERS")},
     }
 
     with open(path, "w") as f:

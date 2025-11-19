@@ -1,22 +1,19 @@
 services:
-  # ===================== MQTT Services =====================
-  mqtt-metadata-writer:
+  # ==================== General Services ===================
+  metadata-writer:
     build: ./src/tools/metadata-writer
     env_file:
       - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
     environment:
-      - ROLE=subscriber
-      - BROKER_HOST=mqtt-broker
-      - BROKER_PORT=1883
       - RUN_ID=${RUN_ID}
+      - BROKER_TYPE=${BROKER_TYPE}
       - PUBLISHERS=${PUBLISHERS}
       - SUBSCRIBERS=${SUBSCRIBERS}
     volumes:
-      - ./results/mqtt/${RUN_ID}:/app/results
+      - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
     restart: "no"
-    profiles:
-      - mqtt
 
+  # ===================== MQTT Services =====================
   mqtt-broker:
     image: eclipse-mosquitto:2
     container_name: mqtt-broker
@@ -25,7 +22,7 @@ services:
     volumes:
       - ./configs/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
     depends_on:
-      mqtt-metadata-writer:
+      metadata-writer:
         condition: service_completed_successfully
     profiles:
       - mqtt
@@ -43,7 +40,7 @@ services:
     volumes:
       - ./results/mqtt/${RUN_ID}:/app/results
     depends_on:
-      mqtt-metadata-writer:
+      metadata-writer:
         condition: service_completed_successfully
       mqtt-broker:
         condition: service_started
@@ -64,7 +61,7 @@ services:
     volumes:
       - ./results/mqtt/${RUN_ID}:/app/results
     depends_on:
-      mqtt-metadata-writer:
+      metadata-writer:
         condition: service_completed_successfully
       mqtt-broker:
         condition: service_started
