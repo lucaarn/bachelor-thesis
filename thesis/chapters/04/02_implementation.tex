@@ -1,64 +1,64 @@
 \section{Implementierung der Testumgebung}
 \label{sec:04-02-implementation}
 
-Dieses Kapitel beschreibt die technische Umsetzung der in \autoref{sec:04-01-architecture} beschriebenen \nameref{sec:04-01-architecture}. Die Umsetzung erfolgte in Python mit bewährten Paketen und unter Berücksichtigung der in \autoref{subsec:04-01-01-overview} genannten Prinzipien. Die Publisher, Subscriber und der \textit{Metadata Writer} wurden in eigenständig in Python implementiert. Da der Aufbau eines Publisher/Subscribers für MQTT und NATS sehr änhlich ist, kann eine modulare und protokollunabhängige Implementierung gewährleistet werden. Mithilfe von Python \textit{Abstract Base Classes} \todo{Quelle?} wurde je eine abstrakte Base-Klasse für Publisher und Subscriber implementiert, von der die protokollspezifische Implementierung erben kann.
+Dieses Kapitel beschreibt die technische Umsetzung der in \autoref{sec:04-01-architecture} beschriebenen \nameref{sec:04-01-architecture}. Die Implementierung erfolgte überwiegend in Python und nutzt containerisierte Komponenten, um die in \autoref{subsec:04-01-01-overview} Prinzipien zu gewährleisten. Die vollständigen Konfigurations- und Quellcodedateien befinden sich im Anhang \todo{Anhang verlinken}.
 
-\subsection{Broker}
+Ziel der Umsetzung ist die Bereitstellung einer modularen und protokollunabhängigen Infrastruktur, mit der alle Komponenten automatisiert orchestriert werden können. Die Testumgebung erlaubt eine einfache Anpassung von Testparametern oder Protokollwahl und bildet die Grundlage für die experimentelle Evaluation.
+
+\subsection{Broker-Services}
 \label{subsec:04-02-01-broker}
 
-Sowohl der MQTT- als auch der NATS-Broker nutzen offiziell unterstützte Broker-Images, welche direkt per Docker deployt werden können. Als MQTT-Broker kommt Eclipse Mosquitto \todo{Link einfügen} in Version 2.0 \todo{Version} zum Einsatz. Für den NATS-Broker wird das Image \textit{nats} mit Version 2.12.0 verwendet. Einer der beiden Broker wird je nach Test per Docker Compose gestartet:
+Für die beiden untersuchten Protokolle MQTT und NATS werden jeweils offizielle und stabil unterstützte Broker-Images verwendet. Für MQTT wird Eclipse Mosquitto \todo{Link einfügen} in Version 2.0 \todo{Version} und das Image \textit{nats} in Version 2.12.0 für NATS verwendet. Beide Broker werden über Docker Compose bereitgestellt. Die Auswahl des Protokolls erfolgt testfallabhängig über Compose-Profile.
 
-\begin{codebox}{yaml}{Auszug aus docker-compose.yaml}
+\begin{codebox}{yaml}{Auszug aus der docker-compose.yaml}
 mqtt-broker:
   image: eclipse-mosquitto:2
-  container_name: mqtt-broker
   ports:
     - "1883:1883"
-  volumes:
-    - ./configs/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
-  depends_on:
-    metadata-writer:
-      condition: service_completed_successfully
-  profiles:
-    - mqtt
+  profiles: [mqtt]
 
 nats-broker:
   image: nats:2.12.0
-  container_name: nats-broker
   ports:
     - "4222:4222"
-  depends_on:
-    metadata-writer:
-      condition: service_completed_successfully
-  profiles:
-    - nats
-\end{codebox}
-\todo{Spezifische Version festlegen}
-\todo{NATS Broker Volumes}
-
-Beide Broker exponieren jeweils ihren Standard-Port im Docker Netzwerk, um für die anderen Clients erreichbar zu sein. Ebenfalls werden beide Broker über eine lokale Datei konfiguriert, welche als Volume gemountet wird. In beiden Fällen garantiert \texttt{depends\_on}, dass der Broker erst gestartet wird, sobald die Metadaten zum Testdurchlauf geschrieben wurden und der \texttt{metadata-writer}-Service erfolgreich terminiert ist.
-
-\paragraph{MQTT}
-
-\todo{Config anpassen und erklären}
-
-\begin{codebox}{bash}{mosquitto.conf}
-listener 1883
-allow_anonymous true
-persistence false
+  profiles: [nats]
 \end{codebox}
 
-\paragraph{NATS}
+Beide Broker werden vor dem Start der Client-Komponenten initialisiert, wodurch gewährleistet wird, dass der Broker hochgefahren ist und Verbindungen akzeptiert. Pro Broker wird eine Konfigurationsdatei aus einem lokalen Verzeichnis eingebunden. \todo{configs erklären}
 
-\todo{NATS Broker Config}
+\subsection{Gemeinsame Hilfsfunktionen}
 
-\begin{codebox}{bash}{nats-server.conf}
+Publisher und Subscriber greifen auf gemeinsam genutzte Hilfsfunktionen zurück, die in einem separaten Modul (\texttt{helpers.py}) gekapselt sind. Dadurch wird die Implementierung beider Protokolle ohne Redundanz vereinheitlicht.
+
+\subsubsection{Logging in CSV-Dateien}
+
+Für jede Publisher- beziehungsweise Subscriber-Instanz wird eine eigene CSV-Datei erzeugt, die pro empfangener oder veröffentlichter Nachricht eine Datenzeile enthält. Die Spaltenstruktur ist fest definiert, um eine konsistente Weiterverarbeitung im Analyseprozess sicherzustellen.
+
+\begin{codebox}{python}{Auszug aus der Klasse CSVLogger}
+class CSVLogger:
+  def write_row(self, data: Dict):
+    self.writer.writerow(data)
+
+  def close(self):
+    self.file.flush()
+    os.fsync(self.file.fileno())
+    self.file.close()
+\end{codebox}
+
+Über die Methoden kann jeder Client bei Empfang/Veröffentlichung einer Nachricht die Daten dieser direkt in die CSV-Datei schreiben und bei Abschluss des Prozesses die Datei sicher schließen.
+
+\subsubsection{Erzeugung von Nachrichten mit Payload}
+
+Zur Untersuchung der Protokolle unter verschiedenen Bedingungen ist erforderlich, Nachrichten mit einer exakten Größe in Byte erzeugen zu können. Die Funktion \texttt{create\_message\_with\_size()} serialisiert dazu ein Dictionary determinsistisch zu Bytes und ergänzt bei Bedarf ein Padding-Feld. 
+
+\begin{codebox}{python}{Auszug aus der Funktion create\_message\_with\_size()}
+output["padding"] = "x" * remaining
+return serialize(output)
 \end{codebox}
 
 \subsection{Publisher}
-\label{subsec:04-02-02-publisher}
 
-
+Der Konstruktor der Python \textit{Abstract Base Class} \texttt{BasePublisher} bekommt die 
 
 %\subsection{Subscriber}
 %\label{subsec:04-02-03-subscriber}
