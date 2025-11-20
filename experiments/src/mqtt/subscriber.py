@@ -6,7 +6,7 @@ from aiomqtt import Client
 
 from common.base import BaseSubscriber
 from common.config import SubscriberConfig
-from common.data_logger import CSVLogger
+from common.helpers import CSVLogger
 
 
 class MQTTSubscriber(BaseSubscriber):

@@ -6,8 +6,7 @@ from aiomqtt import Client
 
 from common.base import BasePublisher
 from common.config import PublisherConfig
-from common.data_logger import CSVLogger
-from common.helpers import create_message_with_size
+from common.helpers import CSVLogger, create_message_with_size
 
 
 class MQTTPublisher(BasePublisher):

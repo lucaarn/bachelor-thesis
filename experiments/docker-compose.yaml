@@ -2,6 +2,7 @@ services:
   # ==================== General Services ===================
   metadata-writer:
     build: ./src/tools/metadata-writer
+    container_name: metadata-writer
     env_file:
       - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
     environment:

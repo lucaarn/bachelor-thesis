@@ -5,7 +5,7 @@ import time
 from typing import Callable, Dict
 
 from common.config import PublisherConfig, SubscriberConfig
-from common.data_logger import CSVLogger
+from common.helpers import CSVLogger
 
 
 class BasePublisher(abc.ABC):
