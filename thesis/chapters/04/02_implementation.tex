@@ -49,19 +49,16 @@ class CSVLogger:
 
 \subsubsection{Erzeugung von Nachrichten mit Payload}
 
-Zur Untersuchung der Protokolle unter verschiedenen Bedingungen ist erforderlich, Nachrichten mit einer exakten Größe in Byte erzeugen zu können. Die Funktion \texttt{create\_message\_with\_size()} serialisiert dazu ein Dictionary determinsistisch zu Bytes und ergänzt bei Bedarf ein Padding-Feld. 
+Zur Untersuchung der Protokolle unter verschiedenen Bedingungen ist erforderlich, Nachrichten mit einer exakten Größe in Byte erzeugen zu können. Die Funktion \texttt{create\_message\_with\_size()} serialisiert dazu ein Dictionary determinsistisch zu Bytes und ergänzt bei Bedarf ein Padding-Feld.
 
 \begin{codebox}{python}{Auszug aus der Funktion create\_message\_with\_size()}
 output["padding"] = "x" * remaining
 return serialize(output)
 \end{codebox}
 
-\subsection{Publisher}
+\subsection{Publisher und Subscriber}
 
-Der Konstruktor der Python \textit{Abstract Base Class} \texttt{BasePublisher} bekommt die 
-
-%\subsection{Subscriber}
-%\label{subsec:04-02-03-subscriber}
+Der Aufbau der Publisher und Subscriber erfolgt protokollunabhängig. Für beide Rollen wurde eine abstrakte Basisklasse (\texttt{BasePublisher} und \texttt{BaseSubscriber}) implementiert, von der die protokollspezifische Implementierung erbt. Der Konstruktor der Basisklasse erwartet dabei die Konfiguration der Testparameter, den Logger und eine \texttt{message\_factory}, die die Testnachrichten generiert. Die Basisklassen definieren die abstrakten Methoden \texttt{connect} und \texttt{shutdown} sowie \texttt{send\_message} für Publisher und \texttt{subscribe} für Subscriber. Diese werden je nach Protokoll entsprechend implementiert. Die Basisklassen stellen Methoden zum Generieren der Testnachrichten, Verarbeiten des Payloads und einen Timeout-Mechanismus für die Subscriber bereit.
 
 %\subsection{Logging}
 %\label{subsec:04-02-04-logging}
