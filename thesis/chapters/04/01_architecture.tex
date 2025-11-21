@@ -47,7 +47,7 @@ Der \textit{Metadata Writer} ist eine Hilfskomponente, die vor der Testdurchfüh
 \subsection{Datenpersistierung}
 \label{subsec:04-01-03-persistence}
 
-\autoref{fig:01-directory-structure-of-measurements} zeigt die \nameref{fig:01-directory-structure-of-measurements} auf dem Host-System. Die Komponenten exportieren die Dateien per Docker Volumes vom Container-Dateisystem auf den Host. Für jeden Testdurchlauf wird ein Verzeichnis mit eindeutiger \textit{RUN\_ID} im Format \texttt{YYYYMMDD-HHMMSS} angelegt, in dem alle Ergebnisdaten gespeichert werden.
+\autoref{fig:04-01-01-directory-structure-of-measurements} zeigt die \nameref{fig:04-01-01-directory-structure-of-measurements} auf dem Host-System. Die Komponenten exportieren die Dateien per Docker Volumes vom Container-Dateisystem auf den Host. Für jeden Testdurchlauf wird ein Verzeichnis mit eindeutiger \textit{RUN\_ID} im Format \texttt{YYYYMMDD-HHMMSS} angelegt, in dem alle Ergebnisdaten gespeichert werden.
 
 \begin{figure}[H]
     \begin{tikzpicture}[
@@ -73,7 +73,7 @@ Der \textit{Metadata Writer} ist eine Hilfskomponente, die vor der Testdurchfüh
         child { node [folder] {nats}};
     \end{tikzpicture}
     \caption{Verzeichnisstruktur der Messergebnisse}
-    \label{fig:01-directory-structure-of-measurements}
+    \label{fig:04-01-01-directory-structure-of-measurements}
 \end{figure}
 
 Das von den Publishern und Subscribern exportierte CSV-Format folgt einem einheitlichen Schema mit den Spalten \texttt{publisher\_id}, \texttt{subscriber\_id}, \texttt{message\_id}, \texttt{sequence\_no}, \texttt{message\_size}, \texttt{publish\_ts\_ns}, \texttt{subscriber\_recv\_ts\_ns} und \texttt{latency\_ns}. In den einzelnen Dateien sind stets nicht alle Spalten gefüllt, allerdings ermöglicht das einheitliche Schema eine einfache Zusammenführung über die \texttt{message\_id}.

@@ -1,73 +1,122 @@
 \section{Implementierung der Testumgebung}
 \label{sec:04-02-implementation}
 
-Dieses Kapitel beschreibt die technische Umsetzung der in \autoref{sec:04-01-architecture} beschriebenen \nameref{sec:04-01-architecture}. Die Implementierung erfolgte überwiegend in Python und nutzt containerisierte Komponenten, um die in \autoref{subsec:04-01-01-overview} Prinzipien zu gewährleisten. Die vollständigen Konfigurations- und Quellcodedateien befinden sich im Anhang \todo{Anhang verlinken}.
+Die Implementierung der Testumgebung folgt einem modularen Aufbau, mit gemeinsamer Logik, die durch protokollspezifische Komponenten erweitert wird. Dieses Kapitel beschreibt die technische Umsetzung der in \autoref{sec:04-01-architecture} beschriebenen \nameref{sec:04-01-architecture}.\todo{Einleitung}
 
-Ziel der Umsetzung ist die Bereitstellung einer modularen und protokollunabhängigen Infrastruktur, mit der alle Komponenten automatisiert orchestriert werden können. Die Testumgebung erlaubt eine einfache Anpassung von Testparametern oder Protokollwahl und bildet die Grundlage für die experimentelle Evaluation.
+\subsection{Technologie-Stack und Werkzeuge}
 
-\subsection{Broker-Services}
-\label{subsec:04-02-01-broker}
+Als Programmiersprache wurde überwiegend die neuste Python Version (3.14)\todo{Link?} unter Nutzung weniger externer Bibliotheken verwendet. Bei den Abhängigkeiten handelt es sich um \textit{aiomqtt} 2.4.0\todo{Link} und \textit{nats-py} 2.12.0\todo{Link}, welche ausgereifte Implementierungen des jeweiligen Protokolls bereitstellen. Alle Komponenten, die für einen Testdurchlauf benötigt werden, sind vollständig containerisiert und werden per Docker\todo{Docker Version}, speziell Docker Compose\todo{Compose Version}, orchestriert. Neben den selbst implementierten Komponenten werden für die protokollspezifischen Broker jeweils offizielle Images verwendet; \textit{eclipse-mosquitto} 2\todo{genauere Version} für MQTT und \textit{nats} 2.12.0 für NATS. Die Simulation realer Netzwerkbedinungen\todo{Kapitel 4.1 schreiben und hier verlinken} wird mithilfe des Linux-Tools \textit{tc} (Traffic Control) als Teil von \textit{iproute2}\todo{Link?} realisiert, welches unabhängig vom Host System direkt in einem Container ausgeführt werden kann. Als Datenformat zur Speicherung der Metriken pro Publisher und Subscriber werden CSV-Dateien genutzt, weil diese nativ in Python verarbeitbar und universell einsetzbar sind. Die Metadaten zu einem Testdurchlauf werden im JSON-Format, als simple Key-Value Repräsentation und mit identischer Notation zu Python Dictionaries, gespeichert.
 
-Für die beiden untersuchten Protokolle MQTT und NATS werden jeweils offizielle und stabil unterstützte Broker-Images verwendet. Für MQTT wird Eclipse Mosquitto \todo{Link einfügen} in Version 2.0 \todo{Version} und das Image \textit{nats} in Version 2.12.0 für NATS verwendet. Beide Broker werden über Docker Compose bereitgestellt. Die Auswahl des Protokolls erfolgt testfallabhängig über Compose-Profile.
+\subsection{Gemeinsame Abstraktionsschicht}
 
-\begin{codebox}{yaml}{Auszug aus der docker-compose.yaml}
-mqtt-broker:
-  image: eclipse-mosquitto:2
-  ports:
-    - "1883:1883"
-  profiles: [mqtt]
+Die Architektur basiert auf einer gemeinsamen Abstraktionsschicht, die protokollunabhängig implementiert wurde. Sie verhindert Redundanzen, ermöglicht die Wiederverwendung von Code für verschiedene Protokollimplementierungen und gewährleistet gleichzeitig individuelle Anpassbarkeit je nach Protokoll.
 
-nats-broker:
-  image: nats:2.12.0
-  ports:
-    - "4222:4222"
-  profiles: [nats]
+\subsubsection{Konfigurationsverwaltung}
+
+Die Konfiguration der Komponenten erfolgt über Umgebungsvariablen, die zum einen aus \texttt{.env}-Dateien und zum anderen direkt in der Kommandozeile oder in der \texttt{docker-compose}-Datei deklariert werden. Bei den \texttt{.env}-Dateien handelt es sich um definierte Szenarien, die einen spezifischen Testfall darstellen und Testparameter wie unter anderem die Nachrichtengröße und die Anzahl zu sendender Nachrichten umfassen. Die Umgebungsvariablen werden innerhalb gemeinsamer Konfigurationsklassen gelesen.
+
+\begin{codebox}{python}{Konfigurationsklassen für Publisher und Subscriber}
+@dataclass
+class BaseConfig:
+  broker_host: str
+  broker_port: int
+  client_id: str
+  topic: str
+  message_size: int
+  publish_rate: int
+
+@dataclass
+class PublisherConfig(BaseConfig):
+  message_count: int
+
+@dataclass
+class SubscriberConfig(BaseConfig):
+  timeout_seconds: int
 \end{codebox}
 
-Beide Broker werden vor dem Start der Client-Komponenten initialisiert, wodurch gewährleistet wird, dass der Broker hochgefahren ist und Verbindungen akzeptiert. Pro Broker wird eine Konfigurationsdatei aus einem lokalen Verzeichnis eingebunden. \todo{configs erklären}
+Die \texttt{BaseConfig}-Klasse enthält alle gemeinsamen Parameter, während die \texttt{PublisherConfig}- und \texttt{SubscriberConfig}-Klassen die Basis jeweils spezifisch erweitern. Mithilfe der Factory-Methode \texttt{from\_env()} können innerhalb der Publisher/Subscriber-Implementierung vollständige Konfigurationsobjekte angelegt werden, die alle nötigen Parameter enthalten. Durch die Konfigurationsklassen erhält auch jeder Client eine eindeutige \texttt{client\_id}, die sich aus der Rolle im Netzwerk (\texttt{publisher} oder \texttt{subscriber}) und dem Container-Hostname zusammensetzt. Der Hostname wird bei Verwendung von \texttt{--scale}\todo{Minus-Minus richtig anzeigen} automatisch vergeben\todo{Prüfen}.
 
-\subsection{Gemeinsame Hilfsfunktionen}
+\subsubsection{Datenlogging}
 
-Publisher und Subscriber greifen auf gemeinsam genutzte Hilfsfunktionen zurück, die in einem separaten Modul (\texttt{helpers.py}) gekapselt sind. Dadurch wird die Implementierung beider Protokolle ohne Redundanz vereinheitlicht.
+Als zentrale Komponente für die Persistierung der Messdaten wurde die Klasse \texttt{CSVLogger} implementiert. Sie erstellt pro Client eine CSV-Datei nach dem in \autoref{subsec:04-01-03-persistence} definierten Schema. Über eine \texttt{CSVLogger}-Instanz schreibt der Client bei jeder versendeten beziehungsweise empfangenen Nachricht die Metriken als Dictionary in den Stream. Vor Herunterfahren des Clients wird per Aufruf von \texttt{close()} zuerst der Python-interne Puffer mit \texttt{flush()} geleert, anschließend erzwingt \texttt{fsync()} das Schreiben der Daten auf die physische Platte, bevor das File-Handle geschlossen wird.
 
-\subsubsection{Logging in CSV-Dateien}
+\begin{codebox}{python}{Methoden der Klasse CSVLogger}
+def write_row(self, data: Dict):
+  self.writer.writerow(data)
 
-Für jede Publisher- beziehungsweise Subscriber-Instanz wird eine eigene CSV-Datei erzeugt, die pro empfangener oder veröffentlichter Nachricht eine Datenzeile enthält. Die Spaltenstruktur ist fest definiert, um eine konsistente Weiterverarbeitung im Analyseprozess sicherzustellen.
-
-\begin{codebox}{python}{Auszug aus der Klasse CSVLogger}
-class CSVLogger:
-  def write_row(self, data: Dict):
-    self.writer.writerow(data)
-
-  def close(self):
-    self.file.flush()
-    os.fsync(self.file.fileno())
-    self.file.close()
+def close(self):
+  self.file.flush()
+  os.fsync(self.file.fileno())
+  self.file.close()
 \end{codebox}
 
-Über die Methoden kann jeder Client bei Empfang/Veröffentlichung einer Nachricht die Daten dieser direkt in die CSV-Datei schreiben und bei Abschluss des Prozesses die Datei sicher schließen.
+\subsubsection{Nachrichtengenerierung}
 
-\subsubsection{Erzeugung von Nachrichten mit Payload}
+Eine zentrale Anforderung ist die Fähigkeit, Nachrichten mit definierter Größe zu generieren. Dies ist notwendig, um den Einfluss der Nachrichtengröße auf die zu messenden Metriken\todo{umformulieren maybe?} untersuchen zu können. Die Hilfsfunktion \texttt{create\_message\_with\_size()} implementiert einen Mechanismus, der den Inhalt einer Nachricht als JSON auf die Zielgröße in Byte auffüllt.
 
-Zur Untersuchung der Protokolle unter verschiedenen Bedingungen ist erforderlich, Nachrichten mit einer exakten Größe in Byte erzeugen zu können. Die Funktion \texttt{create\_message\_with\_size()} serialisiert dazu ein Dictionary determinsistisch zu Bytes und ergänzt bei Bedarf ein Padding-Feld.
+Dafür wird die Größe der Basisdaten durch Serialisierung des JSON-Objekts ermittelt und überprüft, ob die Zielgröße erreicht werden kann. Ist dies der Fall, wird ein zusätzliches Feld \texttt{padding} hinzugefügt und erneut die Größe des Objekts bestimmt, welche aufgrund des hinzugefügten Keys zunimmt. Die Differenz zwischen der berechneten Größe inklusive des \texttt{padding}-Keys und der Zielgröße wird genutzt, um den Wert von \texttt{padding} so zu füllen, dass die Zielgröße erreicht ist. Für die Serialisierung der JSON-Objekte werden optimierte Parameter verwendet, wie \texttt{separator=(',',':')} um Whitespace zu minimieren, \texttt{sort\_keys=True} für deterministische Ausgaben und \texttt{ensure\_ascii=True}, um Kodierungsprobleme zu vermeiden.
 
-\begin{codebox}{python}{Auszug aus der Funktion create\_message\_with\_size()}
-output["padding"] = "x" * remaining
-return serialize(output)
-\end{codebox}
+\subsubsection{Abstrakte Basisklassen}
 
-\subsection{Publisher und Subscriber}
+Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte Klassen angelegt, auf der die protokollspezifischen Implementierungen der Clients aufbauen.
 
-Der Aufbau der Publisher und Subscriber erfolgt protokollunabhängig. Für beide Rollen wurde eine abstrakte Basisklasse (\texttt{BasePublisher} und \texttt{BaseSubscriber}) implementiert, von der die protokollspezifische Implementierung erbt. Der Konstruktor der Basisklasse erwartet dabei die Konfiguration der Testparameter, den Logger und eine \texttt{message\_factory}, die die Testnachrichten generiert. Die Basisklassen definieren die abstrakten Methoden \texttt{connect} und \texttt{shutdown} sowie \texttt{send\_message} für Publisher und \texttt{subscribe} für Subscriber. Diese werden je nach Protokoll entsprechend implementiert. Die Basisklassen stellen Methoden zum Generieren der Testnachrichten, Verarbeiten des Payloads und einen Timeout-Mechanismus für die Subscriber bereit.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    class/.style={rectangle, draw=black, minimum width=4cm, minimum height=1.2cm},
+    arrow/.style={->, >={Triangle[open, scale=2]}}
+    ]
 
-%\subsection{Logging}
-%\label{subsec:04-02-04-logging}
+    % Obere Ebene
+    \node[class] (basepub) {
+      \begin{tabular}{l}
+        \multicolumn{1}{c}{\textit{BasePublisher}} \\
+        \hline
+        \textit{connect()}                         \\
+        \textit{send\_message(payload)}            \\
+        \textit{shutdown()}                        \\
+        publish\_loop()                            \\
+        run()
+      \end{tabular}
+    };
 
-%\subsection{Konfigurationsmanagement}
-%\label{subsec:04-02-05-configuration}
+    \node[class] (basesub) [right=of basepub] {
+      \begin{tabular}{l}
+        \multicolumn{1}{c}{\textit{BaseSubscriber}} \\
+        \hline
+        \textit{connect()}                          \\
+        \textit{subscribe()}                        \\
+        \textit{shutdown()}                         \\
+        start\_shutdown\_timer()                    \\
+        handle\_payload(raw\_payload)               \\
+        run()
+      \end{tabular}
+    };
 
-%\subsection{Simulation von Netzwerkbedingungen}
-%\label{subsec:04-02-06-network-simulation}
+    % Untere Ebene
+    \node[class] (natspub)   [below=0.8cm of basepub] {NATSPublisher};
+    \node[class] (mqttpub)   [left=of natspub] {MQTTPublisher};
+    \node[class] (mqttsub)   [below=0.8cm of basesub] {MQTTSubscriber};
+    \node[class] (natssub)   [right=of mqttsub] {NATSSubscriber};
 
-%\subsection{Orchestrierung}
-%\label{subsec:04-02-07-orchestration}
+    % Pfeile
+    \draw[arrow] (mqttpub) -- (basepub);
+    \draw[arrow] (natspub) -- (basepub);
+    \draw[arrow] (mqttsub) -- (basesub);
+    \draw[arrow] (natssub) -- (basesub);
+
+  \end{tikzpicture}
+  \caption{Klassenhierarchie der Abstraktionsschicht}
+\end{figure}
+\todo{Abbildung fixen}
+  
+
+\subsection{MQTT-Implementierung}
+
+\subsection{NATS-Implementierung}
+
+\subsection{Container-Orchestrierung}
+
+\subsection{Netzwerk-Emulation}
+
+\subsection{Testausführung und Parametrisierung}
