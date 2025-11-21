@@ -42,7 +42,7 @@ class NATSSubscriber(BaseSubscriber):
 
     async def shutdown(self):
         print("NATS Shutdown...")
-        await self.client.drain()
+        await self.client.close()
         self.logger.close()
         print("NATS Subscriber beendet")
 

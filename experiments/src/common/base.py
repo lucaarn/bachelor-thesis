@@ -159,8 +159,6 @@ class BaseSubscriber(abc.ABC):
         await self.connect()
         await self.subscribe()
 
-        print("after subscribe")
-
         await self.start_shutdown_timer()
         await self._shutdown_event.wait()
 

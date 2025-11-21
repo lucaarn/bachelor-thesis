@@ -37,7 +37,7 @@ class NATSPublisher(BasePublisher):
 
     async def shutdown(self):
         print("NATS Shutdown...")
-        await self.client.drain()
+        await self.client.close()
         print("NATS Publisher beendet")
 
 
