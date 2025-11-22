@@ -33,15 +33,14 @@ class MQTTPublisher(BasePublisher):
 
     async def connect(self):
         self.client = Client(self.config.broker_host, self.config.broker_port)
-        self._client_context = self.client.__aenter__()
-        await self._client_context
+        await self.client.__aenter__()
         print("MQTT Publisher verbunden")
 
     async def send_message(self, payload: bytes):
-        assert self.client is not None
-        await self.client.publish(
-            self.config.topic, payload, qos=self.qos, retain=self.retain
-        )
+        if self.client is not None:
+            await self.client.publish(
+                self.config.topic, payload, qos=self.qos, retain=self.retain
+            )
 
     async def shutdown(self):
         if self.client is not None:
