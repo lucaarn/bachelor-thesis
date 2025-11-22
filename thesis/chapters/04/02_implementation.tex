@@ -58,16 +58,15 @@ Dafür wird die Größe der Basisdaten durch Serialisierung des JSON-Objekts erm
 
 \subsubsection{Abstrakte Basisklassen}
 
-Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte Klassen angelegt, auf der die protokollspezifischen Implementierungen der Clients aufbauen.
+Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte Klassen angelegt, auf der die protokollspezifischen Implementierungen der Clients aufbauen. \autoref{fig:04-02-01-base-publisher} stellt die \nameref{fig:04-02-01-base-publisher} und die beiden protokollspezifischen Implementierungen für MQTT und NATS dar. Die Klasse definiert drei abstrakte Methoden, die von den Subklassen implementiert werden müssen. Bei Start eines Publishers wird die gemeinsame Methode \texttt{run()} ausgeführt, die den Ablauf definiert. Nach Aufbau der Verbindung läuft \texttt{publish\_loop()} so lange, bis alle Nachrichten vorbereitet und versendet wurden. Abschließend wird die Verbindung geschlossen.
 
 \begin{figure}[H]
   \centering
   \begin{tikzpicture}[
-    class/.style={rectangle, draw=black, minimum width=4cm, minimum height=1.2cm},
-    arrow/.style={->, >={Triangle[open, scale=2]}}
+      class/.style={rectangle, draw=black, minimum width=4cm, minimum height=1.2cm},
+      arrow/.style={->, >={Triangle[open, scale=2]}}
     ]
 
-    % Obere Ebene
     \node[class] (basepub) {
       \begin{tabular}{l}
         \multicolumn{1}{c}{\textit{BasePublisher}} \\
@@ -80,7 +79,24 @@ Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte K
       \end{tabular}
     };
 
-    \node[class] (basesub) [right=of basepub] {
+    \node[class] (mqttpub) [below left=0.8cm and -2cm of basepub] {MQTTPublisher};
+    \node[class] (natspub) [below right=0.8cm and -2cm of basepub] {NATSPublisher};
+
+    \draw[arrow] (mqttpub) -- (basepub);
+    \draw[arrow] (natspub) -- (basepub);
+  \end{tikzpicture}
+  \caption{Abstract Base Class \texttt{BasePublisher}}
+  \label{fig:04-02-01-base-publisher}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    class/.style={rectangle, draw=black, minimum width=4cm, minimum height=1.2cm},
+    arrow/.style={->, >={Triangle[open, scale=2]}}
+  ]
+
+    \node[class] (basesub) {
       \begin{tabular}{l}
         \multicolumn{1}{c}{\textit{BaseSubscriber}} \\
         \hline
@@ -93,22 +109,17 @@ Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte K
       \end{tabular}
     };
 
-    % Untere Ebene
-    \node[class] (natspub)   [below=0.8cm of basepub] {NATSPublisher};
-    \node[class] (mqttpub)   [left=of natspub] {MQTTPublisher};
-    \node[class] (mqttsub)   [below=0.8cm of basesub] {MQTTSubscriber};
-    \node[class] (natssub)   [right=of mqttsub] {NATSSubscriber};
+    \node[class] (mqttsub) [below left=0.8cm and -2cm of basesub] {MQTTSubscriber};
+    \node[class] (natssub) [below right=0.8cm and -2cm of basesub] {NATSSubscriber};
 
-    % Pfeile
-    \draw[arrow] (mqttpub) -- (basepub);
-    \draw[arrow] (natspub) -- (basepub);
     \draw[arrow] (mqttsub) -- (basesub);
     \draw[arrow] (natssub) -- (basesub);
-
   \end{tikzpicture}
-  \caption{Klassenhierarchie der Abstraktionsschicht}
+  \caption{Abstract Base Class \texttt{BaseSubscriber}}
+  \label{fig:04-02-02-base-subscriber}
 \end{figure}
-\todo{Abbildung fixen}
+
+\todo{In eine Abbildung}
   
 
 \subsection{MQTT-Implementierung}
