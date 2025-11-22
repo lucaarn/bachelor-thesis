@@ -51,6 +51,7 @@ def close(self):
 \end{codebox}
 
 \subsubsection{Nachrichtengenerierung}
+\label{subsubsec:04-02-02-03-message-generation}
 
 Eine zentrale Anforderung ist die Fähigkeit, Nachrichten mit definierter Größe zu generieren. Dies ist notwendig, um den Einfluss der Nachrichtengröße auf die zu messenden Metriken\todo{umformulieren maybe?} untersuchen zu können. Die Hilfsfunktion \texttt{create\_message\_with\_size()} implementiert einen Mechanismus, der den Inhalt einer Nachricht als JSON auf die Zielgröße in Byte auffüllt.
 
@@ -58,13 +59,12 @@ Dafür wird die Größe der Basisdaten durch Serialisierung des JSON-Objekts erm
 
 \subsubsection{Abstrakte Basisklassen}
 
-Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte Klassen angelegt, auf der die protokollspezifischen Implementierungen der Clients aufbauen. \autoref{fig:04-02-01-base-publisher} stellt die \nameref{fig:04-02-01-base-publisher} und die beiden protokollspezifischen Implementierungen für MQTT und NATS dar. Die Klasse definiert drei abstrakte Methoden, die von den Subklassen implementiert werden müssen. Bei Start eines Publishers wird die gemeinsame Methode \texttt{run()} ausgeführt, die den Ablauf definiert. Nach Aufbau der Verbindung läuft \texttt{publish\_loop()} so lange, bis alle Nachrichten vorbereitet und versendet wurden. Abschließend wird die Verbindung geschlossen.
+Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte Klassen angelegt, auf der die protokollspezifischen Implementierungen der Clients aufbauen. \autoref{fig:04-02-01-abc-base-publisher-subscriber} stellt die \nameref{fig:04-02-01-abc-base-publisher-subscriber} dar. Von den abstrakten Klassen erben jeweils zwei protokollspezifische Implementierungen für MQTT und NATS.
 
 \begin{figure}[H]
   \centering
   \begin{tikzpicture}[
       class/.style={rectangle, draw=black, minimum width=4cm, minimum height=1.2cm},
-      arrow/.style={->, >={Triangle[open, scale=2]}}
     ]
 
     \node[class] (basepub) {
@@ -79,24 +79,7 @@ Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte K
       \end{tabular}
     };
 
-    \node[class] (mqttpub) [below left=0.8cm and -2cm of basepub] {MQTTPublisher};
-    \node[class] (natspub) [below right=0.8cm and -2cm of basepub] {NATSPublisher};
-
-    \draw[arrow] (mqttpub) -- (basepub);
-    \draw[arrow] (natspub) -- (basepub);
-  \end{tikzpicture}
-  \caption{Abstract Base Class \texttt{BasePublisher}}
-  \label{fig:04-02-01-base-publisher}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \begin{tikzpicture}[
-    class/.style={rectangle, draw=black, minimum width=4cm, minimum height=1.2cm},
-    arrow/.style={->, >={Triangle[open, scale=2]}}
-  ]
-
-    \node[class] (basesub) {
+    \node[class] (basesub) [right=of basepub] {
       \begin{tabular}{l}
         \multicolumn{1}{c}{\textit{BaseSubscriber}} \\
         \hline
@@ -108,25 +91,78 @@ Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte K
         run()
       \end{tabular}
     };
-
-    \node[class] (mqttsub) [below left=0.8cm and -2cm of basesub] {MQTTSubscriber};
-    \node[class] (natssub) [below right=0.8cm and -2cm of basesub] {NATSSubscriber};
-
-    \draw[arrow] (mqttsub) -- (basesub);
-    \draw[arrow] (natssub) -- (basesub);
   \end{tikzpicture}
-  \caption{Abstract Base Class \texttt{BaseSubscriber}}
-  \label{fig:04-02-02-base-subscriber}
+  \caption{Abstract Base Classes \texttt{BasePublisher} und \texttt{BaseSubscriber}}
+  \label{fig:04-02-01-abc-base-publisher-subscriber}
 \end{figure}
 
-\todo{In eine Abbildung}
-  
+Die Klasse \texttt{BasePublisher} definiert drei abstrakte Methoden, die von den Subklassen implementiert werden müssen. Bei Start eines Publishers wird die gemeinsame Methode \texttt{run()} ausgeführt, die den Ablauf definiert. Nach Aufbau der Verbindung läuft \texttt{publish\_loop()} so lange, bis alle Nachrichten vorbereitet und versendet wurden. Innerhalb der Schleife wird der Nachrichteninhalt aus dem aktuellen Zeitpunkt und einer \texttt{message\_id}, zusammengesetzt aus der \texttt{client\_id} und dem Schleifenindex \texttt{i}, generiert. Die Rückgabe der in \autoref{subsubsec:04-02-02-03-message-generation} beschriebenen Funktion \texttt{create\_message\_with\_size()} wird an \texttt{send\_message()} übergeben. Die Metriken der Nachricht werden in der CSV-Datei geloggt. Nach Abschluss der Schleife wird die Verbindung geschlossen.
+
+Der \texttt{BaseSubscriber} verfügt ebenso über die beiden abstrakten Methoden \texttt{connect()} und \texttt{shutdown()} sowie über die für Subscriber relevante Methode \texttt{subscribe()}. Bei Eintreffen einer Nachricht wird der Zeitpunkt gespeichert, der Inhalt deserialisiert und ebenfalls die Metriken inklusive der berechneten Lazenz geloggt. Darüber hinaus verfügen die Subscriber über einen Shutdown-Mechanismus, weil während der Laufzeit nicht bekannt ist, wann die letzte Nachricht des Publishers eintreffen wird. Ein Timer wird bei jeder eingehenden Nachricht zurückgesetzt und setzt bei Ablauf eine Flag, wodurch das Programm anschließend terminiert. Die Implementierung nutzt ein \texttt{Event} und die Funktion \texttt{get\_running\_loop()} des Moduls \texttt{asyncio} zur Realisierung dieses nicht-blockierenden Prozesses.
 
 \subsection{MQTT-Implementierung}
 
+Die Implementierung nutzt \texttt{aiomqtt} als Bibliothek, die einen asynchronen Wrapper um \texttt{paho-mqtt}\todo{link} bereitstellt. Bei dem \texttt{aiomqtt}-Client handelt es sich um einen \textit{asynchronous context manager}, der genutzt wird um Verbindungsaufbau und -abbau einfach zu verwalten. Die Verbindung wird direkt über die Methoden \texttt{\_\_aenter()\_\_} und \texttt{\_\_aexit()\_\_} des \textit{context managers} verwaltet:
+
+\begin{codebox}{python}{Auszug an Methoden der Klassen MQTT\{Publisher/Subscriber\}}
+async def connect(self):
+  self.client = Client(self.config.broker_host, self.config.broker_port)
+  await self.client.__aenter__()
+
+async def shutdown(self):
+  if self.client is not None:
+    await self.client.__aexit__(None, None, None)
+\end{codebox}
+
+Neben der Basiskonfiguration für Publisher und Subscriber benötigen die MQTT-Implementierungen das QoS-Level und der Publisher den Wert für die \texttt{retain}-Flag. Diese Werte werden entsprechend im Konstruktor zusätzlich aus den Umgebungsvariablen gelesen. Der Publisher nutzt die vom Client bereitgestellte Methode \texttt{publish()} zum Versenden der Nachrichten. Der Subscriber erstellt in der Methode \texttt{subscribe()} eine asynchrone Task, die kontinuierlich die eingehenden Nachrichten verarbeitet.
+
 \subsection{NATS-Implementierung}
 
+Für die Implementierung der NATS-Services wird die Bibliothek \texttt{nats-py} verwendet, welche einen \texttt{asyncio} basierten NATS-Client implementiert. Der Client stellt die Methoden \texttt{connect()} und \texttt{close()} für die Verbindung und \texttt{publish()} zum Senden von Nachrichten bereit. Innerhalb der \texttt{subscribe()}-Methode des Clients kann direkt eine \textit{Callback}-Funktion übergeben werden, die beim Eintreffen einer neuen Nachricht aufgerufen wird:
+
+\begin{codebox}{python}{\texttt{subscribe()}-Methode der Klasse NATSSubscriber}
+async def subscribe(self):
+  async def _callback(msg):
+    await self.handle_payload(msg.data)
+  await self.client.subscribe(self.config.topic, cb=_callback)
+\end{codebox}
+
 \subsection{Container-Orchestrierung}
+
+Die Orchestrierung der Testumgebung erfolgt per Docker Compose, das die Koordination mehrerer Container und deren Abhängigkeiten ermöglicht. Es genügt eine Compose-Datei zur Definiton aller benötigten Services. Ein vollständig konfigurierter Service sieht folgendermaßen aus:
+
+\begin{codebox}{yaml}{MQTT-Publisher Service in docker-compose.yaml}
+mqtt-publisher:
+  build:
+    context: ./src
+    dockerfile: ./mqtt/Dockerfile
+  env_file:
+    - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
+  environment:
+    - ROLE=publisher
+    - BROKER_HOST=mqtt-broker
+    - BROKER_PORT=1883
+    - NETWORK_TYPE=${NETWORK_TYPE:-none}
+  volumes:
+    - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
+  depends_on:
+    metadata-writer:
+      condition: service_completed_successfully
+    mqtt-broker:
+      condition: service_started
+    mqtt-subscriber:
+      condition: service_started
+  cap_add:
+    - NET_ADMIN
+  profiles:
+    - mqtt
+\end{codebox}
+
+Ein zentraler Punkt ist die Verwendung von Profilen, welche seperate MQTT- und NATS-Tests ermöglichen. Der Start der benötigten Container erfolgt über \texttt{docker compose {-}{-}profile mqtt up} beziehungsweise \texttt{docker compose {-}{-}profile nats up}.
+
+Es werden Abhängigkeiten für die Services definiert, sodass vor jedem Testdurchlauf zuerst die Metadaten geschrieben werden, danach der Broker startet, damit sich dann zuerst Subscriber und anschließend Publisher darauf verbinden. Die Bedingung \texttt{service\_completed\_successfully} sorgt dafür, dass der Publisher erst startet, sobald der Service \texttt{metadata-writer} erfolgreich terminiert ist. Mit \texttt{service\_started} wird garantiert, dass die Container schrittweise hochfahren.
+
+Jeder Client erhält außerdem ein Volume, wodurch ein Vereichnis im Container mit einem Verzeichnis auf dem Hostsystem verknüpft wird. Dies wird als Ablage für die generierten JSON- und CSV-Dateien verwendet.
 
 \subsection{Netzwerk-Emulation}
 
