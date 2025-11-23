@@ -12,6 +12,7 @@ Als Programmiersprache wurde überwiegend die neuste Python Version (3.14)\todo{
 Die Architektur basiert auf einer gemeinsamen Abstraktionsschicht, die protokollunabhängig implementiert wurde. Sie verhindert Redundanzen, ermöglicht die Wiederverwendung von Code für verschiedene Protokollimplementierungen und gewährleistet gleichzeitig individuelle Anpassbarkeit je nach Protokoll.
 
 \subsubsection{Konfigurationsverwaltung}
+\label{subsubsec:04-02-02-01-configuration}
 
 Die Konfiguration der Komponenten erfolgt über Umgebungsvariablen, die zum einen aus \texttt{.env}-Dateien und zum anderen direkt in der Kommandozeile oder in der \texttt{docker-compose}-Datei deklariert werden. Bei den \texttt{.env}-Dateien handelt es sich um definierte Szenarien, die einen spezifischen Testfall darstellen und Testparameter wie unter anderem die Nachrichtengröße und die Anzahl zu sendender Nachrichten umfassen. Die Umgebungsvariablen werden innerhalb gemeinsamer Konfigurationsklassen gelesen.
 
@@ -127,6 +128,10 @@ async def subscribe(self):
   await self.client.subscribe(self.config.topic, cb=_callback)
 \end{codebox}
 
+\subsection{Simulation von Netzwerkbedingungen}
+
+Die Simulation von realistischen Netzwerkbedingungen erfolgt durch Ausführung des Bash-Skripts \texttt{network.sh} innerhalb des Publisher-Containers.\todo{Netzwerk-Simulation näher beschreiben}
+
 \subsection{Container-Orchestrierung}
 
 Die Orchestrierung der Testumgebung erfolgt per Docker Compose, das die Koordination mehrerer Container und deren Abhängigkeiten ermöglicht. Es genügt eine Compose-Datei zur Definiton aller benötigten Services. Ein vollständig konfigurierter Service sieht folgendermaßen aus:
@@ -158,12 +163,76 @@ mqtt-publisher:
     - mqtt
 \end{codebox}
 
-Ein zentraler Punkt ist die Verwendung von Profilen, welche seperate MQTT- und NATS-Tests ermöglichen. Der Start der benötigten Container erfolgt über \texttt{docker compose {-}{-}profile mqtt up} beziehungsweise \texttt{docker compose {-}{-}profile nats up}.
+Die \nameref{subsubsec:04-02-02-01-configuration} der Clients erfolgt zum einen über die beschriebene Datei, welche das Testszenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen in der Konfiguration \texttt{environment}. Jeder Client erhält ein Volume, wodurch ein Vereichnis im Container mit einem Verzeichnis auf dem Hostsystem verknüpft wird. Dies wird als Ablage für die generierten JSON- und CSV-Dateien verwendet. Es werden Abhängigkeiten für die Services definiert, sodass vor jedem Testdurchlauf zuerst die Metadaten geschrieben werden, danach der Broker startet, damit sich dann zuerst Subscriber und anschließend Publisher darauf verbinden. Die Bedingung \texttt{service\_completed\_successfully} sorgt dafür, dass der Publisher erst startet, sobald der Service \texttt{metadata-writer} erfolgreich terminiert ist. Mit \texttt{service\_started} wird garantiert, dass die Container schrittweise hochfahren.
 
-Es werden Abhängigkeiten für die Services definiert, sodass vor jedem Testdurchlauf zuerst die Metadaten geschrieben werden, danach der Broker startet, damit sich dann zuerst Subscriber und anschließend Publisher darauf verbinden. Die Bedingung \texttt{service\_completed\_successfully} sorgt dafür, dass der Publisher erst startet, sobald der Service \texttt{metadata-writer} erfolgreich terminiert ist. Mit \texttt{service\_started} wird garantiert, dass die Container schrittweise hochfahren.
+Ein zentraler Punkt für separate Testdurchläufe mit MQTT und NATS, ist die Verwendung von Profilen. Der Start der benötigten Container erfolgt über \texttt{docker compose {-}{-}profile mqtt up} beziehungsweise \texttt{docker compose {-}{-}profile nats up}. Mit Docker Compose können Services dynamisch über den Paramter \texttt{{-}{-}scale} skaliert werden. Mit \texttt{docker compose up {-}{-}scale mqtt-publisher=5 mqtt-subscriber=10} fahren fünf Publisher- und zehn Subscriber-Container hoch.
 
-Jeder Client erhält außerdem ein Volume, wodurch ein Vereichnis im Container mit einem Verzeichnis auf dem Hostsystem verknüpft wird. Dies wird als Ablage für die generierten JSON- und CSV-Dateien verwendet.
+Die Dockerfiles zum erstellen der Client-Images folgen einem einheitlichen Schema. Als Basis dient das offizielle Image \texttt{python:3.14-slim}. Anschließend wird \texttt{iproute2} installiert, um \texttt{tc} innerhalb des Containers verwenden zu können. Anschließend werden die benötigten Python-Pakete installiert und die Skripte in den Container kopiert. Eine bedingte Ausführung am Ende der Dockerfile ermöglicht die Verwendung desselben Images für Publisher und Subscriber:
 
-\subsection{Netzwerk-Emulation}
+\begin{codebox}{Dockerfile}{Auszug aus Dockerfile für MQTT Services}
+CMD if [ "$ROLE" = "publisher" ]; then \
+      chmod +x common/network.sh; \
+      ./common/network.sh; \
+      python -u mqtt/publisher.py; \
+    else \
+      python -u mqtt/subscriber.py; \
+    fi
+\end{codebox}
+
+Der Service \texttt{metadata-writer} nutzt ebenfalls \texttt{python:3.14-slim} als Base-Image, benötigt aber keine weiteren Abhängigkeiten. Es wird lediglich die Python-Datei im Container ausgeführt. 
 
 \subsection{Testausführung und Parametrisierung}
+
+Die Testausführung wird über eine Makefile gesteuert, die eine einfache Abstraktion der Docker Compose Befehle ermöglicht. Das Testszenario selbst wird über eine \texttt{.env}-Datei definiert.
+
+\subsubsection{Makefile-basierte Steuerung}
+
+Die Makefile definiert einfache Befehle zum Bauen aller benötigten Images, Herunterfahren von Containern inklusive Bereinigung der Volumes und besonders zum Starten eines Experiments. Innerhalb des Befehls können die zur Ausführung benötigten Parameter einfach gesetzt werden. Ein typischer Testaufruf könnte folgendermaßen aussehen:
+
+\begin{codebox}{bash}{Beispielhafter Testaufruf}
+make mqtt SCEN=0-baseline NET=5g PUBS=5 SUBS=10
+\end{codebox}
+
+Dieser Befehl startet einen MQTT-Test mit dem Szenario \texttt{0-baseline}, simuliert ein 5G-Netzwerk und skaliert auf 5 Publisher sowie 10 Subscriber.
+
+\subsubsection{Szenario-Verwaltung}
+
+Testszenarien werden als \texttt{.env}-Dateien im Verzeichnis \texttt{configs/scenarios/} abgelegt. Die Datei \texttt{\_template.env} dient als Vorlage zum Anlegen eines Szenarios:
+
+\begin{codebox}{ini}{\_template.env}
+EXPERIMENT_NAME=
+
+# Nachrichtengröße in Byte
+MESSAGE_SIZE=
+# Anzahl zu sendender Nachrichten pro Publisher
+MESSAGE_COUNT=
+# Nachrichten pro Sekunde pro Publisher
+PUBLISH_RATE=
+# Timeout für Subscriber in Sekunden
+SUBSCRIBER_TIMEOUT=
+
+# MQTT
+MQTT_TOPIC=
+# 0 = at most once, 1 = at least once, 2 = exactly once
+QOS_LEVEL=
+# letzte gesendete Nachricht im Broker speichern? (true/false)
+RETAIN_MESSAGES=
+
+# NATS
+NATS_TOPIC=
+\end{codebox}
+
+\subsubsection{Testablauf}
+
+Ein vollständiger Testdurchlauf folgt einer definierten Sequenz:
+
+\begin{enumerate}
+  \item \textbf{Build:} Mit \texttt{make build} werden alle Docker Images erstellt. Dieser Schritt ist nur notwendig nachdem Änderungen am Code vorgenommen wurden.
+  \item \textbf{Start:} Der Befehl \texttt{make mqtt} oder \texttt{make nats} inklusive Angabe benötigter Parameter initiiert den Test. Docker Compose beginnt mit dem Starten der Container.
+  \item \textbf{Metadaten:} Der Service \texttt{metadata-writer} startet als erstes, schreibt die JSON-Datei in das Verzeichnis und terminiert erfolgreich.
+  \item \textbf{Broker:} Nachdem die Metadaten persistiert wurden, fährt der für den Test benötigte Broker hoch (MQTT oder NATS) und ist bereit Client-Verbindungen zu akzeptieren.
+  \item \textbf{Subscriber:} Die Subscriber-Container starten, verbinden sich mit dem Broker und registrieren sich für das konfigurierte Topic.
+  \item \textbf{Publisher:} Anschließend starten die Publisher-Container. Wurde eine Netzwerk-Simulation definiert wird diese innerhalb des Containers angewandt, bevor sich die Publisher mit dem Broker verbinden und die Testnachrichten an das definierte Topic senden.
+  \item \textbf{Terminierung:} Nachdem alle Nachrichten ausgetauscht wurden, terminieren zuerst die Publisher und anschließend die Subscriber, ausgelöst durch den Timeout.
+  \item \textbf{Beenden:} Mit \texttt{make down} werden alle Container und Volumes entfernt.
+\end{enumerate}
