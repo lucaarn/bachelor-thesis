@@ -1,4 +1,12 @@
 \section{Software-Defined Vehicles}
 \label{sec:02-01-software-defined-vehicles}
 
-Konzept und Architektur von SDVs erklären.
+Die Einführung von \glspl{sdv} wird als einen grundlegenden technologischen Wandel innerhalb der Automobilindustrie bezeichnet \cite{001:Khamis.2025}. In den Fahrzeugen erfolgt eine Änderung von einem Design mit fest zugeteilten Funktionalitäten hin zu einem softwaregetriebenen Paradigma \cite{000:Anderson.2025}, in dem Software die zentrale Rolle zur Definition von Funktionen darstellt \cite{001:Khamis.2025}. Alle Funktionen des Fahrzeugs sind vorgesehen als Software-Services als Teil einer zentralen Recheneinheit, statt einer Verteilung auf mehrere Steuergeräte \cite{001:Khamis.2025}. Im Folgenden wird die Entwicklung der \gls{e/e}-Architektur und \todo{was wird dargstellt?} dargestellt.
+
+\subsection{Entwicklung der \gls{e/e}-Architektur}
+
+Die Komplexität moderner Fahrzeug erfährt ein stetiges Wachstum. Dies ist auch unter anderem bedingt dadurch, dass immer mehr zusätzliche, auch rein Software-basierte, Funktionen Teil des Fahrzeugs werden. Um diese Funktionen umsetzen zu können, benötigt es leistungsstärkere und für die Komplexität der Aufgaben auch effizientere Rechner. Diese funktionale Zunahme spiegelt sich auch im Wandel der Fahrzeugarchitektur wider; von einem rein verteilten System, domänenspezifisch zusammengefasste Aufgaben, hin zu einer vollständig zonalen \gls{e/e}-Architektur \cite{000:Anderson.2025}. Eine zonale Architektur ermöglicht die Entkopplung von Applikationssoftware von der darunterliegenden Hardware, wodurch sehr statische Architekturen wesentlich dynamischer und flexibler geworden sind. Die Anzahl an benötigten Steuergeräten wird durch diesen Fortschritt ebenfalls auf ein wesentlich kleineres Maß gesenkt. Mit der ersten Generation an Rivian Fahrzeugen konnte den Bedarf an 80 verteilten Steuergeräten auf 17 reduziert werden. Die Weiterentwicklung zur zweiten Generation ermöglichte eine Einsparung von 17 auf sieben \cite{001:Khamis.2025}.
+
+\subsubsection{\gls{hdv}/SDV 0.0: Verteilte Architektur}
+
+Traditionell gefertigte Fahrzeuge, bevor eine Entwicklung hin zu \glspl{sdv} absehbar war, können auch als \glspl{hdv} bezeichnet werden. Dabei handelt es sich um rein verteilte Systeme, in denen jedes Steuergerät ausgestattet ist mit eingebetteter Software. Diese Software kann nicht einfach geändert oder aktualisiert werden \cite{001:Khamis.2025}. Die Steuergeräte sind verbunden über komplexe Bus-Systeme und Gateways und verfügen über genau eine elektronische Funktion (z.B. Fensterheber oder Infotainment) \cite{000:Anderson.2025}.
