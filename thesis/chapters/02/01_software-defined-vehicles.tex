@@ -5,7 +5,17 @@ Die Einführung von \glspl{sdv} wird als einen grundlegenden technologischen Wan
 
 \subsection{Entwicklung der E/E-Architektur}
 
-Die Komplexität moderner Fahrzeug erfährt ein stetiges Wachstum. Dies ist auch unter anderem bedingt dadurch, dass immer mehr zusätzliche, auch rein Software-basierte, Funktionen Teil des Fahrzeugs werden. Um diese Funktionen umsetzen zu können, benötigt es leistungsstärkere und für die Komplexität der Aufgaben auch effizientere Rechner. Diese funktionale Zunahme spiegelt sich auch im Wandel der Fahrzeugarchitektur wider; von einem rein verteilten System, domänenspezifisch zusammengefasste Aufgaben, hin zu einer vollständig zonalen \gls{e/e}-Architektur \cite{000:Anderson.2025}. Eine zonale Architektur ermöglicht die Entkopplung von Applikationssoftware von der darunterliegenden Hardware, wodurch sehr statische Architekturen wesentlich dynamischer und flexibler geworden sind. Die Anzahl an benötigten \glspl{ecu} wird durch diesen Fortschritt ebenfalls auf ein wesentlich kleineres Maß gesenkt. Mit der ersten Generation an Rivian Fahrzeugen konnte der Bedarf von 80 verteilten \glspl{ecu} auf 17 reduziert werden. Die Weiterentwicklung zur zweiten Generation ermöglichte eine Einsparung von 17 auf sieben \cite{001:Khamis.2025}.
+Die Komplexität moderner Fahrzeug erfährt ein stetiges Wachstum. Dies ist auch unter anderem bedingt dadurch, dass immer mehr zusätzliche, auch rein Software-basierte, Funktionen Teil des Fahrzeugs werden. Um diese Funktionen umsetzen zu können, benötigt es leistungsstärkere und entsprechend der Komplexität der Aufgaben effizientere Rechner. Diese funktionale Zunahme spiegelt sich auch im Wandel der Fahrzeugarchitektur wider. \autoref{fig:02-01-architecture-evolution} stellt den Wandel einem rein verteilten System, über domänenspezifisch zusammengefasste Aufgaben, hin zu einer vollständig zonalen \gls{e/e}-Architektur dar \cite{000:Anderson.2025}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{02-01-architecture-evolution.png}
+    \caption{Entwicklung der E/E-Architektur \cite{001:Khamis.2025}}
+    \label{fig:02-01-architecture-evolution}
+\end{figure}
+\todo{SVG}
+
+Eine zonale Architektur ermöglicht die Entkopplung von Applikationssoftware von der darunterliegenden Hardware, wodurch sehr statische Architekturen wesentlich dynamischer und flexibler geworden sind. Die Anzahl an benötigten \glspl{ecu} wird durch diesen Fortschritt ebenfalls auf ein wesentlich kleineres Maß gesenkt. Mit der ersten Generation an Rivian Fahrzeugen konnte der Bedarf von 80 verteilten \glspl{ecu} auf 17 reduziert werden. Die Weiterentwicklung zur zweiten Generation ermöglichte eine Einsparung von 17 auf sieben \cite{001:Khamis.2025}.
 
 \subsubsection{HDV/SDV 0.0 (Verteilte Architektur)}
 
@@ -17,6 +27,8 @@ Die erste Entwicklung in Richtung eines \glspl{sdv} folgt einem Domänen-basiert
 
 \subsubsection{SDV 2.0 (Zonale Architektur)}
 
-Die zonale Architektur ist ein weiterer Schritt in Richtung Modularität und Abstraktion. Die Steuerung von Sensoren und Aktoren erfolgt über kleine Recheneinheiten, die mit einem Zentralrechner verbunden sind. Der Zentralrechner ist zuständig für komplexe und übergeordnete Aufgaben \cite{001:Khamis.2025} und arbeitet mit isolierten \glspl{vm}. \glspl{vm} ermöglichen die Koexistenz diverser Anwendungen mit unterschiedlichsten Anforderungen. Dadurch wird die Fahrzeugsoftware einer zonalen Architektur flexibler, skalierbarer und erweiterbar über beispielsweise \gls{ota}-Updates \cite{002:Pan.2024}.
+Die zonale Architektur ist ein weiterer Schritt in Richtung Modularität und Abstraktion. Die Steuerung von Sensoren und Aktoren erfolgt über kleine Recheneinheiten. Verbunden sind sie mit einem zentralen \gls{hpc}, der für komplexe und übergeordnete Aufgaben zuständig ist \cite{001:Khamis.2025} und mit isolierten \glspl{vm} arbeitet. \glspl{vm} ermöglichen die Koexistenz diverser Anwendungen mit unterschiedlichsten Anforderungen. Dadurch wird die Fahrzeugsoftware einer zonalen Architektur flexibler, skalierbarer und erweiterbar über beispielsweise \gls{ota}-Updates \cite{002:Pan.2024}.
 
 \subsubsection{SDV 3.0 (Konsolidierte Rechenarchitektur\todo{Namen anpassen})}
+
+Im Vergleich zu der zonalen Architektur führt der zentrale \gls{hpc} alle Aufgaben des Fahrzeugs aus und kommuniziert nur noch über zonale Gateways mit Sensoren und Aktoren. Software und Hardware sind vollständig entkoppelt, wodurch maximale Flexibilität hinsichtlich der auf dem \gls{hpc} laufenden Software gegeben ist \cite{001:Khamis.2025}.
