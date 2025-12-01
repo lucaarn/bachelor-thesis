@@ -11,7 +11,21 @@ Grieves definiert zwei Typen eines \gls{dt}. Der \gls{dt} Prototype beschreibt d
 
 \subsubsection{Abgrenzung zu Digital Model und Digital Shadow}
 
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{02-02-levels-of-integration.png}
+    \caption{Abgrenzung von Digital Model, Digital Shadow und Digital Twin nach \cite{005:Fuller.2020}}
+    \label{fig:02-02-levels-of-integration}
+\end{figure}
+\todo{SVG}
+
+Der Unterschied zwischen einem \gls{dt}, Digital Model und Digital Shadow ist in \autoref{fig:02-02-levels-of-integration} dargestellt. Erkennbar ist jeweils ein unterschiedlicher Grad des Datenaustauschs zwischen physischem Objekt und digitalem Gegenstück. Ein Digital Model beschreibt die Repräsentation eines geplanten physischen Objekts ohne automatisierten Datenaustausch \cite{005:Fuller.2020}. Änderungen am physischen oder digitalen System haben keine Auswirkungen auf das Gegenstück. Bei einem Digital Shadow gibt es einen einseitigen Datenaustausch. Änderungen am produzierten physischen Objekt werden zum Digital Shadow überführt. Ein \gls{dt} implementiert schließlich einen vollständigen Datenaustausch in beide Richtungen \cite{004:Kritzinger.2018}.
+
 \subsection{Digital Twin im Fahrzeugumfeld}
+
+Der Einsatz von \glspl{dt} wird vor allem durch \glspl{hpc} in \glspl{sdv} ermöglicht. Ein \gls{dt} eigne sich dabei zur \textit{Predictive Maintenance}, sprich der prädiktiven Wartung durch Vorhersage möglicher Fehlerzustände, zur Diagnose außerhalb des Fahrzeugs und zum autonomen Fahren. Shatad Purohit \acrshort{etal} beziehen sich vor allem auf die Nutzung eines Digital Models. Dieses sei vor allem hilfreich in der Integration und dem Testing für Systeme wie \gls{adas} oder \gls{v2x}-Kommunikation. Die Technologien könnten anhand des Digital Models vor der Implementierung in existierenden Fahrzeugen getestet werden, um frühzeitig Probleme identifizieren zu können \cite{006:Purohit.2023}.
+
+Ziran Wang \acrshort{etal} haben in ihrer Arbeit \cite{007:Wang.2022} ein einheitliches Framework zur Integration eines \glspl{dt} in die Fahrzeugarchitektur präsentiert. Die Grundidee ist den \gls{dt} als \textit{Data Lake} für jegliche Fahrzeugdaten zu verwenden, statt traditionell auf den Onboard-Speicher des Fahrzeugs angewiesen zu sein. Daraus ergeben sich Möglichkeiten zur Verarbeitung dieser Daten für beispielsweise Fahrzeugsimulationen oder zum Trainieren und Bereitstellen von zentralen Machine Learning Modellen. Darüber hinaus sei es mit dem Framework möglich Onboard-Berechnungen nahezu vollständig in die Cloud auszulagern und damit von wesentlich höherer Rechenleistung zu profitieren. Im Folgenden wird das Mobility Digital Twin Framework genauer hinsichtlich relevanter Komponenten beschrieben.
 
 \subsubsection{Mobility Digital Twin Framework}
 
