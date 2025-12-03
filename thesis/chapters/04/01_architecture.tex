@@ -49,7 +49,7 @@ Der \textit{Metadata Writer} ist eine Hilfskomponente, die vor der Testdurchfüh
 
 \autoref{fig:04-01-01-directory-structure-of-measurements} zeigt die \nameref{fig:04-01-01-directory-structure-of-measurements} auf dem Host-System. Die Komponenten exportieren die Dateien per Docker Volumes vom Container-Dateisystem auf den Host. Für jeden Testdurchlauf wird ein Verzeichnis mit eindeutiger \textit{RUN\_ID} im Format \texttt{YYYYMMDD-HHMMSS} angelegt, in dem alle Ergebnisdaten gespeichert werden.
 
-\begin{figure}[H]
+\begin{figure}
     \begin{tikzpicture}[
             grow via three points={one child at (0.5,-0.7) and
                     two children at (0.5,-0.7) and (0.5,-1.4)},
