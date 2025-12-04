@@ -7,33 +7,35 @@ Das \gls{pubsub}-Paradigma erfüllt diese Anforderungen und hat sich daher insbe
 \subsection{Grundlegendes Kommunikationsparadigma}
 
 Das \gls{pubsub}-Paradigma basiert auf der asynchronen Kommunikation zwischen drei Rollen: \textit{Publisher}, \textit{Subscriber} und einem vermittelnden \textit{Event Service} \cite{008:Eugster.2003} beziehungsweise \textit{Broker} \cite{010:Kul.2021}. Publisher erzeugen \textit{Events} und veröffentlichen diese beim Broker. Subscriber formulieren ein Interesse an bestimmten Events und erhalten bei Eintreffen entsprechender Ereignisse eine \textit{Notification} \cite{008:Eugster.2003}.
- 
-Die Kommunikation läuft über drei zentrale Parteien. \textit{Publisher} versenden Nachrichten, die von \textit{Subscribern} empfangen werden können. Die zentrale Komponente zwischen Publishern und Subscribern ist der Broker, der alle veröffentlichten Nachrichten filtert und an die Subscriber verteilt \cite{010:Kul.2021}. Übermittelte Informationen beziehungsweise Nachrichten werden als \textit{Event} bezeichnet, über welches ein Subscriber bei Eintreffen mit einer \textit{Notification} aufmerksam gemacht wird. Die Events werden vom Publisher generiert. Subscriber teilen dem Broker mit welche Nachrichten sie empfangen wollen \cite{008:Eugster.2003}. Was für \nameref{subsec:02-03-02-variants} es gibt und welche Möglichkeiten der Subscriber beim Abonnieren von Events hat, wird nachfolgend in \autoref{subsec:02-03-02-variants} aufgezeigt.
 
-Nach Eugster \acrshort{etal} \cite{008:Eugster.2003} ermögliche das Paradigma die Entkopplung von Systemteilnehmern auf drei Ebenen:
+Eine \gls{pubsub}-Architektur entkopplet die Clients in drei Dimensionen \cite{008:Eugster.2003}:
 
-\begin{itemize}
-    \item \textbf{Räumlich:} Publisher und Subscriber müssen sich nicht kennen, um Nachrichten versenden beziehungsweise empfangen zu können. Die Verteilung der Nachrichten erfolgt ausschließlich über den Broker ohne Referenzen auf Teilnehmer.
-    \item \textbf{Zeitlich:} Für einen Nachrichtenaustausch müssen die Teilnehmer nicht zwangsweise gleichzeitig mit dem Broker verbunden sein.
-    \item \textbf{Asynchron:} Sowohl Publisher als auch Subscriber verarbeiten Prozesse hinsichtlich der Kommunikation asynchron. Das generieren von Events sowie die Benachrichtigung über Eintreffen eines Events blockiert keine Prozesse.
-\end{itemize}
+\begin{enumerate}
+    \item \textbf{Räumliche Entkopplung:} Publisher und Subscriber müssen einander nicht kennen. Die Kommunikation erfolgt ausschließlich über den Broker, ohne explizite Referenzen zwischen den Teilnehmern.
+    \item \textbf{Zeitliche Entkopplung:} Publisher und Subscriber müssen nicht gleichzeitig aktiv sein. Ein Subscriber kann später Informationen empfangen, die zuvor veröffentlicht wurden.
+    \item \textbf{Synchronisationsentkopplung:} Die Veröffentlichung und Zustellung von Events blockiert keine Prozesse des Clients. Die Ereignisverarbeitung erfolgt typischerweise asynchron.
+\end{enumerate}
+
+Durch diese Eigenschaften eignet sich \gls{pubsub} besonders für verteilte und dynamische Systeme, in denen eine geringe Kopplung zwischen den Teilnehmern erforderlich ist.
 
 \subsection{Variationen der Kommunikation}
 \label{subsec:02-03-02-variants}
 
-Es gibt verschiedene Variationen, die alle in unterschiedlicher Form dem \gls{pubsub}-Paradigma folgen.\todo{Grafik(en)}
+Mehrere Varianten des \gls{pubsub}-Paradigmas unterscheiden sich hinsichtlich der Art, wie Subscriber ihr Interesse an Events ausdrücken \cite{008:Eugster.2003}:
+\todo{Grafik}
 
 \subsubsection{Topic-basiert}
 
-Die früheste Entwicklung der Kommunikation basiert auf \textit{Topics} beziehungsweise \textit{Subjects}. Dabei werden die Events an ein solches, im Nachgang nur noch als Topic bezeichnet, veröffentlicht und von Subscribern abonniert. Topics erhalten einen String als eindeutigen Bezeichner. Mithilfe von Topics können zusätzlich Hierarchien und damit Beziehungen zwischen Events dargestellt werden. Abonniert der Subscriber ein Topic, so wird er auch über alle Events der Sub-Topics informiert \cite{008:Eugster.2003}.
+Beim topic-basierten Ansatz veröffentlichen Publisher Events unter einem bestimmten \textit{Topic}. Dabei handelt es sich typischerweise um einen String, der das Event semantisch beschreibt. Subscriber abonnieren eines oder mehrere Topics und erhalten alle zugehörigen Events.
+Topic-Hierarchien eignen sich um eine Struktur oder Beziehung zwischen Themen abzuleiten. Wird ein Topic abonniert, schließt die Subscription auch alle Subtopics ein.
 
 \subsubsection{Inhaltsbasiert}
 
-Bei dem inhaltsbasierten Verfahren werden die Events nicht auf Basis eines externen Kriteriums, wie einem Topic, sondern anhand der Nachricht selbst. Subscriber geben beim Abonnieren Filter an. Diese Filter enthalten Bedingungen an Eigenschaften des Events und grundlegende Vergleichsoperatoren, die durch boolesche Operatoren verbunden werden können \cite{008:Eugster.2003}.
+Der inhaltsbasierte Ansatz ermöglicht eine Subscription anhand des tatsächlichen Nachrichteninhalts. Subscriber definieren hierfür Regeln, beispielsweise über Attribut–Wert-Paare, Vergleichsoperatoren und logische Verknüpfungen.
 
 \subsubsection{Typ-basiert}
 
-Der Subscriber abonniert Events anhand eines festgelegten Typs. Dadurch kann zusätzlich bereits zur Compile-Zeit vollständige Typsicherheit garantiert werden. Auch hier können aufgrund von Typvererbung Events mehrerer Typen gleichzeitig abonniert werden \cite{008:Eugster.2003}.
+Die Subscription basiert auf dem Datentyp eines Events. Typbasierte Systeme ermöglichen Typsicherheit zur Compile-Zeit und unterstützen Konzepte wie Vererbung und Polymorphie.
 
 \subsection{Anwendung im Digital Twin Kontext}
 
