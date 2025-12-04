@@ -1,14 +1,24 @@
 \section{Publish/Subscribe-Kommunikation}
 \label{sec:02-03-publish-subscribe}
 
-Betrachtete \gls{dt}-Systeme sind gezeichnet durch eine hohe Anzahl an Teilnehmern, von denen viele dem System regelmäßig beitreten und wieder verlassen. Für solche Systeme sind Protokolle mit möglichst geringen Abhängigkeiten zwischen Teilnehmern relevant \cite{402:vanSteen.2025}. Das Protokoll sollte für genau diese Systeme eine flexible, effiziente und skalierbare Lösung darstellen \cite{009:Nast.2023}. Das Publish/Subscribe-Kommunikationsparadigma bietet diese Eigenschaften.
+Betrachtete \gls{dt}-Systeme besitzen oft eine hohe Anzahl Teilnehmer. Zusätzlich werden Fahrzeuge regelmäßig dem System beitreten oder es verlassen. Für solche Systeme sind Protokolle mit möglichst geringen Abhängigkeiten relevant \cite{402:vanSteen.2025}. Das Protokoll sollte für genau diese Systeme eine flexible, effiziente und skalierbare Lösung darstellen \cite{009:Nast.2023}. Das \gls{pubsub}-Kommunikationsparadigma bietet diese Eigenschaften.
 
-Die Kommunikation läuft dabei über drei zentrale Parteien. \textit{Publisher} sind solche, die Nachrichten versenden, wohingegen \textit{Subscriber} Nachrichten empfangen. Die zentrale Komponente zwischen Publishern und Subscribern ist der Broker, der alle veröffentlichen Nachrichten filtert und an die Publisher verteilt \cite{010:Kul.2021}. Übermittelte Informationen beziehungsweise Nachrichten werden als \textit{Event} bezeichnet, über welches ein Subscriber bei Eintreffen mit einer \textit{Notification} aufmerksam gemacht wird. Die Events werden vom Publisher generiert. Dabei teilen Subscriber dem Broker mit, welche Nachrichten sie empfangen wollen \cite{008:Eugster.2003}. Was für \nameref{subsec:02-03-01-variants} es gibt und welche Möglichkeiten der Subscriber beim Abonnieren von Events hat, wird nachfolgend in \autoref{subsec:02-03-01-variants} aufgezeigt.
+\subsection{Grundlegendes Kommunikationsparadigma}
+
+Die Kommunikation läuft über drei zentrale Parteien. \textit{Publisher} versenden Nachrichten, die von \textit{Subscribern} empfangen werden können. Die zentrale Komponente zwischen Publishern und Subscribern ist der Broker, der alle veröffentlichten Nachrichten filtert und an die Publisher verteilt \cite{010:Kul.2021}. Übermittelte Informationen beziehungsweise Nachrichten werden als \textit{Event} bezeichnet, über welches ein Subscriber bei Eintreffen mit einer \textit{Notification} aufmerksam gemacht wird. Die Events werden vom Publisher generiert. Subscriber teilen dem Broker mit welche Nachrichten sie empfangen wollen \cite{008:Eugster.2003}. Was für \nameref{subsec:02-03-02-variants} es gibt und welche Möglichkeiten der Subscriber beim Abonnieren von Events hat, wird nachfolgend in \autoref{subsec:02-03-02-variants} aufgezeigt.
+
+Nach Eugster \acrshort{etal} \cite{008:Eugster.2003} ermögliche das Paradigma die Entkopplung von Systemteilnehmern auf drei Ebenen:
+
+\begin{itemize}
+    \item \textbf{Räumlich:} Publisher und Subscriber müssen sich nicht kennen, um Nachrichten versenden beziehungsweise empfangen zu können. Die Verteilung der Nachrichten erfolgt ausschließlich über den Broker ohne Referenzen auf Teilnehmer.
+    \item \textbf{Zeitlich:} Für einen Nachrichtenaustausch müssen die Teilnehmer nicht zwangsweise gleichzeitig mit dem Broker verbunden sein.
+    \item \textbf{Asynchron:} Sowohl Publisher als auch Subscriber verarbeiten Prozesse hinsichtlich der Kommunikation asynchron. Das generieren von Events sowie die Benachrichtigung über Eintreffen eines Events blockiert keine Prozesse.
+\end{itemize}
 
 \subsection{Variationen der Kommunikation}
-\label{subsec:02-03-01-variants}
+\label{subsec:02-03-02-variants}
 
-Es gibt verschiedene Variationen, die alle in unterschiedlicher Form dem Publish/Subscribe-Paradigma folgen.
+Es gibt verschiedene Variationen, die alle in unterschiedlicher Form dem \gls{pubsub}-Paradigma folgen.\todo{Grafik(en)}
 
 \subsubsection{Topic-basiert}
 
@@ -22,8 +32,6 @@ Bei dem inhaltsbasierten Verfahren werden die Events nicht auf Basis eines exter
 
 Der Subscriber abonniert Events anhand eines festgelegten Typs. Dadurch kann zusätzlich bereits zur Compile-Zeit vollständige Typsicherheit garantiert werden. Auch hier können aufgrund von Typvererbung Events mehrerer Typen gleichzeitig abonniert werden \cite{008:Eugster.2003}.
 
-\subsection{Anwendungsbereiche}
+\subsection{Anwendung im Digital Twin Kontext}
 
-\subsection{Anforderungen}
-
-\subsection{Relevanz}
+Um einen \gls{dt} vom Fahrzeug zu realisieren, eignet sich die Verwendung eines \gls{pubsub}-Protokolls besonders. Ein Publisher-Client kann direkt in die \gls{sdv}-Fahrzeugarchitektur, über den zentralen \gls{hpc}, eingebunden werden. Da die gesamte Datenverarbeitung auf dem Zentralrechner erfolgt, stehen dort auch alle Werte des Fahrzeugs zur Veröffentlichung bereit. Als einzelner Teilnehmer kann das Fahrzeug Daten an unterschiedliche Topics senden, beispielsweise zusammengesetzt aus der Fahrzeugidentifikationsnummer und der Fahrzeugfunktion, aus welcher die Daten entstammen. Beliebige andere Systeme können zur weiteren Verarbeitung der Daten bestimmte Topics abonnieren und möglicherweise Ergebnisse an das Fahrzeug zurückgeben. Damit stellt die Datenhaltung im Broker bereits einen vollständigen \gls{dt} dar.
