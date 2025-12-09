@@ -28,7 +28,7 @@ Schließlich sichert \gls{qos} 2 (\textit{exactly once}) zu, dass jede gesendete
 
 \subsubsection{Sicherheit}
 
-Die Sicherheit der Kommunikation wird auf verschiedenen Protokollebenen gewährleistet. Auf der Transportebene kann \acrshort{tls} zur Verschlüsselung genutzt werden \cite{011:Naik.2017,012:Mishra.2020}. Das Protokoll unterstützt die Authentifizierung von Clients per Nutzername und Passwort. Die Autorisierung der Clients ist kein Teil der Spezifikation und somit abhängig von der Broker-Implementierung \cite{908:mqttSecurity}.
+Die Sicherheit der Kommunikation wird auf verschiedenen Protokollebenen gewährleistet. Auf der Transportebene kann \acrshort{tls} zur Verschlüsselung genutzt werden. Statt des Standart-Ports 1883, kann eine \gls{tls}-Verbindung über Port 8883 erfolgen \cite{011:Naik.2017,012:Mishra.2020}. Das Protokoll unterstützt die Authentifizierung von Clients per Nutzername und Passwort. Die Autorisierung der Clients ist kein Teil der Spezifikation und somit abhängig von der Broker-Implementierung \cite{908:mqttSecurity}.
 
 \subsection{NATS}
 
@@ -36,12 +36,16 @@ Ursprünglich wurde NATS für die Cloud Foundry Plattform für die Kommunikation
 
 \subsubsection{Architektur}
 
-Grundlegend basiert NATS ebenfalls auf einem asynchronen \gls{pubsub}-Nachrichtenaustausch und \acrshort{tcp} auf Transportebene. Das Framework bietet dabei diverse Kommunikationsmodelle. Eine Möglichkeit zum Austausch von Nachrichten ist über die Verwendung von Subjects und damit sehr ähnlich zu \nameref{subsec:02-04-01-mqtt}.
+Grundlegend basiert NATS ebenfalls auf einem asynchronen \gls{pubsub}-Nachrichtenaustausch und \acrshort{tcp} auf Transportebene. Gegenüber \nameref{subsec:02-04-01-mqtt} ist NATS allerdings ein Klartext-Protokoll, was sogar eine Kommunikation mit dem Broker über einen simplen Client wie Telnet ermöglicht \cite{403:Fernando.2021}. Die maximale Standard-Payload-Größe liegt bei 1 MB und kann bei Bedarf in der Broker-Konfiguration angepasst werden \cite{404:Quevedo.2018}.
+
+\subsubsection{Subject}
+
+Das Framework bietet diverse Kommunikationsmodelle. Eine Möglichkeit zum Austausch von Nachrichten ist über die Verwendung von Subjects und damit sehr ähnlich zu \nameref{subsec:02-04-01-mqtt}. Auch bei NATS werden Strings zur Definition von Subjects genutzt, hier hierarchisch getrennt über einen Punkt (.). Ebenfalls stellt NATS Platzhalter für eine einzelne Ebene und auch für mehrere Ebenen bereit. Genutzt wird entsprechend ein Stern (*) oder das Symbol "Größer als" (>). Die Ersetzung erfolgt identisch zu \nameref{subsec:02-04-01-mqtt} \cite{403:Fernando.2021}.
 
 \subsubsection{JetStream}
 
 \subsubsection{Sicherheit}
 
-\subsubsection{Einsatzgebiete}
+Da NATS ebenfalls auf \acrshort{tcp} basiert, wird auch hier eine \acrshort{tls}-Kommunikation offiziell unterstützt, sieht allerdings keinen separaten Port für diese Verbindung vor. Erst nachdem der Client erfolgreich eine unverschlüsselte Verbindung zum Broker hergestellt hat, startet der Client den \acrshort{tls}-Handshake. Im Gegensatz zu \nameref{subsec:02-04-01-mqtt} unterstützt NATS offiziell sowohl die Authentifizierung als auch die Autorisierung von Clients. Die Authentifizierung ist dabei unter anderem Token-basiert und per Nutzernamen und Passwort oder zertifikatsbasiert möglich. Die Autorisierung erfolgt in der Konfiguration des Clients. Darüber kann verschiedenen Clients, beispielsweise über den Nutzernamen, Zugriff auf bestimmte Subjects erteilt werden \cite{403:Fernando.2021}.
 
 \subsection{Einordnung}
