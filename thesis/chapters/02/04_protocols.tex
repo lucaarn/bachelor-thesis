@@ -2,8 +2,46 @@
 \label{sec:02-04-protocols}
 
 \subsection{MQTT}
+\label{subsec:02-04-01-mqtt}
+
+Bei MQTT handelt es sich um ein Protokoll, das von IBM und ehemals Arcom Control Systems entwickelt wurde. Die Einführung erfolgte 1999. Ziel war ein möglichst leichtgewichtiges Protokoll für große Netzwerke bestehend aus kleinen Geräten mit geringer Rechenleistung. Mit Fokus auf die Verbindung sollte die Qualität des Datenaustauschs nicht durch eine schlechte Netzqualität beeinflusst ein \cite{011:Naik.2017}. Das Protokoll wurde offizieller OASIS-Standard im Jahr 2014 und ISO-Standard in 2016. Bei der neusten und in dieser Arbeit betrachteten Version handelt es sich um MQTT 5 \cite{012:Mishra.2020}.
+
+\subsubsection{Architektur}
+
+MQTT basiert auf dem in \autoref{subsec:02-03-01-paradigm} dargestellten Kommunikationsparadigma, bestehend aus einem Broker und mehreren Clients. Das Protokoll wurde auf Basis des \acrshort{tcp}/\acrshort{ip}-Referenzmodells entworfen \cite{012:Mishra.2020}. Es handelt sich um ein binäres Protokoll mit einem Header-Overhead von 2 Byte und einer maximalen Payload-Größe von 256 MB \cite{011:Naik.2017}. Der Header einer Nachricht umfasst dabei unter anderem Informationen zum verwendeten \nameref{subsubsec:02-04-01-02-qos} sowie das \nameref{subsubsec:02-04-01-02-topics} \cite{012:Mishra.2020}.
+
+\subsubsection{Topic}
+\label{subsubsec:02-04-01-02-topics}
+
+Wozu Topics grundlegend verwendet werden und wie damit eine hierarchische Darstellung ermöglicht wird, wurde bereits in \autoref{subsubsec:02-03-02-01-topic} thematisiert. MQTT nutzt den Schrägstrich (/) als Trennzeichen. Darüber hinaus werden zwei Platzhalter unterstützt, mit denen mehrere Topics gleichzeitig abonniert werden können. Das Plus (+) ermöglicht die Ersetzung einer Ebene des Topics. Mit \textit{vehicle/+/position} könnten beispielsweise die Koordinaten aller Fahrzeuge abonniert werden. Die Raute (\#) kann mehrere Ebenen einer Topic-Hierarchie ersetzen und ausschließlich am Ende angehängt werden. \textit{vehicle/\#} könnte genutzt werden, um von allen Fahrzeugen alle Daten zu abonnieren (z.B. sowohl \textit{vehicle/abc/position} als auch \textit{vehicle/xyz/speed}) \cite{906:mqttTopics}.
+
+\subsubsection{Quality of Service}
+\label{subsubsec:02-04-01-02-qos}
+
+MQTT nutzt \gls{qos}, um die verbindungsorientierte Kommunikation zu ermöglichen. Dabei gibt es drei \gls{qos}-Level, die für den Austausch von Nachrichten gesetzt werden können.
+
+\gls{qos} 0, auch bezeichnet als \textit{at most once}, ist die niedrigste Ebene. Bei dieser Kommunikation sendet der Empfänger einer Nachricht keine Antwort, womit der Publisher auch keinen erneuten Versuch zum Senden einer Nachricht durchführen kann. Entsprechend kommt die Nachricht beim Subscriber entweder einmal oder gar nicht an \cite{012:Mishra.2020,014:AlMasri.2020}.
+
+Bei Verwendung von \gls{qos} 1 (\textit{at least once}) wird sichergestellt, dass die Nachricht mindestens einmal beim Subscriber angekommen ist. Der Empfang einer Nachricht wird mit einem \textit{Acknowledgement} bestätigt. Während der Publisher auf die Bestätigung wartet, sendet dieser möglicherweise weitere Pakete \cite{012:Mishra.2020,014:AlMasri.2020}.
+
+Schließlich sichert \gls{qos} 2 (\textit{exactly once}) zu, dass jede gesendete Nachricht genau einmal beim Subscriber ankommt. Die Verwendung von \gls{qos} 2 führt zu einem weiteren Overhead in der Kommunikation \cite{012:Mishra.2020,014:AlMasri.2020}, durch die Verwendung eines \textit{4-Way-Handshakes} \cite{907:mqttQoS}.
+
+\subsubsection{Sicherheit}
+
+Die Sicherheit der Kommunikation wird auf verschiedenen Protokollebenen gewährleistet. Auf der Transportebene kann \acrshort{tls} zur Verschlüsselung genutzt werden \cite{011:Naik.2017,012:Mishra.2020}. Das Protokoll unterstützt die Authentifizierung von Clients per Nutzername und Passwort. Die Autorisierung der Clients ist kein Teil der Spezifikation und somit abhängig von der Broker-Implementierung \cite{908:mqttSecurity}.
 
 \subsection{NATS}
 
-\subsection{Einordnung im Kontext der Arbeit}
-\todo{Überschrift}
+Ursprünglich wurde NATS für die Cloud Foundry Plattform für die Kommunikation zwischen internen Komponenten auf einem Nachrichtenbus entwickelt. In 2012 wurde das vorher in Ruby implementierte Protokolle vollständig in der Programmiersprache Go neu geschrieben. Das NATS Framework ist Cloud-native und wurde deshalb als Projekt in die \textit{Cloud Native Computing Foundation} aufgenommen \cite{403:Fernando.2021}. NATS wurde im Hinblick auf maximale Einfachheit und Leichtgewichtigkeit entwickelt \cite{404:Quevedo.2018} und eignet sich besonders für global skalierte verteile Systeme \cite{403:Fernando.2021}.
+
+\subsubsection{Architektur}
+
+Grundlegend basiert NATS ebenfalls auf einem asynchronen \gls{pubsub}-Nachrichtenaustausch und \acrshort{tcp} auf Transportebene. Das Framework bietet dabei diverse Kommunikationsmodelle. Eine Möglichkeit zum Austausch von Nachrichten ist über die Verwendung von Subjects und damit sehr ähnlich zu \nameref{subsec:02-04-01-mqtt}.
+
+\subsubsection{JetStream}
+
+\subsubsection{Sicherheit}
+
+\subsubsection{Einsatzgebiete}
+
+\subsection{Einordnung}

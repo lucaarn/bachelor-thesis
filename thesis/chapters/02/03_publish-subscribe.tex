@@ -5,6 +5,7 @@
 Das \gls{pubsub}-Paradigma erfüllt diese Anforderungen und hat sich daher insbesondere für \acrshort{iot}-, \acrshort{iiot}- und Echtzeit-Anwendungen als geeignetes Paradigma etabliert \cite{009:Nast.2023}.
 
 \subsection{Grundlegendes Kommunikationsparadigma}
+\label{subsec:02-03-01-paradigm}
 
 Das \gls{pubsub}-Paradigma basiert auf der asynchronen Kommunikation zwischen drei Rollen: \textit{Publisher}, \textit{Subscriber} und einem vermittelnden \textit{Event Service} \cite{008:Eugster.2003} beziehungsweise \textit{Broker} \cite{010:Kul.2021}. Publisher erzeugen \textit{Events} und veröffentlichen diese beim Broker. Subscriber formulieren ein Interesse an bestimmten Events und erhalten bei Eintreffen entsprechender Ereignisse eine \textit{Notification} \cite{008:Eugster.2003}.
 
@@ -25,6 +26,7 @@ Mehrere Varianten des \gls{pubsub}-Paradigmas unterscheiden sich hinsichtlich de
 \todo{Grafik}
 
 \subsubsection{Topic-basiert}
+\label{subsubsec:02-03-02-01-topic}
 
 Beim topic-basierten Ansatz veröffentlichen Publisher Events unter einem bestimmten \textit{Topic}. Dabei handelt es sich typischerweise um einen String, der das Event semantisch beschreibt. Subscriber abonnieren eines oder mehrere Topics und erhalten alle zugehörigen Events.
 Topic-Hierarchien eignen sich um eine Struktur oder Beziehung zwischen Themen abzuleiten. Wird ein Topic abonniert, schließt die Subscription auch alle Subtopics ein.
