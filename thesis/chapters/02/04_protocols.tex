@@ -44,9 +44,25 @@ NATS wurde ursprünglich als Nachrichtenbus für die Cloud-Foundry-Plattform ent
 
 \subsubsection{Architektur}
 
-Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes Publish/Subscribe-System und setzt auf \acrshort{tcp} als Transportprotokoll. Im Gegensatz zu MQTT ist NATS jedoch ein Klartext-Protokoll, das auch mit einfachen Clients wie Telnet nutzbar ist \cite{403:Fernando.2021}. Die standardmäßige maximale Payload-Größe beträgt 1 MB und kann bei Bedarf im Broker konfiguriert werden \cite{404:Quevedo.2018}.
+Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes Publish/Subscribe-System und setzt auf \acrshort{tcp} als Transportprotokoll. Im Gegensatz zu MQTT ist NATS jedoch ein Klartext-Protokoll, das auch mit einfachen Clients wie Telnet nutzbar ist \cite{403:Fernando.2021}. Die standardmäßige maximale Payload-Größe beträgt 1 MB und kann bei Bedarf im Broker konfiguriert werden \cite{404:Quevedo.2018}. NATS ermöglicht die Bildung von Clustern, in denen mehrere Server vollständig miteinander vernetzt sind. Jeder Server repliziert eingehende Nachrichten an einen weiteren Server. Dadurch können Clients bei Ausfällen ohne Datenverlust zu anderen Knoten wechseln \cite{403:Fernando.2021}.
 
-NATS ermöglicht die Bildung von Clustern, in denen mehrere Server vollständig miteinander vernetzt sind. Jeder Server repliziert eingehende Nachrichten an einen weiteren Server. Dadurch können Clients bei Ausfällen ohne Datenverlust zu anderen Knoten wechseln. Da alle Clusterknoten miteinander verbunden sind, steigt der interne \acrshort{tcp}-Verkehr mit wachsender Clustergröße, was bei der Dimensionierung berücksichtigt werden muss \cite{403:Fernando.2021}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{02-04-nats-cluster.png}
+    \caption{NATS-Cluster im Normalbetrieb nach \cite{403:Fernando.2021}}
+    \label{fig:02-04-nats-cluster}
+\end{figure}
+
+Ein Beispiel eines Clusters ist in \autoref{fig:02-04-nats-cluster} dargestellt. Publisher und Subscriber können sich mit einem beliebigen Server im Cluster verbinden. Subscriber erhalten unabhängig vom gewählten Server alle Nachrichten zu den abonnierten Subjects. Dieses Design vereinfacht die horizontale Skalierung, da Server ohne grundlegende Änderungen hinzugefügt werden können. Da alle Clusterknoten miteinander verbunden sind, steigt der interne \acrshort{tcp}-Verkehr mit wachsender Clustergröße, was bei der Dimensionierung berücksichtigt werden muss. Durch die Verwendung eines Clusters wird die Ausfallsicherheit des Systems erhöht \cite{403:Fernando.2021}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{02-04-nats-cluster-failure.png}
+    \caption{Ausfall eines NATS-Servers im Cluster nach \cite{403:Fernando.2021}}
+    \label{fig:02-04-nats-cluster-failure}
+\end{figure}
+
+\autoref{fig:02-04-nats-cluster-failure} zeigt den Zustand nach Ausfall eines Servers. Fällt ein Server im Cluster aus, können sich betroffene Clients mit einem anderen Server verbinden. Die Redundanz des Datenverkehrs verhindert, dass Nachrichten verloren gehen, sofern mindestens ein Pfad zwischen Publisher und Subscriber erhalten bleibt \cite{403:Fernando.2021}.
 
 \subsubsection{Subject}
 
