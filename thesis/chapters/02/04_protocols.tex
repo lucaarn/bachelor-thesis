@@ -1,12 +1,12 @@
 \section{Überblick über relevante Protokolle}
 \label{sec:02-04-protocols}
 
-Für den Austausch von Fahrzeugdaten im Kontext eines \glspl{dt} kommen insbesondere leichtgewichtige und skalierbare Publish/Subscribe-Protokolle in Betracht. Im Folgenden werden die in dieser Arbeit betrachteten Protokolle MQTT und NATS vorgestellt, welche in unterschiedlichen Domänen weit verbreitet sind und jeweils spezifische Stärken aufweisen.
+Für den Austausch von Fahrzeugdaten im Kontext eines \gls{dt} kommen insbesondere leichtgewichtige und skalierbare \gls{pubsub}-Protokolle in Betracht. Im Folgenden werden die in dieser Arbeit betrachteten Protokolle MQTT und NATS vorgestellt, welche in unterschiedlichen Domänen weit verbreitet sind und jeweils spezifische Stärken aufweisen.
 
 \subsection{MQTT}
 \label{subsec:02-04-01-mqtt}
 
-MQTT wurde 1999 von IBM und dem damaligen Unternehmen Arcom Control Systems entwickelt, mit dem Ziel ein besonders ressourcenschonendes Protokoll bereitzustellen, das auch bei geringen Bandbreiten und instabilen Netzwerkverbindungen zuverlässig arbeitet \cite{011:Naik.2017}. Seit 2014 ist MQTT ein offizieller OASIS-Standard und seit 2016 ebenfalls ISO-standardisiert. In dieser Arbeit wird MQTT in der Version 5 betrachtet, welche seit 2019 vorliegt und zahlreiche Erweiterungen zur Skalierbarkeit und Flexibilität einführt \cite{012:Mishra.2020}.
+MQTT wurde 1999 von IBM und dem damaligen Unternehmen Arcom Control Systems entwickelt, mit dem Ziel ein besonders ressourcenschonendes Protokoll bereitzustellen, das auch bei geringen Bandbreiten und instabilen Netzwerkverbindungen zuverlässig arbeitet \cite{011:Naik.2017}. Seit 2014 ist MQTT ein offizieller \acrshort{oasis}-Standard und seit 2016 ebenfalls \acrshort{iso}-standardisiert. In dieser Arbeit wird MQTT in der Version 5 betrachtet, welche seit 2019 vorliegt \cite{012:Mishra.2020}.
 
 \subsubsection{Architektur}
 
@@ -31,20 +31,20 @@ MQTT unterstützt drei \gls{qos}-Level, um unterschiedliche Anforderungen an Zuv
 \begin{itemize}
     \item \textbf{\gls{qos} 0 (at most once):} Nachrichten werden ohne Bestätigung vom Subscriber übertragen und können verloren gehen.
     \item \textbf{\gls{qos} 1 (at least once):} Der Empfang einer Nachricht wird mit einem \textit{Acknowledgement} bestätigt. Duplikate sind möglich.
-    \item \textbf{\gls{qos} 2 (exactly once):} Garantierte einmalige Zustellung mittels vierstufigem Handshake, jedoch mit größtem Overhead.
+    \item \textbf{\gls{qos} 2 (exactly once):} Die einmalige Zustellung wird mit einem vierstufigen Handshake sichergestellt, jedoch mit größtem Overhead.
 \end{itemize}
 
 \subsubsection{Sicherheit}
 
-MQTT erlaubt die Absicherung der Kommunikation mittels \acrshort{tls}, typischerweise auf Port 8883 statt 1883 \cite{012:Mishra.2020}. Die Spezifikation definiert Mechanismen zur Authentifizierung über Nutzername und Passwort. Die Autorisierung, die Zuordnung von Zugriffsrechten zu Topics, ist nicht Bestandteil der Spezifikation und abhängig von der jeweiligen Broker-Implementierung \cite{908:mqttSecurity}.
+MQTT erlaubt die Verschlüsselung der Kommunikation mittels \acrshort{tls}, typischerweise auf Port 8883 statt 1883 \cite{012:Mishra.2020}. Die Spezifikation definiert Mechanismen zur Authentifizierung über Nutzername und Passwort. Die Autorisierung, sprich die Zuordnung von Zugriffsrechten zu Topics, ist nicht Bestandteil der Spezifikation und abhängig von der jeweiligen Broker-Implementierung \cite{908:mqttSecurity}.
 
 \subsection{NATS}
 
-NATS wurde ursprünglich als Nachrichtenbus für die Cloud-Foundry-Plattform entwickelt und 2012 vollständig in der Programmiersprache Go neu implementiert. Der Fokus des Systems liegt auf einer besonders einfachen, performanten und cloud-nativen Architektur, weshalb NATS inzwischen ein Projekt der Cloud Native Computing Foundation ist \cite{403:Fernando.2021}. Durch dieses Design eignet sich NATS insbesondere für global verteilte  Systeme mit hohen Durchsatzanforderungen \cite{404:Quevedo.2018,403:Fernando.2021}.
+NATS wurde ursprünglich als Nachrichtenbus für die Cloud-Foundry-Plattform entwickelt und 2012 vollständig in der Programmiersprache Go neu implementiert. Der Fokus des Systems liegt auf einer besonders einfachen, performanten und cloud-nativen Architektur \cite{403:Fernando.2021}. Durch dieses Design eignet sich NATS insbesondere für global verteilte Systeme mit hohen Anforderungen an Datendurchsatz \cite{404:Quevedo.2018,403:Fernando.2021}.
 
 \subsubsection{Architektur}
 
-Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes Publish/Subscribe-System und setzt auf \acrshort{tcp} als Transportprotokoll. Im Gegensatz zu MQTT ist NATS jedoch ein Klartext-Protokoll, das auch mit einfachen Clients wie Telnet nutzbar ist \cite{403:Fernando.2021}. Die standardmäßige maximale Payload-Größe beträgt 1 MB und kann bei Bedarf im Broker konfiguriert werden \cite{404:Quevedo.2018}. NATS ermöglicht die Bildung von Clustern, in denen mehrere Server vollständig miteinander vernetzt sind. Jeder Server repliziert eingehende Nachrichten an einen weiteren Server. Dadurch können Clients bei Ausfällen ohne Datenverlust zu anderen Knoten wechseln \cite{403:Fernando.2021}.
+Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes \gls{pubsub}-System und setzt auf \acrshort{tcp} als Transportprotokoll. Im Gegensatz zu MQTT ist NATS jedoch ein Klartext-Protokoll, das auch mit einfachen Clients wie Telnet nutzbar ist \cite{403:Fernando.2021}. Die standardmäßige maximale Payload-Größe beträgt 1 MB und kann bei Bedarf im Broker konfiguriert werden \cite{404:Quevedo.2018}. NATS ermöglicht die Bildung von Clustern, in denen mehrere Server vollständig miteinander vernetzt sind. Jeder Server repliziert eingehende Nachrichten an einen weiteren Server. Dadurch können Clients bei Ausfällen ohne Datenverlust zu anderen Knoten wechseln \cite{403:Fernando.2021}.
 
 \begin{figure}[H]
     \centering
@@ -64,27 +64,27 @@ Ein Beispiel eines Clusters ist in \autoref{fig:02-04-nats-cluster} dargestellt.
 
 \autoref{fig:02-04-nats-cluster-failure} zeigt den Zustand nach Ausfall eines Servers. Fällt ein Server im Cluster aus, können sich betroffene Clients mit einem anderen Server verbinden. Die Redundanz des Datenverkehrs verhindert, dass Nachrichten verloren gehen, sofern mindestens ein Pfad zwischen Publisher und Subscriber erhalten bleibt \cite{403:Fernando.2021}.
 
-\subsubsection{Subject}
+\subsubsection{Subject-Struktur}
 
-NATS verwendet Subjects zur Adressierung von Nachrichten. Analog zu MQTT handelt es sich um Strings, die hierarchische Strukturen, hier über die Separierung durch Punkte, ermöglichen. Wildcards existieren ebenfalls:
+NATS verwendet Subjects zur Adressierung von Nachrichten. Analog zu MQTT handelt es sich um Strings, die hierarchische Strukturen, hier über Separierung durch Punkte, ermöglichen. Wildcards existieren ebenfalls:
 
 \begin{itemize}
     \item Der Stern (*) ersetzt genau eine hierarchische Ebene.
-    \item Das Zeichen "Größer als" (>) ersetzt eine beliebige Anzahl an Ebenen und darf ausschließlich am Ende eines Subjects stehen.
+    \item Das Zeichen \textit{größer als} (>) ersetzt eine beliebige Anzahl an Ebenen und darf ausschließlich am Ende eines Subjects stehen.
 \end{itemize}
 
 Die Semantik entspricht damit dem Verhalten der MQTT-Wildcards \cite{403:Fernando.2021}.
 
 \subsubsection{JetStream}
 
-NATS Core folgt stets dem Prinzip \textit{at most once} und speichert Nachrichten nicht. Mit Version 2.2 wurde JetStream eingeführt. Es handelt sich um eine Erweiterung, die neben der Verarbeitung einzelner Events auch das Speichern kompletter Nachrichtenströme ermöglicht. JetStream unterstützt damit sowohl \textit{at least once} als auch \textit{exactly once}-Zustellung \cite{403:Fernando.2021}. Da JetStream Nachrichten persistiert und deren Historie verwaltet, ergeben sich höhere Anforderungen an Ressourcen wie Speicherplatz und Rechenleistung. Insbesondere für kleine Edge-Geräte ist JetStream daher nicht geeignet \cite{905:natsvsmqtt}.
+NATS Core folgt dem Prinzip \textit{at most once} und speichert keine Nachrichten. Mit Version 2.2 wurde JetStream eingeführt. Es handelt sich um eine Erweiterung, die neben der Verarbeitung einzelner Events auch das Speichern kompletter Nachrichtenströme ermöglicht. JetStream unterstützt damit sowohl \textit{at least once} als auch \textit{exactly once}-Zustellung \cite{403:Fernando.2021}. Da JetStream Nachrichten persistiert und deren Historie verwaltet, ergeben sich höhere Anforderungen an Ressourcen wie Speicherplatz und Rechenleistung. Insbesondere für kleine Edge-Geräte ist JetStream daher nicht geeignet \cite{905:natsvsmqtt}.
 
 \subsubsection{Sicherheit}
 
-NATS unterstützt \acrshort{tls}, wobei der TLS-Handshake nach einer initialen unverschlüsselten Verbindung eingeleitet wird. Zusätzlich bietet NATS Mechanismen zur Authentifizierung über unter Anderem Token, Nutzername und Passwort sowie Zertifikate. Autorisierung kann im Server konfiguriert werden und erlaubt die Definition von Berechtigungen für einzelne Subjects \cite{403:Fernando.2021}.
+NATS unterstützt \acrshort{tls}, wobei der \acrshort{tls}-Handshake nach einer initialen unverschlüsselten Verbindung eingeleitet wird. Zusätzlich bietet NATS Mechanismen zur Authentifizierung über unter anderem Token, Nutzername und Passwort sowie Zertifikate. Autorisierung kann im Server konfiguriert werden und erlaubt die Definition von Berechtigungen für einzelne Subjects inklusive Verwendung von Wildcards \cite{403:Fernando.2021}.
 
 \subsection{Einordnung}
 
-Sowohl MQTT als auch NATS folgen dem \gls{pubsub}-Paradigma, unterscheiden sich jedoch in ihrer Zielsetzung. MQTT ist als ISO-Standard weit in \acrshort{iot}-Plattformen integriert und unterstützt durch die \gls{qos}-Level insbesondere Geräte mit eingeschränkter Leistungsfähigkeit sowie unzuverlässigen Verbindungen. NATS hingegen ist auf hohe Performance und Skalierbarkeit optimiert. Während NATS Core vollständig auf Zuverlässigkeitsmechanismen verzichtet, bietet JetStream entsprechende Funktionalitäten, allerdings mit einem höheren Ressourceneinsatz \cite{905:natsvsmqtt}.
+Sowohl MQTT als auch NATS folgen dem \gls{pubsub}-Paradigma, unterscheiden sich jedoch in ihrer Zielsetzung. MQTT ist als \acrshort{iso}-Standard weit in \acrshort{iot}-Plattformen integriert und unterstützt durch die \gls{qos}-Level insbesondere Netzwerke mit unzuverlässigen Verbindungen. NATS hingegen ist auf hohe Performance und Skalierbarkeit optimiert. Während NATS Core vollständig auf Zuverlässigkeitsmechanismen verzichtet, bietet JetStream entsprechende Funktionalitäten, allerdings mit einem höheren Ressourceneinsatz \cite{905:natsvsmqtt}.
 
 Da im betrachteten \gls{dt}-Umfeld \glspl{hpc} als leistungsstarke zentrale Recheneinheit genutzt werden, ist die Implementierung eines MQTT- oder NATS-Clients im Fahrzeug grundsätzlich möglich. Unterschiede in Performance, Zuverlässigkeit und Skalierbarkeit werden im Rahmen dieser Arbeit detailliert untersucht.
