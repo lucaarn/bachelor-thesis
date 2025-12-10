@@ -1,25 +1,26 @@
 \section{Zielsetzung und Forschungsfragen}
 \label{ch:01-02-research-questions}
 
-Ziel der Bachelorarbeit ist die prototypische Umsetzung und Untersuchung einer Publish/Subscribe-basierten Kommunikation für den Datentransfer zwischen SDV und Digital Twin. Fokus der Arbeit sind die Aspekte:
-\begin{itemize}
-    \item Performance: Latenz, Jitter, Durchsatz, Paketverlust
-    \item Skalierbarkeit: Verhalten bei steigender Publisher-/Subscriber-Anzahl
-    \item Sicherheit: Einfluss von Verschlüsselung/Authentifizierung auf Performance
-    \item Priorisierung: Untersuchung von Nachrichtenklassen (Low, Medium, High Priority) und deren Anforderungen
-    \item Übertragbarkeit: Potenziale und Grenzen für den Automotive-Kontext
-\end{itemize}
-Auf dieser Basis soll eine Bewertung und Empfehlung erfolgen, welches Pub/Sub-Protokoll und welche Architektur sich für SDVs am besten eignet.
+Ziel der Arbeit ist die prototypische Umsetzung und experimentelle Untersuchung einer \gls{pubsub}-basierten Kommunikation für den Datentransfer zwischen \gls{sdv} und \gls{dt}. Dabei stehen insbesondere Leistungsaspekte sowie die Eignung der Protokolle im Vordergrund. Im Fokus der Analyse stehen:
 
-Die Zielerreichung soll dabei über den Fokus auf drei zentrale Forschungsfragen gelingen:
+\begin{itemize}
+    \item \textbf{Performance:} Latenz, Jitter, Durchsatz und Paketverlust
+    \item \textbf{Skalierbarkeit:} Verhalten bei steigender Anzahl von Publishern/Subscribern
+    \item \textbf{Sicherheit:} Einfluss von Verschlüsselung und Authentifizierung auf die Performance
+    \item \textbf{Übertragbarkeit:} Potenziale und Grenzen für den Kontext \gls{sdv} und \gls{dt}
+\end{itemize}
+
+Auf Basis dieser Aspekte soll eine fundierte Empfehlung abgeleitet werden, welches Protokoll und welche architektonischen Prinzipien für \gls{sdv}-basierte \gls{dt}-Szenarien am geeignetsten sind.
+
+Die Untersuchung orientiert sich an den folgenden Forschungsfragen:
 
 \vspace{1em}
 \begin{table}[H]
     \centering
     \begin{tabular}{p{0.1\textwidth} p{0.8\textwidth}}
-        \textbf{RQ-0} & Wie unterscheiden sich MQTT und NATS hinsichtlich Latenz, Jitter, Zuverlässigkeit und Ressourceneffizienz bei der Übertragung von SDV-Daten an einen Digital Twin? \\[2em]
-        \textbf{RQ-1} & Welche Einflussfaktoren (z.B. Nachrichtenfrequenz, Payload-Größe, Verschlüsselung) wirken sich signifikant auf die Performance der Pub/Sub-Kommunikation aus?      \\[2em]
-        \textbf{RQ-2} & Wie lassen sich Architektur- und Sicherheitsaspekte gestalten, um die Anforderungen an Echtzeitkommunikation, Integrität und Skalierbarkeit zu erfüllen?           \\[2em]
+        \textbf{RQ-0} & Wie unterscheiden sich MQTT und NATS hinsichtlich Latenz, Jitter, Zuverlässigkeit und Ressourceneffizienz bei der Übertragung von \gls{sdv}-Daten an einen \gls{dt}? \\[2em]
+        \textbf{RQ-1} & Welche Einflussfaktoren (z.B. Nachrichtenfrequenz, Payload-Größe, Verschlüsselung) wirken sich signifikant auf die Performance der \gls{pubsub}-Kommunikation aus?   \\[2em]
+        \textbf{RQ-2} & Wie lassen sich Architektur- und Sicherheitsaspekte gestalten, um die Anforderungen an Echtzeitkommunikation, Datenintegrität und Skalierbarkeit zu erfüllen?        \\[2em]
     \end{tabular}
 \end{table}
 \vspace{1em}
