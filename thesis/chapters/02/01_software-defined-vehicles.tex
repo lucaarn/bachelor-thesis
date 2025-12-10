@@ -9,7 +9,7 @@ Im Folgenden wird die Entwicklung der \gls{e/e}-Architektur von klassischen, ver
 
 Die Funktionsumfänge moderner Fahrzeuge steigen kontinuierlich, insbesondere aufgrund softwarebasierter Funktionen wie Fahrerassistenzsystemen, Anforderungen an das Infotainment oder Konnektivitätsfunktionen. Damit einher geht ein deutliches Wachstum der benötigten Rechenleistung. Diese Entwicklungen spiegeln sich im Wandel der Fahrzeugarchitektur wider \cite{000:Anderson.2025}. \autoref{fig:02-01-architecture-evolution} zeigt die Weiterentwicklung von verteilten über domänenspezifische Steuergeräte hin zu einer zonalen und schließlich vollständig zentrierten Architektur \cite{001:Khamis.2025}.
 
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{02-01-architecture-evolution.png}
     \caption{Entwicklung der E/E-Architektur moderner Fahrzeuge nach \cite{001:Khamis.2025}}
@@ -33,9 +33,9 @@ Die zonale Architektur stellt einen wesentlichen Schritt hin zu modularen, abstr
 
 Durch diese Architektur wird die Komplexität reduziert, Software wird weitgehend hardwareunabhängig und kann über \gls{ota}-Mechanismen kontinuierlich erweitert oder aktualisiert werden \cite{002:Pan.2024}. Hersteller wie Rivian zeigen, dass dadurch erhebliche Reduktionen hinsichtlich der Anzahl physischer \glspl{ecu} möglich sind: Die erste Fahrzeuggeneration reduzierte rund 80 Steuergeräte auf 17, die zweite Generation konsolidierte diese weiter auf sieben \cite{001:Khamis.2025}.
 
-\subsubsection{SDV 3.0 (Konsolidierte Rechenarchitektur\todo{Namen anpassen})}
+\subsubsection{SDV 3.0 (Zentrale Architektur)}
 
-Die konsolidierte Rechenarchitektur stellt die derzeitige Endstufe der Entwicklung dar. In dieser Architektur übernimmt ein zentraler \gls{hpc} sämtliche datenverarbeitenden Funktionen. Zonale Gateways dienen der Signalweiterleitung, während Funktionslogik und Diagnose vollständig zentral ausgeführt werden \cite{001:Khamis.2025}. Die vollständige Entkopplung von Software und Hardware ermöglicht eine hochgradig flexible, serviceorientierte Softwareplattform, welche sowohl interne Fahrzeugfunktionen als auch Cloud- und Edge-basierte Dienste integrieren kann.
+Die vollständig zentrale Architektur stellt die derzeitige Endstufe der Entwicklung dar. In dieser Architektur übernimmt ein zentraler \gls{hpc} sämtliche datenverarbeitenden Funktionen. Zonale Gateways dienen der Signalweiterleitung, während Funktionslogik und Diagnose vollständig zentral ausgeführt werden \cite{001:Khamis.2025}. Die vollständige Entkopplung von Software und Hardware ermöglicht eine hochgradig flexible, serviceorientierte Softwareplattform, welche sowohl interne Fahrzeugfunktionen als auch Cloud- und Edge-basierte Dienste integrieren kann.
 
 \subsection{Möglichkeiten und Potenziale softwaredefinierter Fahrzeuge}
 
