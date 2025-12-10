@@ -1,53 +1,74 @@
 \section{Überblick über relevante Protokolle}
 \label{sec:02-04-protocols}
 
+Für den Austausch von Fahrzeugdaten im Kontext eines \glspl{dt} kommen insbesondere leichtgewichtige und skalierbare Publish/Subscribe-Protokolle in Betracht. Im Folgenden werden die in dieser Arbeit betrachteten Protokolle MQTT und NATS vorgestellt, welche in unterschiedlichen Domänen weit verbreitet sind und jeweils spezifische Stärken aufweisen.
+
 \subsection{MQTT}
 \label{subsec:02-04-01-mqtt}
 
-Bei MQTT handelt es sich um ein Protokoll, das von IBM und ehemals Arcom Control Systems entwickelt wurde. Die Einführung erfolgte 1999. Ziel war ein möglichst leichtgewichtiges Protokoll für große Netzwerke bestehend aus kleinen Geräten mit geringer Rechenleistung. Mit Fokus auf die Verbindung sollte die Qualität des Datenaustauschs nicht durch eine schlechte Netzqualität beeinflusst ein \cite{011:Naik.2017}. Das Protokoll wurde offizieller OASIS-Standard im Jahr 2014 und ISO-Standard in 2016. Bei der neusten und in dieser Arbeit betrachteten Version handelt es sich um MQTT 5 \cite{012:Mishra.2020}.
+MQTT wurde 1999 von IBM und dem damaligen Unternehmen Arcom Control Systems entwickelt, mit dem Ziel ein besonders ressourcenschonendes Protokoll bereitzustellen, das auch bei geringen Bandbreiten und instabilen Netzwerkverbindungen zuverlässig arbeitet \cite{011:Naik.2017}. Seit 2014 ist MQTT ein offizieller OASIS-Standard und seit 2016 ebenfalls ISO-standardisiert. In dieser Arbeit wird MQTT in der Version 5 betrachtet, welche seit 2019 vorliegt und zahlreiche Erweiterungen zur Skalierbarkeit und Flexibilität einführt \cite{012:Mishra.2020}.
 
 \subsubsection{Architektur}
 
-MQTT basiert auf dem in \autoref{subsec:02-03-01-paradigm} dargestellten Kommunikationsparadigma, bestehend aus einem Broker und mehreren Clients. Das Protokoll wurde auf Basis des \acrshort{tcp}/\acrshort{ip}-Referenzmodells entworfen \cite{012:Mishra.2020}. Es handelt sich um ein binäres Protokoll mit einem Header-Overhead von 2 Byte und einer maximalen Payload-Größe von 256 MB \cite{011:Naik.2017}. Der Header einer Nachricht umfasst dabei unter anderem Informationen zum verwendeten \nameref{subsubsec:02-04-01-02-qos} sowie das \nameref{subsubsec:02-04-01-02-topics} \cite{012:Mishra.2020}.
+MQTT folgt einem Broker-basierten Kommunikationsmodell, bestehend aus Publishern, Subscribern und einem zentralen Broker (vgl. \autoref{subsec:02-03-01-paradigm}). Es handelt sich um ein binäres Protokoll über \acrshort{tcp}/\acrshort{ip} mit einem festen Header von 2 Byte und einer maximalen Payload-Größe von 256 MB. Jede MQTT-Nachricht umfasst neben dem Payload unter anderem das zugehörige Topic sowie das konfigurierte \gls{qos}-Level \cite{012:Mishra.2020}.
 
-\subsubsection{Topic}
-\label{subsubsec:02-04-01-02-topics}
+\subsubsection{Topic-Struktur}
 
-Wozu Topics grundlegend verwendet werden und wie damit eine hierarchische Darstellung ermöglicht wird, wurde bereits in \autoref{subsubsec:02-03-02-01-topic} thematisiert. MQTT nutzt den Schrägstrich (/) als Trennzeichen. Darüber hinaus werden zwei Platzhalter unterstützt, mit denen mehrere Topics gleichzeitig abonniert werden können. Das Plus (+) ermöglicht die Ersetzung einer Ebene des Topics. Mit \textit{vehicle/+/position} könnten beispielsweise die Koordinaten aller Fahrzeuge abonniert werden. Die Raute (\#) kann mehrere Ebenen einer Topic-Hierarchie ersetzen und ausschließlich am Ende angehängt werden. \textit{vehicle/\#} könnte genutzt werden, um von allen Fahrzeugen alle Daten zu abonnieren (z.B. sowohl \textit{vehicle/abc/position} als auch \textit{vehicle/xyz/speed}) \cite{906:mqttTopics}.
+Topics werden in MQTT als hierarchische Strings definiert, deren Ebenen durch einen Schrägstrich (/) getrennt sind. Zur Vereinfachung der Abonnements unterstützt MQTT zwei Wildcards:
+
+\begin{itemize}
+    \item Das Plus-Zeichen (+) ersetzt genau eine hierarchische Ebene.
+    \item Die Raute (\#) ersetzt eine beliebige Anzahl an Ebenen und darf ausschließlich am Ende eines Topics stehen.
+\end{itemize}
+
+Angenommen Daten zu einem Fahrzeug werden unter \textit{vehicle/\{fahrzeug\}/speed} und \textit{vehicle/\allowbreak\{fahrzeug\}/position} veröffentlicht. Mit \textit{vehicle/+/speed} werden die Geschwindigkeitswerte aller Fahrzeuge abonniert. \textit{vehicle/\#} könnte genutzt werden, um von allen Fahrzeugen alle Daten zu abonnieren \cite{906:mqttTopics}.
 
 \subsubsection{Quality of Service}
 \label{subsubsec:02-04-01-02-qos}
 
-MQTT nutzt \gls{qos}, um die verbindungsorientierte Kommunikation zu ermöglichen. Dabei gibt es drei \gls{qos}-Level, die für den Austausch von Nachrichten gesetzt werden können.
+MQTT unterstützt drei \gls{qos}-Level, um unterschiedliche Anforderungen an Zuverlässigkeit abzudecken \cite{012:Mishra.2020,014:AlMasri.2020,907:mqttQoS}:
 
-\gls{qos} 0, auch bezeichnet als \textit{at most once}, ist die niedrigste Ebene. Bei dieser Kommunikation sendet der Empfänger einer Nachricht keine Antwort, womit der Publisher auch keinen erneuten Versuch zum Senden einer Nachricht durchführen kann. Entsprechend kommt die Nachricht beim Subscriber entweder einmal oder gar nicht an \cite{012:Mishra.2020,014:AlMasri.2020}.
-
-Bei Verwendung von \gls{qos} 1 (\textit{at least once}) wird sichergestellt, dass die Nachricht mindestens einmal beim Subscriber angekommen ist. Der Empfang einer Nachricht wird mit einem \textit{Acknowledgement} bestätigt. Während der Publisher auf die Bestätigung wartet, sendet dieser möglicherweise weitere Pakete \cite{012:Mishra.2020,014:AlMasri.2020}.
-
-Schließlich sichert \gls{qos} 2 (\textit{exactly once}) zu, dass jede gesendete Nachricht genau einmal beim Subscriber ankommt. Die Verwendung von \gls{qos} 2 führt zu einem weiteren Overhead in der Kommunikation \cite{012:Mishra.2020,014:AlMasri.2020}, durch die Verwendung eines \textit{4-Way-Handshakes} \cite{907:mqttQoS}.
+\begin{itemize}
+    \item \textbf{\gls{qos} 0 (at most once):} Nachrichten werden ohne Bestätigung vom Subscriber übertragen und können verloren gehen.
+    \item \textbf{\gls{qos} 1 (at least once):} Der Empfang einer Nachricht wird mit einem \textit{Acknowledgement} bestätigt. Duplikate sind möglich.
+    \item \textbf{\gls{qos} 2 (exactly once):} Garantierte einmalige Zustellung mittels vierstufigem Handshake, jedoch mit größtem Overhead.
+\end{itemize}
 
 \subsubsection{Sicherheit}
 
-Die Sicherheit der Kommunikation wird auf verschiedenen Protokollebenen gewährleistet. Auf der Transportebene kann \acrshort{tls} zur Verschlüsselung genutzt werden. Statt des Standart-Ports 1883, kann eine \gls{tls}-Verbindung über Port 8883 erfolgen \cite{011:Naik.2017,012:Mishra.2020}. Das Protokoll unterstützt die Authentifizierung von Clients per Nutzername und Passwort. Die Autorisierung der Clients ist kein Teil der Spezifikation und somit abhängig von der Broker-Implementierung \cite{908:mqttSecurity}.
+MQTT erlaubt die Absicherung der Kommunikation mittels \acrshort{tls}, typischerweise auf Port 8883 statt 1883 \cite{012:Mishra.2020}. Die Spezifikation definiert Mechanismen zur Authentifizierung über Nutzername und Passwort. Die Autorisierung, die Zuordnung von Zugriffsrechten zu Topics, ist nicht Bestandteil der Spezifikation und abhängig von der jeweiligen Broker-Implementierung \cite{908:mqttSecurity}.
 
 \subsection{NATS}
 
-Ursprünglich wurde NATS für die Cloud Foundry Plattform für die Kommunikation zwischen internen Komponenten auf einem Nachrichtenbus entwickelt. In 2012 wurde das vorher in Ruby implementierte Protokolle vollständig in der Programmiersprache Go neu geschrieben. Das NATS Framework ist Cloud-native und wurde deshalb als Projekt in die \textit{Cloud Native Computing Foundation} aufgenommen \cite{403:Fernando.2021}. NATS wurde im Hinblick auf maximale Einfachheit und Leichtgewichtigkeit entwickelt \cite{404:Quevedo.2018} und eignet sich besonders für global skalierte verteile Systeme \cite{403:Fernando.2021}.
+NATS wurde ursprünglich als Nachrichtenbus für die Cloud-Foundry-Plattform entwickelt und 2012 vollständig in der Programmiersprache Go neu implementiert. Der Fokus des Systems liegt auf einer besonders einfachen, performanten und cloud-nativen Architektur, weshalb NATS inzwischen ein Projekt der Cloud Native Computing Foundation ist \cite{403:Fernando.2021}. Durch dieses Design eignet sich NATS insbesondere für global verteilte  Systeme mit hohen Durchsatzanforderungen \cite{404:Quevedo.2018,403:Fernando.2021}.
 
 \subsubsection{Architektur}
 
-Grundlegend basiert NATS ebenfalls auf einem asynchronen \gls{pubsub}-Nachrichtenaustausch und \acrshort{tcp} auf Transportebene. Gegenüber \nameref{subsec:02-04-01-mqtt} ist NATS allerdings ein Klartext-Protokoll, was sogar eine Kommunikation mit dem Broker über einen simplen Client wie Telnet ermöglicht \cite{403:Fernando.2021}. Die maximale Standard-Payload-Größe liegt bei 1 MB und kann bei Bedarf in der Broker-Konfiguration angepasst werden \cite{404:Quevedo.2018}.
+Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes Publish/Subscribe-System und setzt auf \acrshort{tcp} als Transportprotokoll. Im Gegensatz zu MQTT ist NATS jedoch ein Klartext-Protokoll, das auch mit einfachen Clients wie Telnet nutzbar ist \cite{403:Fernando.2021}. Die standardmäßige maximale Payload-Größe beträgt 1 MB und kann bei Bedarf im Broker konfiguriert werden \cite{404:Quevedo.2018}.
+
+NATS ermöglicht die Bildung von Clustern, in denen mehrere Server vollständig miteinander vernetzt sind. Jeder Server repliziert eingehende Nachrichten an einen weiteren Server. Dadurch können Clients bei Ausfällen ohne Datenverlust zu anderen Knoten wechseln. Da alle Clusterknoten miteinander verbunden sind, steigt der interne \acrshort{tcp}-Verkehr mit wachsender Clustergröße, was bei der Dimensionierung berücksichtigt werden muss \cite{403:Fernando.2021}.
 
 \subsubsection{Subject}
 
-Das Framework bietet diverse Kommunikationsmodelle. Eine Möglichkeit zum Austausch von Nachrichten ist über die Verwendung von Subjects und damit sehr ähnlich zu \nameref{subsec:02-04-01-mqtt}. Auch bei NATS werden Strings zur Definition von Subjects genutzt, hier hierarchisch getrennt über einen Punkt (.). Ebenfalls stellt NATS Platzhalter für eine einzelne Ebene und auch für mehrere Ebenen bereit. Genutzt wird entsprechend ein Stern (*) oder das Symbol "Größer als" (>). Die Ersetzung erfolgt identisch zu \nameref{subsec:02-04-01-mqtt} \cite{403:Fernando.2021}.
+NATS verwendet Subjects zur Adressierung von Nachrichten. Analog zu MQTT handelt es sich um Strings, die hierarchische Strukturen, hier über die Separierung durch Punkte, ermöglichen. Wildcards existieren ebenfalls:
+
+\begin{itemize}
+    \item Der Stern (*) ersetzt genau eine hierarchische Ebene.
+    \item Das Zeichen "Größer als" (>) ersetzt eine beliebige Anzahl an Ebenen und darf ausschließlich am Ende eines Subjects stehen.
+\end{itemize}
+
+Die Semantik entspricht damit dem Verhalten der MQTT-Wildcards \cite{403:Fernando.2021}.
 
 \subsubsection{JetStream}
 
-Standardmäßig tauscht NATS Nachrichten in Form von Events zwischen Publishern und Subscribern aus. Dabei entspricht die Kommunikation immer dem Prinzip \textit{at most once}, wie \gls{qos} 0 bei \nameref{subsec:02-04-01-mqtt}. Mit Version 2.2 die Funktionalität \textit{JetStream} eingeführt. Dabei kann der Broker nicht nur einzelne Events verarbeiten, sondern auch eine Sequenz von Events und dessen Historie aufzeichnen. Damit ermöglicht die Verwendung von JetStream auch eine \textit{at least once} und \textit{exactly once} Kommunikation \cite{403:Fernando.2021}. Da JetStream nicht nur den aktuellen Stand und einzelne Nachrichten verwaltet, sondern einen Stream an Nachrichten, wird entsprechend mehr Speicherplatz und Rechenleistung benötigt. Die Verwendung von JetStream eigne sich deshalb nicht für kleine Edge-Geräte \cite{905:natsvsmqtt}.
+NATS Core folgt stets dem Prinzip \textit{at most once} und speichert Nachrichten nicht. Mit Version 2.2 wurde JetStream eingeführt. Es handelt sich um eine Erweiterung, die neben der Verarbeitung einzelner Events auch das Speichern kompletter Nachrichtenströme ermöglicht. JetStream unterstützt damit sowohl \textit{at least once} als auch \textit{exactly once}-Zustellung \cite{403:Fernando.2021}. Da JetStream Nachrichten persistiert und deren Historie verwaltet, ergeben sich höhere Anforderungen an Ressourcen wie Speicherplatz und Rechenleistung. Insbesondere für kleine Edge-Geräte ist JetStream daher nicht geeignet \cite{905:natsvsmqtt}.
 
 \subsubsection{Sicherheit}
 
-Da NATS ebenfalls auf \acrshort{tcp} basiert, wird auch hier eine \acrshort{tls}-Kommunikation offiziell unterstützt, sieht allerdings keinen separaten Port für diese Verbindung vor. Erst nachdem der Client erfolgreich eine unverschlüsselte Verbindung zum Broker hergestellt hat, startet der Client den \acrshort{tls}-Handshake. Im Gegensatz zu \nameref{subsec:02-04-01-mqtt} unterstützt NATS offiziell sowohl die Authentifizierung als auch die Autorisierung von Clients. Die Authentifizierung ist dabei unter anderem Token-basiert und per Nutzernamen und Passwort oder zertifikatsbasiert möglich. Die Autorisierung erfolgt in der Konfiguration des Clients. Darüber kann verschiedenen Clients, beispielsweise über den Nutzernamen, Zugriff auf bestimmte Subjects erteilt werden \cite{403:Fernando.2021}.
+NATS unterstützt \acrshort{tls}, wobei der TLS-Handshake nach einer initialen unverschlüsselten Verbindung eingeleitet wird. Zusätzlich bietet NATS Mechanismen zur Authentifizierung über unter Anderem Token, Nutzername und Passwort sowie Zertifikate. Autorisierung kann im Server konfiguriert werden und erlaubt die Definition von Berechtigungen für einzelne Subjects \cite{403:Fernando.2021}.
 
 \subsection{Einordnung}
+
+Sowohl MQTT als auch NATS folgen dem \gls{pubsub}-Paradigma, unterscheiden sich jedoch in ihrer Zielsetzung. MQTT ist als ISO-Standard weit in \acrshort{iot}-Plattformen integriert und unterstützt durch die \gls{qos}-Level insbesondere Geräte mit eingeschränkter Leistungsfähigkeit sowie unzuverlässigen Verbindungen. NATS hingegen ist auf hohe Performance und Skalierbarkeit optimiert. Während NATS Core vollständig auf Zuverlässigkeitsmechanismen verzichtet, bietet JetStream entsprechende Funktionalitäten, allerdings mit einem höheren Ressourceneinsatz \cite{905:natsvsmqtt}.
+
+Da im betrachteten \gls{dt}-Umfeld \glspl{hpc} als leistungsstarke zentrale Recheneinheit genutzt werden, ist die Implementierung eines MQTT- oder NATS-Clients im Fahrzeug grundsätzlich möglich. Unterschiede in Performance, Zuverlässigkeit und Skalierbarkeit werden im Rahmen dieser Arbeit detailliert untersucht.
