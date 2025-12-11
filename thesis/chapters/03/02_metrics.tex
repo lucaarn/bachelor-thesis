@@ -2,3 +2,34 @@
 \label{sec:03-02-metrics}
 
 Nachdem ich im Kapitel zuvor die Anforderungen allgemein dargestellt habe, gehe ich hier konkret auf die Messgrößen (Latenz, Jitter, Durchsatz etc.) ein. Abschließend stelle ich diese wahrscheinlich tabellarisch als Matrix dar, wie ich welche Anforderung bewerte. Das umfasst konkrete Zahlenwerte, wahrscheinlich Abstufungen (bspw. unterteilt in Nachrichten mit hoher und niedriger Priorität) usw. Außerdem stelle ich dar, welche Experimente alle durchgeführt werden.
+
+\subsection{Quantitative Metriken}
+
+\begin{itemize}
+    \item Latenz ($\text{empfangen} - \text{gesendet}$)
+    \item Jitter (Standardabweichung der Latenzen)
+    \item Durchsatz (Bytes/Sekunde)
+    \item Paketverlust (relevant bei QoS 0 und NATS Core)
+    \item Ressourcenbedarf (CPU/RAM von Broker/Client)
+\end{itemize}
+
+\subsection{Parameter}
+
+\subsubsection{Allgemein}
+
+\begin{itemize}
+    \item Payload-Größe
+    \item Frequenz
+    \item Skalierung (Anzahl Pubs/Subs)
+    \item Sicherheit
+\end{itemize}
+
+\subsubsection{Protokollspezifisch}
+
+\begin{itemize}
+    \item MQTT QoS-Level (0,1,2)
+    \item MQTT Retain
+    \item NATS JetStream
+\end{itemize}
+
+\subsection{Finaler Kriterienkatalog}

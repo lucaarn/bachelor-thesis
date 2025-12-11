@@ -2,3 +2,36 @@
 \label{sec:03-01-realtime-communication}
 
 Nachdem in Grundlagen SDV, Digital Twin und die verwendeten Protokolle erklärt, stelle ich hier die nötigen Anforderungen für meine Experimente auf. Es wird konkret der Einsatzzweck von MQTT und NATS als Edge-Anwendung zwischen Fahrzeug und Cloud (DT) betrachtet und welche Anforderungen diese Protokolle genau dort erfüllen sollten.
+
+\subsection{Datenfluss}
+
+\begin{itemize}
+    \item Einordnung: Welche Daten von \gls{sdv} an \gls{dt}
+    \item Sensor-, Bus-, Steuerungs-, Diagnosedaten
+    \item Unterschiedliche Kritikalität -> unterschiedliche Anforderungen
+\end{itemize}
+
+Steuerungsdaten besonders zeitkritisch. Diagnose, Logging, Komfort nicht.
+
+\subsection{Anforderungen an die Kommunikation}
+
+\begin{itemize}
+    \item möglichst geringe Latenz
+    \item geringer Jitter
+    \item zuverlässige Zustellung
+    \item geordnete Zustellung (konsistente Historie)
+    \item Skalierbarkeit (viele Clients)
+    \item Sicherheit (TLS, Authentifizierung)
+\end{itemize}
+
+\subsection{Einordnung}
+
+\begin{itemize}
+    \item Latenz größtenteils abhängig von Funktechnologie
+    \item Protokolloverhead nur kleine Ergänzung, relevant für Effizienz
+    \item Deshalb nur Overhead testen, Netzwerk in jedem realen Use-Case unterschiedlich
+    \item Ziel
+        \item Vergleichbarkeit der Protokolle
+        \item Einfluss von Payload, Frequenz etc.
+        \item Relative Unterschiede
+\end{itemize}
