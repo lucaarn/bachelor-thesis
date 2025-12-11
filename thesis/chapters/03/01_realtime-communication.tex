@@ -1,7 +1,7 @@
 \section{Echtzeitkommunikation im Bereich Automotive-Digital Twin}
 \label{sec:03-01-realtime-communication}
 
-Nachdem in Grundlagen SDV, Digital Twin und die verwendeten Protokolle erklärt, stelle ich hier die nötigen Anforderungen für meine Experimente auf. Es wird konkret der Einsatzzweck von MQTT und NATS als Edge-Anwendung zwischen Fahrzeug und Cloud (DT) betrachtet und welche Anforderungen diese Protokolle genau dort erfüllen sollten.
+Anhand der in \autoref{ch:02-fundamentals} dargestellten Grundlagen lassen sich Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt} ableiten. Ein \gls{dt} bildet den Zustand eines Fahrzeugs in nahezu Echtzeit ab und ermöglicht dadurch eine präzisere Analyse und Diagnose. Außerdem können rechenintensive Prozesse vollständig in die Cloud ausgelagert werden. Die \gls{pubsub}-Kommunikation, wie in \autoref{sec:02-03-publish-subscribe} sowie im Kontext der Protokolle MQTT und NATS in \autoref{sec:02-04-protocols} beschrieben, stellt eine geeignete Grundlage dar. Im Folgenden werden die Anforderungen an die Echtzeitkommunikation zwischen Fahrzeug und \gls{dt} hergeleitet.
 
 \subsection{Datenfluss}
 
