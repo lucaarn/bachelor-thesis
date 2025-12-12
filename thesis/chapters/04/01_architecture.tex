@@ -24,22 +24,22 @@ Die Systemarchitektur orientiert sich am klassichen Publish/Subscribe-Pattern, b
 
 Die Architektur besteht aus drei Hauptkomponenten und einem zusätzlichem Service, welcher vor einem Testdurchlauf gestartet wird. Die Hauptkomponenten umfassen die typischen Teilnehmer einer Publish/Subscribe-Architektur, den Message-Broker und jeweils mindestens einen Publisher sowie Subscriber.
 
-\subsubsection{Broker}
+\paragraph{Broker}
 \label{subsubsec:04-01-02-01-broker}
 
 Als zentrale Komponente der Publish/Subscribe-Architektur läuft der Message-Broker in einem eigenständigen Container und basiert auf einem offiziellen Image abhängig vom Protokoll. Die Broker exponieren jeweils ihren Standard-Port im Container-Netzwerk. Die Konfiguration erfolgt über protokoll-spezifische Dateien, die als Volume gemountet werden.
 
-\subsubsection{Publisher}
+\paragraph{Publisher}
 \label{subsubsec:04-01-02-02-publisher}
 
 Jede Publisher-Instanz läuft in einem eigenständigen Container und generiert sowie versendet Testnachrichten an den Broker unter einem bestimmten Topic. Der Inhalt der Nachricht setzt sich zusammen aus einer eindeutigen ID, dem aktuellen Zeitstempel und einem Payload, um die für den Testdurchlauf festgelegte Größe zu erreichen. Die Nachrichten werden vom Publisher in einer festgelegten Frequenz veröffentlicht und mit Publisher-seitigen Metriken in einer CSV-Datei geloggt. Diese Metriken umfassen die ID des Publishers (basierend auf dem Container-Hostname) und der Nachricht, eine laufende Sequenznummer, die Nachrichtengröße sowie den Versandzeitpunkt. Der Publisher schließt seine Verbindung und beendet den Durchlauf nach Versand der definierten Anzahl Nachrichten.
 
-\subsubsection{Subscriber}
+\paragraph{Subscriber}
 \label{subsubsec:04-01-02-03-subscriber}
 
 Auch jede Subscriber-Instanz läuft in einem eigenen Container und registriert sich bei dem Broker für das konfigurierte Topic. Vom Publisher gesendete Nachrichten werden verarbeitet und ebenfalls mit Subscriber-seitigen Metriken geloggt. Diese beinhalten die ID des Subscribers (ebenfalls basierend auf dem Container-Hostname) und der Nachricht, den Empfangszeitpunkt und die berechnete Ende-zu-Ende-Latenz als Differenz aus Empfangs- und Versandzeitpunkt. Die Verbindung zum Broker wird nach einem vordefinierten Timeout geschlossen.
 
-\subsubsection{Metadata Writer}
+\paragraph{Metadata Writer}
 \label{subsubsec:04-01-02-04-metadata}
 
 Der \textit{Metadata Writer} ist eine Hilfskomponente, die vor der Testdurchführung in einem eigenen Container hochfährt und die Testparameter in einer JSON-Datei persistiert. Die Metadaten setzen sich zusammen aus der \textit{RUN\_ID}, dem Ausführungszeitpunkt, dem Szenario und der Skalierung (Anzahl Publisher/Subscriber). Das Speichern der Metadaten ermöglicht eine anschließende Nachvollziehbarkeit der Testbedingungen.

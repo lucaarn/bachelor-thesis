@@ -11,7 +11,7 @@ Als Programmiersprache wurde Python 3.14 \cite{901:python} unter Nutzung weniger
 
 Die Architektur basiert auf einer gemeinsamen Abstraktionsschicht, die protokollunabhängig implementiert wurde. Sie verhindert Redundanzen, ermöglicht die Wiederverwendung von Code für verschiedene Protokollimplementierungen und gewährleistet gleichzeitig individuelle Anpassbarkeit je nach Protokoll.
 
-\subsubsection{Konfigurationsverwaltung}
+\paragraph{Konfigurationsverwaltung}
 \label{subsubsec:04-02-02-01-configuration}
 
 Die Konfiguration der Komponenten erfolgt über Umgebungsvariablen, die zum einen aus \texttt{.env}-Dateien und zum anderen direkt in der Kommandozeile oder in der \texttt{docker-compose}-Datei deklariert werden. Bei den \texttt{.env}-Dateien handelt es sich um definierte Szenarien, die einen spezifischen Testfall darstellen und Testparameter wie unter anderem die Nachrichtengröße und die Anzahl zu sendender Nachrichten umfassen. Die Umgebungsvariablen werden innerhalb gemeinsamer Konfigurationsklassen gelesen.
@@ -37,7 +37,7 @@ class SubscriberConfig(BaseConfig):
 
 Die \texttt{BaseConfig}-Klasse enthält alle gemeinsamen Parameter, während die \texttt{PublisherConfig}- und \texttt{SubscriberConfig}-Klassen die Basis jeweils spezifisch erweitern. Mithilfe der Factory-Methode \texttt{from\_env()} können innerhalb der Publisher/Subscriber-Implementierung vollständige Konfigurationsobjekte angelegt werden, die alle nötigen Parameter enthalten. Durch die Konfigurationsklassen erhält auch jeder Client eine eindeutige \texttt{client\_id}, die sich aus der Rolle im Netzwerk (\texttt{publisher} oder \texttt{subscriber}) und dem Container-Hostname zusammensetzt. Der Hostname wird bei Verwendung von \texttt{----scale} automatisch vergeben\todo{Prüfen}.
 
-\subsubsection{Datenlogging}
+\paragraph{Datenlogging}
 
 Als zentrale Komponente für die Persistierung der Messdaten wurde die Klasse \texttt{CSVLogger} implementiert. Sie erstellt pro Client eine CSV-Datei nach dem in \autoref{subsec:04-01-03-persistence} definierten Schema. Über eine \texttt{CSVLogger}-Instanz schreibt der Client bei jeder versendeten beziehungsweise empfangenen Nachricht die Metriken als Dictionary in den Stream. Vor Herunterfahren des Clients wird per Aufruf von \texttt{close()} zuerst der Python-interne Puffer mit \texttt{flush()} geleert, anschließend erzwingt \texttt{fsync()} das Schreiben der Daten auf die physische Platte, bevor das File-Handle geschlossen wird.
 
@@ -51,14 +51,14 @@ def close(self):
   self.file.close()
 \end{codebox}
 
-\subsubsection{Nachrichtengenerierung}
+\paragraph{Nachrichtengenerierung}
 \label{subsubsec:04-02-02-03-message-generation}
 
 Eine zentrale Anforderung ist die Fähigkeit, Nachrichten mit definierter Größe zu generieren. Dies ist notwendig, um den Einfluss der Nachrichtengröße auf die zu messenden Metriken\todo{umformulieren maybe?} untersuchen zu können. Die Hilfsfunktion \texttt{create\_message\_with\_size()} implementiert einen Mechanismus, der den Inhalt einer Nachricht als JSON auf die Zielgröße in Byte auffüllt.
 
 Dafür wird die Größe der Basisdaten durch Serialisierung des JSON-Objekts ermittelt und überprüft, ob die Zielgröße erreicht werden kann. Ist dies der Fall, wird ein zusätzliches Feld \texttt{padding} hinzugefügt und erneut die Größe des Objekts bestimmt, welche aufgrund des hinzugefügten Keys zunimmt. Die Differenz zwischen der berechneten Größe inklusive des \texttt{padding}-Keys und der Zielgröße wird genutzt, um den Wert von \texttt{padding} so zu füllen, dass die Zielgröße erreicht ist. Für die Serialisierung der JSON-Objekte werden optimierte Parameter verwendet, wie \texttt{separator=(',',':')} um Whitespace zu minimieren, \texttt{sort\_keys=True} für deterministische Ausgaben und \texttt{ensure\_ascii=True}, um Kodierungsprobleme zu vermeiden.
 
-\subsubsection{Abstrakte Basisklassen}
+\paragraph{Abstrakte Basisklassen}
 
 Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte Klassen angelegt, auf der die protokollspezifischen Implementierungen der Clients aufbauen. \autoref{fig:04-02-01-abc-base-publisher-subscriber} stellt die \nameref{fig:04-02-01-abc-base-publisher-subscriber} dar. Von den abstrakten Klassen erben jeweils zwei protokollspezifische Implementierungen für MQTT und NATS.
 
@@ -185,7 +185,7 @@ Der Service \texttt{metadata-writer} nutzt ebenfalls \texttt{python:3.14-slim} a
 
 Die Testausführung wird über eine Makefile gesteuert, die eine einfache Abstraktion der Docker Compose Befehle ermöglicht. Das Testszenario selbst wird über eine \texttt{.env}-Datei definiert.
 
-\subsubsection{Makefile-basierte Steuerung}
+\paragraph{Makefile-basierte Steuerung}
 
 Die Makefile definiert einfache Befehle zum Bauen aller benötigten Images, Herunterfahren von Containern inklusive Bereinigung der Volumes und besonders zum Starten eines Experiments. Innerhalb des Befehls können die zur Ausführung benötigten Parameter einfach gesetzt werden. Ein typischer Testaufruf könnte folgendermaßen aussehen:
 
@@ -195,7 +195,7 @@ make mqtt SCEN=0-baseline NET=5g PUBS=5 SUBS=10
 
 Dieser Befehl startet einen MQTT-Test mit dem Szenario \texttt{0-baseline}, simuliert ein 5G-Netzwerk und skaliert auf 5 Publisher sowie 10 Subscriber.
 
-\subsubsection{Szenario-Verwaltung}
+\paragraph{Szenario-Verwaltung}
 
 Testszenarien werden als \texttt{.env}-Dateien im Verzeichnis \texttt{configs/scenarios/} abgelegt. Die Datei \texttt{\_template.env} dient als Vorlage zum Anlegen eines Szenarios:
 
@@ -222,7 +222,7 @@ RETAIN_MESSAGES=
 NATS_TOPIC=
 \end{codebox}
 
-\subsubsection{Testablauf}
+\paragraph{Testablauf}
 
 Ein vollständiger Testdurchlauf folgt einer definierten Sequenz:
 

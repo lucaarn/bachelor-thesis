@@ -19,21 +19,21 @@ Die Funktionsumfänge moderner Fahrzeuge steigen kontinuierlich, insbesondere au
 
 Diese Entwicklung ist maßgeblich durch den Bedarf an vereinfachter Integration von Software und Flexibilität getrieben. Die Zentralität moderner Architekturen ermöglicht softwaregetriebene Konzepte wie unter anderem eine ausgereifte Cloud-Anbindung in großem Umfang zu realisieren.
 
-\subsubsection{HDV / SDV 0.0 (Verteilte Architektur)}
+\paragraph{HDV / SDV 0.0 (Verteilte Architektur)}
 
 Traditionelle Fahrzeuge, im Folgenden als \glspl{hdv} bezeichnet, basieren auf einer hochgradig verteilten Architektur \cite{001:Khamis.2025}. Einzelne \glspl{ecu} übernehmen jeweils spezifische Funktionen, beispielsweise für den Fensterheber oder die Antriebssteuerung \cite{000:Anderson.2025}. Diese Einheiten sind über unterschiedliche Bussysteme wie \acrshort{can}, \acrshort{lin} oder FlexRay miteinander verbunden \cite{003:Teixeira.2024}. Die Software ist dabei eng an die jeweilige Hardware gebunden und nur eingeschränkt aktualisierbar, was die Erweiterbarkeit dieser Architekturen limitiert \cite{001:Khamis.2025}. Durch die hohe Anzahl an \glspl{ecu} entsteht eine komplexe und heterogene Fahrzeugarchitektur.
 
-\subsubsection{SDV 1.0 (Domänenarchitektur)}
+\paragraph{SDV 1.0 (Domänenarchitektur)}
 
 Die zunehmende Integration von Funktionen führte zur Konsolidierung mehrerer verwandter Funktionen in Domänen. Eine Domäne wird durch ein leistungsfähigeres Steuergerät, eine \gls{dcu}, koordiniert, beispielsweise für \gls{adas} oder Infotainment \cite{001:Khamis.2025}. Dadurch reduziert sich die Anzahl verteilter \glspl{ecu}, und innerhalb einer Domäne werden Funktionen effizienter integriert \cite{000:Anderson.2025}. Die domänenbasierte Architektur verbessert zwar die interne Datenverarbeitung, bleibt jedoch weiterhin stark hardwaregebunden \cite{001:Khamis.2025}. Zudem erfordert domänenübergreifende Kommunikation weiterhin ineffiziente Kommunikation über Gateway-Strukturen \cite{000:Anderson.2025}.
 
-\subsubsection{SDV 2.0 (Zonale Architektur)}
+\paragraph{SDV 2.0 (Zonale Architektur)}
 
 Die zonale Architektur stellt einen wesentlichen Schritt hin zu modularen, abstrakten und skalierbaren Fahrzeugsystemen dar. Sensoren und Aktoren werden in definierten Zonen zusammengefasst, deren Daten durch regionale, vergleichsweise einfache Recheneinheiten vorverarbeitet werden. Die eigentliche Funktionslogik wird zentral auf einem \gls{hpc} ausgeführt \cite{001:Khamis.2025}. Virtualisierungstechniken wie isolierte \glspl{vm} oder containerbasierte Ansätze ermöglichen die parallele Ausführung heterogener Anwendungen mit unterschiedlichen Anforderungen \cite{002:Pan.2024}.
 
 Durch diese Architektur wird die Komplexität reduziert und die Fahrzeugsoftware wird weitgehend hardwareunabhängig sowie einfach erweiterbar oder aktualisierbar \cite{002:Pan.2024}. Hersteller wie Rivian zeigen, dass dadurch erhebliche Reduktionen hinsichtlich der Anzahl physischer \glspl{ecu} möglich sind: Die erste Fahrzeuggeneration reduzierte rund 80 Steuergeräte auf 17, die zweite Generation konsolidierte diese weiter auf sieben \cite{001:Khamis.2025}.
 
-\subsubsection{SDV 3.0 (Zentrierte Architektur)}
+\paragraph{SDV 3.0 (Zentrierte Architektur)}
 
 Die vollständig zentrierte Architektur stellt die derzeitige Endstufe der Entwicklung dar. In dieser Architektur übernimmt ein zentraler \gls{hpc} sämtliche datenverarbeitenden Funktionen. Zonale Gateways dienen der Signalweiterleitung, während Funktionslogik und Diagnose vollständig zentral ausgeführt werden \cite{001:Khamis.2025}. Die Entkopplung von Software und Hardware ermöglicht eine hochgradig flexible, serviceorientierte Softwareplattform, welche sowohl interne Fahrzeugfunktionen als auch Cloud- und Edge-basierte Dienste integrieren kann.
 

@@ -23,7 +23,7 @@ In \autoref{fig:02-02-levels-of-integration} wird die Abgrenzung des \gls{dt} zu
 
 Der Einsatz von \glspl{dt} gewinnt insbesondere im Kontext von \glspl{sdv} an Bedeutung, da leistungsstarke zentrale \glspl{hpc} erstmals die dafür notwendige Rechenleistung bereitstellen. Ein \gls{dt} ermöglicht verschiedene Anwendungsfälle, darunter prädiktive Wartung durch die Analyse historischer und aktueller Sensordaten, externe Diagnosen sowie Funktionen für das autonome Fahren. Purohit \acrshort{etal} heben hervor, dass \glspl{dt} besonders für die Integration und das Testen von Funktionen wie \gls{adas} oder \gls{v2x} geeignet sind. Damit lassen sich Systeme bereits vor der Implementierung im realen Fahrzeug verifizieren und potenzielle Probleme frühzeitig identifizieren \cite{006:Purohit.2023}.
 
-\subsubsection{Mobility Digital Twin Framework}
+\paragraph{Mobility Digital Twin Framework}
 \label{subsubsec:02-02-02-01-mdt-framework}
 
 Wang \acrshort{etal} stellen in \cite{007:Wang.2022} ein umfassendes Framework zur Einbettung eines \gls{dt} in die Fahrzeug- und Verkehrsarchitektur vor. Der zentrale Gedanke besteht darin, \glspl{dt} als skalierbare Datenbasis zu nutzen, welche relevante Fahrzeug- und Verkehrsdaten zentral verarbeitet. Dadurch können Simulationen, Modellierungen sowie das Training und Bereitstellen komplexer Machine-Learning-Modelle realisiert werden. Darüber hinaus ermöglicht das Framework die weitgehende Verlagerung rechenintensiver Aufgaben aus dem Fahrzeug in die Cloud und nutzt damit die dort verfügbare Rechenleistung. Das Framework basiert dabei auf drei miteinander verbundenen Ebenen:
@@ -38,7 +38,7 @@ Innerhalb dieser Architektur erfolgt die Übertragung erfasster Fahrzeugdaten, b
 
 In der beispielhaften Architektur von Wang \acrshort{etal} wird im \textit{Edge Layer}, der zwischen Fahrzeug und Cloud verortet ist, unter anderem MQTT als leichtgewichtiges \acrlong{pubsub}-Protokoll eingesetzt.
 
-\subsubsection{Möglicher Einsatzzweck}
+\paragraph{Möglicher Einsatzzweck}
 
 Ein praktisches Beispiel für den Einsatz eines \gls{dt} im Fahrzeugumfeld ist ein rein Cloud-basiertes \gls{adas}. Während klassische \gls{adas}-Systeme sämtliche Schritte, von der Sensordatenerfassung über die Verarbeitung bis zur Ausführung, im Fahrzeug durchführen, können zentrale Cloud-Ressourcen rechenintensive Aufgaben, wie etwa das Training und die Ausführung komplexer Machine-Learning-Modelle, effizienter übernehmen. Darüber hinaus können Daten anderer Verkehrsteilnehmer oder der Infrastruktur einbezogen werden, was die Entscheidungsfähigkeit eines solchen Systems erhöht \cite{007:Wang.2022}.
 

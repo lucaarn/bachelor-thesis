@@ -25,17 +25,16 @@ Durch diese Eigenschaften eignet sich \gls{pubsub} besonders für verteilte und 
 Mehrere Varianten des \gls{pubsub}-Paradigmas unterscheiden sich hinsichtlich der Art, wie Subscriber ihr Interesse an Events ausdrücken \cite{008:Eugster.2003}:
 \todo{Grafik}
 
-\subsubsection{Topic-basiert}
-\label{subsubsec:02-03-02-01-topic}
+\paragraph{Topic-basiert}
 
 Beim topic-basierten Ansatz veröffentlichen Publisher Events unter einem bestimmten \textit{Topic}. Dabei handelt es sich typischerweise um einen String, der das Event semantisch beschreibt. Subscriber abonnieren eines oder mehrere Topics und erhalten alle zugehörigen Events.
 Topic-Hierarchien eignen sich um eine Struktur oder Beziehung zwischen Themen abzuleiten. Wird ein Topic abonniert, schließt die Subscription auch alle Subtopics ein.
 
-\subsubsection{Inhaltsbasiert}
+\paragraph{Inhaltsbasiert}
 
 Der inhaltsbasierte Ansatz ermöglicht eine Subscription anhand des tatsächlichen Nachrichteninhalts. Subscriber definieren hierfür Regeln, beispielsweise über Attribut–Wert-Paare, Vergleichsoperatoren und logische Verknüpfungen.
 
-\subsubsection{Typ-basiert}
+\paragraph{Typ-basiert}
 
 Die Subscription basiert auf dem Datentyp eines Events. Typbasierte Systeme ermöglichen Typsicherheit zur Compile-Zeit und unterstützen Konzepte wie Vererbung und Polymorphie.
 
