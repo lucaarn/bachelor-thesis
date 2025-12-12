@@ -9,7 +9,7 @@ Nachdem ich im Kapitel zuvor die Anforderungen allgemein dargestellt habe, gehe 
     \item Latenz ($\text{empfangen} - \text{gesendet}$)
     \item Jitter (Standardabweichung der Latenzen)
     \item Durchsatz (Bytes/Sekunde)
-    \item Paketverlust (relevant bei QoS 0 und NATS Core)
+    \item Paketverlust (relevant bei QoS 0 und NATS Core (Sonst Retransmits?))
     \item Ressourcenbedarf (CPU/RAM von Broker/Client)
 \end{itemize}
 
@@ -32,4 +32,10 @@ Nachdem ich im Kapitel zuvor die Anforderungen allgemein dargestellt habe, gehe 
     \item NATS JetStream
 \end{itemize}
 
-\subsection{Finaler Kriterienkatalog}
+\subsection{Qualitative Metriken}
+
+\begin{itemize}
+    \item Ökosystem (Was für Broker/Client-Bibliotheken, Standardisierung)
+    \item Konfigurationsaufwand
+    \item Featureumfang (Persistenz, QoS, Clustering, Sicherheit, ...)
+\end{itemize}
