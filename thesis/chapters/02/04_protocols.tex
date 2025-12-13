@@ -85,6 +85,6 @@ NATS unterstützt \acrshort{tls}, wobei der \acrshort{tls}-Handshake nach einer 
 
 \subsection{Einordnung}
 
-Sowohl MQTT als auch NATS folgen dem \gls{pubsub}-Paradigma, unterscheiden sich jedoch in ihrer Zielsetzung. MQTT ist als \acrshort{iso}-Standard weit in \acrshort{iot}-Plattformen integriert und unterstützt durch die \gls{qos}-Level insbesondere Netzwerke mit unzuverlässigen Verbindungen. NATS hingegen ist auf hohe Performance und Skalierbarkeit optimiert. Während NATS Core vollständig auf Zuverlässigkeitsmechanismen verzichtet, bietet JetStream entsprechende Funktionalitäten, allerdings mit einem höheren Ressourceneinsatz \cite{905:natsvsmqtt}.
+Sowohl MQTT als auch NATS folgen dem \gls{pubsub}-Paradigma, unterscheiden sich jedoch in ihrer Zielsetzung. MQTT ist als \acrshort{iso}-Standard weit in \gls{iot}-Plattformen integriert und unterstützt durch die \gls{qos}-Level insbesondere Netzwerke mit unzuverlässigen Verbindungen. NATS hingegen ist auf hohe Performance und Skalierbarkeit optimiert. Während NATS Core vollständig auf Zuverlässigkeitsmechanismen verzichtet, bietet JetStream entsprechende Funktionalitäten, allerdings mit einem höheren Ressourceneinsatz \cite{905:natsvsmqtt}.
 
 Da im betrachteten \gls{dt}-Umfeld \glspl{hpc} als leistungsstarke zentrale Recheneinheit genutzt werden, ist die Implementierung eines MQTT- oder NATS-Clients im Fahrzeug grundsätzlich möglich. Unterschiede in Performance, Zuverlässigkeit und Skalierbarkeit werden im Rahmen dieser Arbeit detailliert untersucht.

@@ -2,7 +2,7 @@
 \label{sec:02-03-publish-subscribe}
 
 \gls{dt}-Systeme im Fahrzeugumfeld sind durch eine große Anzahl dynamisch wechselnder Teilnehmer geprägt. Fahrzeuge können das System jederzeit betreten oder verlassen, und Datenquellen sowie Dienste ändern sich in verteilten Umgebungen häufig. Für solche Szenarien ist eine Kommunikation notwendig, die möglichst geringe direkte Abhängigkeiten zwischen den beteiligten Komponenten aufweist \cite{402:vanSteen.2025} und zugleich flexibel, effizient und skalierbar ist.
-Das \gls{pubsub}-Paradigma erfüllt diese Anforderungen und hat sich daher insbesondere für \acrshort{iot}-, \acrshort{iiot}- und Echtzeit-Anwendungen etabliert \cite{009:Nast.2023}.
+Das \gls{pubsub}-Paradigma erfüllt diese Anforderungen und hat sich daher insbesondere für \gls{iot}-, \gls{iiot}- und Echtzeit-Anwendungen etabliert \cite{009:Nast.2023}.
 
 \subsection{Grundlegendes Kommunikationsparadigma}
 \label{subsec:02-03-01-paradigm}
@@ -44,4 +44,4 @@ Für die Realisierung eines \gls{dt} im Fahrzeugumfeld bietet das \gls{pubsub}-P
 
 Ein \gls{sdv} kann als Publisher agieren, indem der zentrale \gls{hpc} Sensordaten und Zustandsinformationen an den Broker übermittelt. Verschiedene Backend-Systeme können diese Informationen abonnieren und zur weiteren Verarbeitung nutzen. Ebenso können Befehle an das Fahrzeug zurückgesendet werden. Durch diese Eigenschaften dient das \gls{pubsub}-Paradigma als geeignete Grundlage für einen \textit{Edge Layer} zur Kommunikation zwischen physischem Fahrzeug und \gls{dt}.
 
-Die hier dargestellten Grundlagen zum \gls{pubsub}-Paradigma bilden die Basis für die Analyse konkreter \gls{pubsub}-Protokolle. Eine Betrachtung ausgewählter Protokolle erfolgt anschließend in \autoref{sec:02-04-protocols}. In sicherheitsrelevanten \acrshort{iiot}-Systemen werden besondere Anforderungen an die Kommunikation gestellt. Eine vollständige Ableitung der Anforderungen im Kontext von \glspl{dt} folgt in \autoref{ch:03-requirements}.
+Die hier dargestellten Grundlagen zum \gls{pubsub}-Paradigma bilden die Basis für die Analyse konkreter \gls{pubsub}-Protokolle. Eine Betrachtung ausgewählter Protokolle erfolgt anschließend in \autoref{sec:02-04-protocols}. In sicherheitsrelevanten \gls{iiot}-Systemen werden besondere Anforderungen an die Kommunikation gestellt. Eine vollständige Ableitung der Anforderungen im Kontext von \glspl{dt} folgt in \autoref{ch:03-requirements}.
