@@ -2,12 +2,12 @@
 \label{sec:02-03-publish-subscribe}
 
 \gls{dt}-Systeme im Fahrzeugumfeld sind durch eine große Anzahl dynamisch wechselnder Teilnehmer geprägt. Fahrzeuge können das System jederzeit betreten oder verlassen, und Datenquellen sowie Dienste ändern sich in verteilten Umgebungen häufig. Für solche Szenarien ist eine Kommunikation notwendig, die möglichst geringe direkte Abhängigkeiten zwischen den beteiligten Komponenten aufweist \cite{402:vanSteen.2025} und zugleich flexibel, effizient und skalierbar ist.
-Das \gls{pubsub}-Paradigma erfüllt diese Anforderungen und hat sich daher insbesondere für \gls{iot}-, \gls{iiot}- und Echtzeit-Anwendungen etabliert \cite{009:Nast.2023}.
+Das \gls{pubsub}-Paradigma erfüllt diese Anforderungen und hat sich daher insbesondere für \gls{iot}-, \gls{iiot}- und Echtzeit-Anwendungen etabliert. \cite{009:Nast.2023}
 
 \subsection{Grundlegendes Kommunikationsparadigma}
 \label{subsec:02-03-01-paradigm}
 
-Das \gls{pubsub}-Paradigma basiert auf der asynchronen Kommunikation zwischen drei Rollen: \textit{Publisher}, \textit{Subscriber} und einem vermittelnden \textit{Event Service} \cite{008:Eugster.2003} beziehungsweise \textit{Broker} \cite{010:Kul.2021}. Publisher erzeugen \textit{Events} und veröffentlichen diese beim Broker. Subscriber formulieren ein Interesse an bestimmten Events und erhalten bei Eintreffen entsprechender Ereignisse eine \textit{Notification} \cite{008:Eugster.2003}.
+Das \gls{pubsub}-Paradigma basiert auf der asynchronen Kommunikation zwischen drei Rollen: \textit{Publisher}, \textit{Subscriber} und einem vermittelnden \textit{Event Service} \cite{008:Eugster.2003} beziehungsweise \textit{Broker} \cite{010:Kul.2021}. Publisher erzeugen \textit{Events} und veröffentlichen diese beim Broker. Subscriber formulieren ein Interesse an bestimmten Events und erhalten bei Eintreffen entsprechender Ereignisse eine \textit{Notification}. \cite{008:Eugster.2003}
 
 Eine \gls{pubsub}-Architektur entkopplet die Clients in drei Dimensionen \cite{008:Eugster.2003}:
 
@@ -32,7 +32,7 @@ Topic-Hierarchien eignen sich um eine Struktur oder Beziehung zwischen Themen ab
 
 \paragraph{Inhaltsbasiert}
 
-Der inhaltsbasierte Ansatz ermöglicht eine Subscription anhand des tatsächlichen Nachrichteninhalts. Subscriber definieren hierfür Regeln, beispielsweise über Attribut–Wert-Paare, Vergleichsoperatoren und logische Verknüpfungen.
+Der inhaltsbasierte Ansatz ermöglicht eine Subscription anhand des tatsächlichen Nachrichteninhalts. Subscriber definieren hierfür Regeln, beispielsweise über Attribut-Wert-Paare, Vergleichsoperatoren und logische Verknüpfungen.
 
 \paragraph{Typ-basiert}
 
