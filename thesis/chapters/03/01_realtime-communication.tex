@@ -13,13 +13,13 @@ Ein \gls{sdv} generiert während des Betriebs viele unterschiedliche Daten, die 
 
 Anhand der \nameref{subsec:03-01-01-data} lassen sich Anforderungen ableiten, die ein Kommunikationsprotokoll im \gls{sdv}-\gls{dt}-Kontext erfüllen sollte:
 
-\paragraph{Geringe Latenz}
+\paragraph{Geringe \gls{latenz}}
 
 Zeitkritische Daten müssen dem \gls{dt} innerhalb eines möglichst kurzen Zeitfensters bereitstehen, um datengetriebene Anwendungen wie Berechnungen im Kontext von \gls{adas} zu ermöglichen und Ergebnisse an das Fahrzeug zurückzugeben.
 
-\paragraph{Geringer Jitter}
+\paragraph{Geringer \gls{jitter}}
 
-Neben einer niedrigen Latenz ist eine geringe Varianz der Übertragungszeit relevant. Ein hoher Jitter beeinflusst die Qualität einer Echtzeitkommunikation maßgeblich und erschwert die Synchronisation zwischen Fahrzeug und \gls{dt}.
+Neben einer niedrigen \gls{latenz} ist eine geringe Varianz der Übertragungszeit relevant. Ein hoher \gls{jitter} beeinflusst die Qualität einer Echtzeitkommunikation maßgeblich und erschwert die Synchronisation zwischen Fahrzeug und \gls{dt}.
 
 \paragraph{Zuverlässige Zustellung}
 
@@ -35,7 +35,7 @@ Insbesondere für prädiktive Modelle innerhalb des \gls{dt} relevant sein, die 
 
 \paragraph{Sicherheitsanforderungen}
 
-Da die gesendeten Daten sicherheitsrelevant und teilweise womöglich personenbezogen sind, müssen die Protokolle Mechanismen wie \acrshort{tls}, Authentifizierung und Autorisierung unterstützen. Außerdem sollte die Verwendung von Sicherheitsmechanismen mit Anforderungen an unter anderem Latenz und Jitter vereinbar sein.
+Da die gesendeten Daten sicherheitsrelevant und teilweise womöglich personenbezogen sind, müssen die Protokolle Mechanismen wie \acrshort{tls}, Authentifizierung und Autorisierung unterstützen. Außerdem sollte die Verwendung von Sicherheitsmechanismen mit Anforderungen an unter anderem \gls{latenz} und \gls{jitter} vereinbar sein.
 
 \subsection{Einordnung}
 \label{subsec:03-01-03-categorisation}
