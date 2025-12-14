@@ -1,43 +1,43 @@
 \section{Echtzeitkommunikation im Bereich Automotive-Digital Twin}
 \label{sec:03-01-realtime-communication}
 
-Anhand der in \autoref{ch:02-fundamentals} dargestellten Grundlagen lassen sich Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt} ableiten. Ein \gls{dt} bildet den Zustand eines Fahrzeugs in nahezu Echtzeit ab und ermöglicht dadurch eine präzisere Analyse und Diagnose. Außerdem können rechenintensive Prozesse vollständig in die Cloud ausgelagert werden. Die \gls{pubsub}-Kommunikation, wie in \autoref{sec:02-03-publish-subscribe} sowie im Kontext der Protokolle MQTT und NATS in \autoref{sec:02-04-protocols} beschrieben, stellt eine geeignete Grundlage dar. Im Folgenden werden die Anforderungen an die Echtzeitkommunikation zwischen Fahrzeug und \gls{dt} hergeleitet.
+Anhand der in \autoref{ch:02-fundamentals} dargestellten Grundlagen lassen sich Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt} ableiten. Im Folgenden wird noch einmal aufgezeigt, welche \nameref{subsec:03-01-01-data} an den \gls{dt} übertragen würden. Anschließend werden die \nameref{subsec:03-01-02-communication-reqs} definiert. Abschließend erfolgt eine \nameref{subsec:03-01-03-categorisation} im Kontext dieser Arbeit.
 
-\subsection{Datenfluss}
+\subsection{Daten eines SDV}
+\label{subsec:03-01-01-data}
 
-\begin{itemize}
-    \item Einordnung: Welche Daten von \gls{sdv} an \gls{dt}
-    \item Sensor-, Bus-, Steuerungs-, Ortungs-, Diagnosedaten...
-    \item (Unterschiedliche Kritikalität -> unterschiedliche Anforderungen)
-\end{itemize}
-
-Steuerungsdaten besonders zeitkritisch. Diagnose, Logging, Komfort nicht.
+Ein \gls{sdv} generiert während des Betriebs viele unterschiedliche Daten, die an einen \gls{dt} übertragen werden können. Dabei handelt es sich, wie in \autoref{para:02-02-02-01-mdt-framework} bereits aufgezeigt, vor allem um Ortungs-, Sensor- und Fahrzeugbusdaten oder um Steuerungsdaten vom \gls{dt} zum Fahrzeug. Diese Daten unterscheiden sich je nach Einsatzzweck im \gls{dt} und weisen entsprechend auch eine unterschiedliche Zeitkritikalität auf. Beispielsweise sind Daten für \gls{adas}-Funktionen oder zur Steuerung des Fahrzeugs wesentlich zeitkritischer als einfache Logging- und Diagnosedaten. Darüber hinaus werden womöglich kritische Sensor- und Steuerungsdaten mit einer höheren Frequenz und in kleineren Paketen versendet, wobei Diagnosedaten auch gebündelt in größeren Paketen bereitgestellt werden können.
 
 \subsection{Anforderungen an die Kommunikation}
+\label{subsec:03-01-02-communication-reqs}
 
-\begin{itemize}
-    \item möglichst geringe Latenz
-    \item geringer Jitter
-    \item zuverlässige Zustellung
-    \item geordnete Zustellung (konsistente Historie)
-    \item Skalierbarkeit (viele Clients)
-    \item Sicherheit (TLS, Authentifizierung)
-\end{itemize}
+Anhand der \nameref{subsec:03-01-01-data} lassen sich Anforderungen ableiten, die ein Kommunikationsprotokoll im \gls{sdv}-\gls{dt}-Kontext erfüllen sollte:
 
-\todo{Struktur} Notiz für mich: Datenfluss ist teilweise schon in den Grundlagen. Dort noch näher ausführen? \glqq Anforderungen an die Kommunikation\grqq{} auch in die Grundlagen oder eher hier lassen?
+\paragraph{Geringe Latenz}
+
+Zeitkritische Daten müssen dem \gls{dt} innerhalb eines möglichst kurzen Zeitfensters bereitstehen, um datengetriebene Anwendungen wie Berechnungen im Kontext von \gls{adas} zu ermöglichen und Ergebnisse an das Fahrzeug zurückzugeben.
+
+\paragraph{Geringer Jitter}
+
+Neben einer niedrigen Latenz ist eine geringe Varianz der Übertragungszeit relevant. Ein hoher Jitter beeinflusst die Qualität einer Echtzeitkommunikation maßgeblich und erschwert die Synchronisation zwischen Fahrzeug und \gls{dt}.
+
+\paragraph{Zuverlässige Zustellung}
+
+Für die Datenquellen im Fahrzeug lassen sich auch unterschiedlich hohe Zustellgarantien definieren. Beispielsweise sollten hochfrequentierte Sensordaten \textit{at most once} zugestellt werden, um einen Rückstau dieser Daten zu verhindern. Kritische Daten beziehungsweise Zustände des Fahrzeugs sollten mit \textit{exactly once} genau einmal beim \gls{dt} eintreffen, um Berechnungen zu ermöglichen, aber zugleich nicht durch mehrmaliges Eintreffen zu verfälschen.
+
+\paragraph{Skalierbarkeit}
+
+Im Kontext einer Verkehrsinfrastruktur müssen möglicherweise Tausende\break Fahrzeuge gleichzeitig Daten über einen Broker an ihren \gls{dt} übermitteln. Dies erfordert ein Protokoll, das solch hohe Parallelität unterstützt und die bereitgestellten Ressourcen effizient nutzt.
+
+\paragraph{Geordnete Zustellung}
+
+Insbesondere für prädiktive Modelle innerhalb des \gls{dt} relevant sein, die Nachrichten in korrekter Reihenfolge zu empfangen.
+
+\paragraph{Sicherheitsanforderungen}
+
+Da die gesendeten Daten sicherheitsrelevant und teilweise womöglich personenbezogen sind, müssen die Protokolle Mechanismen wie \acrshort{tls}, Authentifizierung und Autorisierung unterstützen. Außerdem sollte die Verwendung von Sicherheitsmechanismen mit Anforderungen an unter anderem Latenz und Jitter vereinbar sein.
 
 \subsection{Einordnung}
+\label{subsec:03-01-03-categorisation}
 
-\begin{itemize}
-    \item Latenz größtenteils abhängig von Funktechnologie
-    \item Protokolloverhead nur kleine Ergänzung, relevant für Effizienz
-    \item Deshalb nur Overhead testen, Netzwerk in jedem realen Use-Case unterschiedlich
-    \item Ziel
-    \begin{itemize}
-        \item Vergleichbarkeit der Protokolle
-        \item Einfluss von Payload, Frequenz etc.
-        \item Relative Unterschiede
-    \end{itemize}
-\end{itemize}
-
-Die in dieser Arbeit durchgeführten Experimente untersuchen die Protokolle MQTT und NATS in einer kontrollierten, lokal containerisierten Umgebung. Dies ist gerechtfertigt, da die dominanten Verzögerungen in realen Fahrzeugen mit Cloud-Anbindung nicht durch das Protokoll selbst, sondern durch die verwendete Netzwerktechnologie verursacht werden. Die isolierte Betrachtung ermöglicht es, die Protokolle unter identischen Bedingungen hinsichtlich ihres relativen Overheads, Efiizienz, Skalierbarkeit und Ressourcenverbrauchs zu vergleichen.
+Die in dieser Arbeit durchgeführten Experimente untersuchen die Protokolle MQTT und NATS in einer kontrollierten, lokal containerisierten Umgebung. Dies ist gerechtfertigt, da die dominanten Verzögerungen in realen Fahrzeugen mit Cloud-Anbindung nicht durch das Protokoll selbst, sondern durch die verwendete Netzwerktechnologie verursacht werden. Die isolierte Betrachtung ermöglicht es, die Protokolle unter identischen Bedingungen hinsichtlich der \nameref{subsec:03-01-02-communication-reqs} zu vergleichen.
