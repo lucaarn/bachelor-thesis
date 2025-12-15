@@ -28,6 +28,7 @@ Der Paketverlust beschreibt den Anteil gesendeter Nachrichten, die nicht vom Sub
 Der Ressourcenbedarf umfasst die CPU- und RAM-Auslastung der\break Publisher-, Subscriber- und Broker-Container. Anhand dessen kann eine Bewertung der Effizienz des jeweiligen Protokolls erfolgen.
 
 \subsection{Parameter}
+\label{subsec:03-02-02-parameters}
 
 Zur systematischen Analyse der Protokolle werden verschiedene Parameter variiert. Diese Parameter erlauben es, einzelne Einflussfaktoren isoliert zu betrachten und deren Auswirkung auf die quantitativen Metriken zu untersuchen.
 
@@ -42,7 +43,7 @@ Folgende Parameter lassen sich sowohl für MQTT und NATS gleichermaßen variiere
     \item \textbf{Sicherheit:} Verwendung von \acrshort{tls} und Authentifizierung für zusätzlichen Overhead
 \end{itemize}
 
-\paragraph{Protokollspezifisch Parameter}
+\paragraph{Protokollspezifische Parameter}
 
 Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich speziell für ein Protokoll gesetzt werden können:
 
@@ -59,10 +60,53 @@ Neben den quantitativen Metriken werden zusätzlich Qualitative betrachtet, die 
 \begin{itemize}
     \item \textbf{Ökosystem:} Verfügbarkeit von Broker-Implementierungen und Client-Bibliotheken
     \item \textbf{Konfigurationsaufwand:} Komplexität der Einrichtung und potenzielle Wartbarkeit
-    \item \textbf{Featureumfang:} Unterstützung von Persistenz, \gls{qos}-Mechanismen, Clustering und Sicherheitsfunktionen 
+    \item \textbf{Featureumfang:} Unterstützung von Persistenz, \gls{qos}-Mechanismen, Clustering und Sicherheitsfunktionen
 \end{itemize}
 
 Diese Kriterien fließen in die Einordnung der Protokolle ein und werden insbesondere in \autoref{ch:06-discussion} betrachtet.
 
-\subsection{Experimentübersicht}
+\subsection{Testszenarien}
 
+Abschließend lässt sich auf Basis der Testparameter ein experimenteller Bewertungsrahmen definieren, der konkrete Testszenarien abbildet. Ziel ist es, den Einfluss einzelner Parameter auf die Kommunikation isoliert zu untersuchen. Hierzu wird ein Basisszenario, die \textit{Baseline}, mit einem minimalen Overhead definiert. Die folgenden Szenarien variieren jeweils genau einen Parameter, während die restlichen konstant gehalten werden.
+
+\paragraph{Payload-Größe}
+
+Ein wesentlicher Einflussfaktor auf die Performance der Kommunikation ist die Größe der zu übertragenden Nachrichten. Im \gls{sdv}-\gls{dt}-Kontext können die Payloads stark variieren. Zur Analyse werden zwei Payload-Varianten betrachtet, die schrittweise von der Baseline abweichen. Dadurch kann untersucht werden, wie sich steigende Payload-Größen auf die quantitativen Metriken auswirken.
+
+\paragraph{Nachrichtenfrequenz}
+
+Neben dem Payload ist auch die Frequenz an gesendeten Nachrichten ausschlaggebend für die Performance. Die Abhängigkeit wird über ein Szenario mit wesentlich höherer Frequenz im Vergleich zur Baseline aufgezeigt.
+
+\paragraph{Skalierung}
+
+Eine höhere Anzahl Clients verursacht auch einen größeren Broker-Traffic. Das ist gerade der Fall, wenn mehrere Publisher an das gleiche Topic beziehungsweise Subject senden und Subscriber auch dieses abonnieren. Entsprechend erfolgt die Betrachtung von zwei Szenarien, in denen zum einen die Anzahl an Publisher und zum anderen die Anzahl Subscriber erhöht wird.
+
+\paragraph{Sicherheit}
+
+Verschlüsselung und Authentifizierung sind essenziell für die Sicherheit der Kommunikation, verursachen aber möglicherweise auch einen größeren Overhead. Der Einfluss von Sicherheitsmechanismen, konkret \acrshort{tls} sowie Authentifizierung über Nutzernamen und Passwort, wird dahingehend genauer untersucht.
+
+\paragraph{\gls{qos} und Persistenz}
+
+Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert das letzte Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream arbeitet mit einem Stream von Nachrichten, wodurch Persistenz und eine Art \gls{qos} gewährleistet werden kann. MQTT unterstützt konkrete \gls{qos}-Level und bietet \texttt{retain} für eine Art Persistenz. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen.
+
+\paragraph{Finale Testszenarien}
+
+\autoref{tab:03-02-szenarios} fasst alle betrachteten Szenarien und deren variierende Parameter zusammen. Zellen, die nicht mit einem Wert gefüllt sind, entsprechen dem Wert des Baseline-Szenarios.
+
+\begin{table}[H]
+    \centering
+    \begin{tabulary}{\textwidth}{|L|L|L|L|L|L|}
+        \hline
+        \textbf{Szenario} & \textbf{Payload} & \textbf{Frequenz} & \textbf{Pub / Sub} & \textbf{Zuverlässigkeit} & \textbf{Sicherheit}              \\ \hline
+        A0                & 64 Byte          & 10 Hz             & 1 / 1              & QoS 0 / Core             & keine \\ \hline
+        B0                & 512 Byte         & -                 & -                  & -                        & -                                \\ \hline
+        B1                & 4096 Byte        & -                 & -                  & -                        & -                                \\ \hline
+        C0                & -                & 100 Hz            & -                  & -                        & -                                \\ \hline
+        D0                & -                & -                 & 10 / 1             & -                        & -                                \\ \hline
+        D1                & -                & -                 & 1 / 10             & -                        & -                                \\ \hline
+        E0                & -                & -                 & -                  & QoS 2 / JetStream        & -                                \\ \hline
+        F0                & -                & -                 & -                  & -                        & TLS, Auth        \\ \hline
+    \end{tabulary}
+    \caption{Matrix aller Testszenarien}
+    \label{tab:03-02-szenarios}
+\end{table}
