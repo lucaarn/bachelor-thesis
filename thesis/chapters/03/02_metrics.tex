@@ -1,9 +1,10 @@
 \section{Bewertungsmetriken und Kriterienkatalog}
 \label{sec:03-02-metrics}
 
-Nachdem ich im Kapitel zuvor die Anforderungen allgemein dargestellt habe, gehe ich hier konkret auf die Messgrößen (Latenz, Jitter, Durchsatz etc.) ein. Abschließend stelle ich diese wahrscheinlich tabellarisch als Matrix dar, wie ich welche Anforderung bewerte. Das umfasst konkrete Zahlenwerte, wahrscheinlich Abstufungen (bspw. unterteilt in Nachrichten mit hoher und niedriger Priorität) usw. Außerdem stelle ich dar, welche Experimente alle durchgeführt werden.
+Aufbauend auf den in \autoref{sec:03-01-realtime-communication} aufgestellten domänenspezfischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt}, stellt dieses Kapitel den Bewertungsrahmen der Arbeit auf. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \autoref{subsec:03-02-04-szenarios} werden die zuvor formulierten Anforderungen auf messbare Szenarien abgebildet, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
 
 \subsection{Quantitative Metriken}
+\label{subsec:03-02-01-quantitive}
 
 Die quantitativen Metriken dienen als Grundlage für die experimentelle Evaluation. Adressiert werden die in \autoref{subsec:03-01-02-communication-reqs} dargestellten \nameref{subsec:03-01-02-communication-reqs}.
 
@@ -54,6 +55,7 @@ Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich spezi
 \end{itemize}
 
 \subsection{Qualitative Metriken}
+\label{subsec:03-02-03-qualitative}
 
 Neben den quantitativen Metriken werden zusätzlich Qualitative betrachtet, die für die praktische Einsetzbarkeit im \gls{sdv}-Umfeld relevant sind. Diese Aspekte lassen sich nicht direkt experimentell erfassen, beeinflussen allerdings die Wahl eines geeigneten Protokolls.
 
@@ -66,6 +68,7 @@ Neben den quantitativen Metriken werden zusätzlich Qualitative betrachtet, die 
 Diese Kriterien fließen in die Einordnung der Protokolle ein und werden insbesondere in \autoref{ch:06-discussion} betrachtet.
 
 \subsection{Testszenarien}
+\label{subsec:03-02-04-szenarios}
 
 Abschließend lässt sich auf Basis der Testparameter ein experimenteller Bewertungsrahmen definieren, der konkrete Testszenarien abbildet. Ziel ist es, den Einfluss einzelner Parameter auf die Kommunikation isoliert zu untersuchen. Hierzu wird ein Basisszenario, die \textit{Baseline}, mit einem minimalen Overhead definiert. Die folgenden Szenarien variieren jeweils genau einen Parameter, während die restlichen konstant gehalten werden.
 
