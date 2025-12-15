@@ -5,37 +5,64 @@ Nachdem ich im Kapitel zuvor die Anforderungen allgemein dargestellt habe, gehe 
 
 \subsection{Quantitative Metriken}
 
-\begin{itemize}
-    \item Latenz ($\text{empfangen} - \text{gesendet}$)
-    \item Jitter (Standardabweichung der Latenzen)
-    \item Durchsatz (Bytes/Sekunde)
-    \item Paketverlust (relevant bei QoS 0 und NATS Core (Sonst Retransmits?))
-    \item Ressourcenbedarf (CPU/RAM von Broker/Client)
-\end{itemize}
+Die quantitativen Metriken dienen als Grundlage für die experimentelle Evaluation. Adressiert werden die in \autoref{subsec:03-01-02-communication-reqs} dargestellten \nameref{subsec:03-01-02-communication-reqs}.
+
+\paragraph{\gls{latenz}}
+
+Die \gls{latenz} wird gemessen als Differenz zwischen dem Empfangszeitpunkt im Subscriber und dem Zeitstempel bei Versand des Publishers. Wie in \autoref{subsec:03-01-03-categorisation} beschrieben, sind die gemessen absoluten Werte nicht als realistische Latenzen zwischen \gls{sdv} und \gls{dt} zu betrachten, sondern dienen als relativer Vergleich der Protokolle und Konfigurationen.
+
+\paragraph{\gls{jitter}}
+
+Der \gls{jitter} der Kommunikation wird als Standardabweichung der gemessenen Latenzen berechnet.
+
+\paragraph{Durchsatz}
+
+In dieser Arbeit wird der Durchsatz über die Anzahl der übermittelten Nachrichten während der Laufzeit eines Experiments bestimmt. Daraus wird der Durchsatz in Form von Nachrichten pro Sekunde angegeben.
+
+\paragraph{Paketverlust}
+
+Der Paketverlust beschreibt den Anteil gesendeter Nachrichten, die nicht vom Subscriber empfangen wurden. Diese Metrik ist vorrangig relevant für MQTT mit \gls{qos} 0 und NATS Core. Bei Verwendung von MQTT mit \gls{qos} 1 oder 2 beziehungsweise NATS JetStream kann der Paketverlust indirekt über die Anzahl der Retransmissions beobachtet werden\todo{Umsetzung möglich?}.
+
+\paragraph{Ressourcenbedarf}
+
+Der Ressourcenbedarf umfasst die CPU- und RAM-Auslastung der\break Publisher-, Subscriber- und Broker-Container. Anhand dessen kann eine Bewertung der Effizienz des jeweiligen Protokolls erfolgen.
 
 \subsection{Parameter}
 
-\paragraph{Allgemein}
+Zur systematischen Analyse der Protokolle werden verschiedene Parameter variiert. Diese Parameter erlauben es, einzelne Einflussfaktoren isoliert zu betrachten und deren Auswirkung auf die quantitativen Metriken zu untersuchen.
+
+\paragraph{Allgemeine Parameter}
+
+Folgende Parameter lassen sich sowohl für MQTT und NATS gleichermaßen variieren:
 
 \begin{itemize}
-    \item Payload-Größe
-    \item Frequenz
-    \item Skalierung (Anzahl Pubs/Subs)
-    \item Sicherheit
+    \item \textbf{Payload-Größe:} Anpassung der Größe zu übertragender Nachrichten
+    \item \textbf{Nachrichtenfrequenz:} Anzahl gesendeter Nachrichten pro Sekunde pro Publisher
+    \item \textbf{Skalierung:} Variation der Anzahl paralleler Publisher und Subscriber
+    \item \textbf{Sicherheit:} Verwendung von \acrshort{tls} und Authentifizierung für zusätzlichen Overhead
 \end{itemize}
 
-\paragraph{Protokollspezifisch}
+\paragraph{Protokollspezifisch Parameter}
+
+Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich speziell für ein Protokoll gesetzt werden können:
 
 \begin{itemize}
-    \item MQTT QoS-Level (0,1,2)
-    \item MQTT Retain
-    \item NATS JetStream
+    \item \textbf{MQTT \gls{qos}-Level:} Vergleich der Zustellungsmechanismen \gls{qos} 0, \gls{qos} 1 und \gls{qos} 2
+    \item \textbf{MQTT Retain:} Setzen der \texttt{retain}-Flag zur Persistierung von Nachrichten im Broker
+    \item \textbf{NATS JetStream:} Vergleich zwischen NATS Core und JetStream
 \end{itemize}
 
 \subsection{Qualitative Metriken}
 
+Neben den quantitativen Metriken werden zusätzlich Qualitative betrachtet, die für die praktische Einsetzbarkeit im \gls{sdv}-Umfeld relevant sind. Diese Aspekte lassen sich nicht direkt experimentell erfassen, beeinflussen allerdings die Wahl eines geeigneten Protokolls.
+
 \begin{itemize}
-    \item Ökosystem (Was für Broker/Client-Bibliotheken, Standardisierung)
-    \item Konfigurationsaufwand
-    \item Featureumfang (Persistenz, QoS, Clustering, Sicherheit, ...)
+    \item \textbf{Ökosystem:} Verfügbarkeit von Broker-Implementierungen und Client-Bibliotheken
+    \item \textbf{Konfigurationsaufwand:} Komplexität der Einrichtung und potenzielle Wartbarkeit
+    \item \textbf{Featureumfang:} Unterstützung von Persistenz, \gls{qos}-Mechanismen, Clustering und Sicherheitsfunktionen 
 \end{itemize}
+
+Diese Kriterien fließen in die Einordnung der Protokolle ein und werden insbesondere in \autoref{ch:06-discussion} betrachtet.
+
+\subsection{Experimentübersicht}
+
