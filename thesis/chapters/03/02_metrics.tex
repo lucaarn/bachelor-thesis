@@ -16,13 +16,13 @@ Die \gls{latenz} wird gemessen als Differenz zwischen dem Empfangszeitpunkt im S
 
 Der \gls{jitter} der Kommunikation wird als Standardabweichung der gemessenen Latenzen berechnet.
 
-\paragraph{Durchsatz}
+\paragraph{\gls{durchsatz}}
 
-Da die Payload-Größe experimentell variiert wird, wird der Durchsatz primär in Nachrichten pro Sekunde angegeben. Dadurch werden Protokollvergleiche unabhängig von der Datenmenge ermöglicht.
+Da die Payload-Größe experimentell variiert wird, wird der \gls{durchsatz} primär in Nachrichten pro Sekunde angegeben. Dadurch werden Protokollvergleiche unabhängig von der Datenmenge ermöglicht.
 
-\paragraph{Paketverlust}
+\paragraph{\gls{paketverlust}}
 
-Der Paketverlust beschreibt den Anteil gesendeter Nachrichten, die nicht vom Subscriber empfangen wurden. Diese Metrik ist vorrangig relevant für MQTT mit \gls{qos} 0 und NATS Core. Bei Verwendung von MQTT mit \gls{qos} 1 oder 2 beziehungsweise NATS JetStream kann der Paketverlust indirekt über die Anzahl der Retransmissions beobachtet werden\todo{Umsetzung möglich?}.
+Der \gls{paketverlust} ist vorrangig relevant für MQTT mit \gls{qos} 0 und NATS Core. Bei Verwendung von MQTT mit \gls{qos} 1 oder 2 beziehungsweise NATS JetStream kann der \gls{paketverlust} indirekt über die Anzahl der Retransmissions beobachtet werden\todo{Umsetzung möglich?}.
 
 \paragraph{Ressourcenbedarf}
 
