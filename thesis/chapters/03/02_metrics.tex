@@ -88,7 +88,7 @@ Eine höhere Anzahl Clients verursacht auch einen größeren Broker-Traffic. Das
 
 Verschlüsselung und Authentifizierung sind essenziell für die Sicherheit der Kommunikation, verursachen aber möglicherweise auch einen größeren Overhead. Der Einfluss von Sicherheitsmechanismen, konkret \acrshort{tls} sowie Authentifizierung über Nutzernamen und Passwort, wird dahingehend genauer untersucht.
 
-\paragraph{\gls{qos} und Persistenz}
+\paragraph{Zuverlässigkeit}
 
 Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert das letzte Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream arbeitet mit einem Stream von Nachrichten, wodurch Persistenz und eine Art \gls{qos} gewährleistet werden kann. MQTT unterstützt konkrete \gls{qos}-Level und bietet \texttt{retain} für eine Art Persistenz. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen.
 

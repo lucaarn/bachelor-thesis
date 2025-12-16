@@ -1,4 +1,18 @@
 \section{Hypothesen}
 \label{sec:03-03-hypotheses}
 
-Hier formuliere ich abschließend, auf Basis dessen was ich in den Grundlagen zu den Protokollen lernen konnte, Hypothesen. Einige wenige begründete Erwartungen, auf die ich im Nachhinein noch einmal verweisen kann.
+Auf Basis der definierten Anforderungen und des Bewertungsrahmens lassen sich im Folgenden Hypothesen formulieren, die in der experimentellen Evaluation überprüft werden.
+
+\vspace{1em}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{p{0.1\textwidth} p{0.8\textwidth}}
+        \textbf{H0} & Mit zunehmender Payload-Größe erhöht sich die \gls{latenz} bei beiden Protokollen, wobei der relative Anstieg bei MQTT stärker ausfällt als bei NATS. \\[2em]
+        \textbf{H1} & NATS weist in der Baseline sowie unter steigender Nachrichtenfrequenz eine geringere mittlere \gls{latenz} als MQTT auf. \\[2em]
+        \textbf{H2} & Der \gls{jitter} steigt mit zunehmender Nachrichtenfrequenz bei MQTT stärker als bei NATS. \\[2em]
+        \textbf{H3} & Mit steigender Anzahl an Publishern oder Subscribern zeigt NATS eine bessere Skalierbarkeit in Form eines geringeren Anstiegs von \gls{latenz} und Ressourcenverbrauch als MQTT. \\[2em]
+        \textbf{H4} & Die Verwendung von Zuverlässigkeitsmechanismen (MQTT \gls{qos} 2 bzw. NATS JetStream) führt zu einem signifikanten Anstieg der \gls{latenz} und des Ressourcenverbrauchs. \\[2em]
+        \textbf{H5} & Die Aktivierung von \acrshort{tls} und Authentifizierung erhöht die \gls{latenz} und den Ressourcenverbrauch bei beiden Protokollen, beeinflusst jedoch die relative Performance zwischen MQTT und NATS nicht signifikant. \\[2em]
+    \end{tabular}
+\end{table}
+\vspace{1em}
