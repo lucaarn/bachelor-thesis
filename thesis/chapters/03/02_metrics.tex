@@ -1,7 +1,7 @@
 \section{Bewertungsmetriken und Kriterienkatalog}
 \label{sec:03-02-metrics}
 
-Aufbauend auf den in \autoref{sec:03-01-realtime-communication} aufgestellten domänenspezfischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt}, stellt dieses Kapitel den Bewertungsrahmen der Arbeit auf. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \autoref{subsec:03-02-04-szenarios} werden die zuvor formulierten Anforderungen auf messbare Szenarien abgebildet, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
+Aufbauend auf den in \autoref{sec:03-01-realtime-communication} aufgestellten domänenspezfischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt}, wird hier der Bewertungsrahmen zur Evaluation der Protokolle aufgestellt. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \autoref{subsec:03-02-04-szenarios} werden die zuvor formulierten Anforderungen auf messbare Szenarien abgebildet, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
 
 \subsection{Quantitative Metriken}
 \label{subsec:03-02-01-quantitive}
@@ -49,7 +49,7 @@ Folgende Parameter lassen sich sowohl für MQTT und NATS gleichermaßen variiere
 Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich speziell für ein Protokoll gesetzt werden können:
 
 \begin{itemize}
-    \item \textbf{MQTT \gls{qos}-Level:} Vergleich der Zustellungsmechanismen \gls{qos} 0, \gls{qos} 1 und \gls{qos} 2
+    \item \textbf{MQTT \gls{qos}-Level:} Vergleich der Zustellungsmechanismen \gls{qos} 0, 1 und 2
     \item \textbf{MQTT Retain:} Setzen der \texttt{retain}-Flag zur Persistierung von Nachrichten im Broker
     \item \textbf{NATS JetStream:} Vergleich zwischen NATS Core und JetStream
 \end{itemize}
@@ -57,7 +57,7 @@ Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich spezi
 \subsection{Qualitative Metriken}
 \label{subsec:03-02-03-qualitative}
 
-Neben den quantitativen Metriken werden zusätzlich Qualitative betrachtet, die für die praktische Einsetzbarkeit im \gls{sdv}-Umfeld relevant sind. Diese Aspekte lassen sich nicht direkt experimentell erfassen, beeinflussen allerdings die Wahl eines geeigneten Protokolls.
+Neben den quantitativen werden zusätzlich qualitative Metriken betrachtet, die für die praktische Einsetzbarkeit im \gls{sdv}-Umfeld relevant sind. Diese Aspekte lassen sich nicht direkt experimentell erfassen, beeinflussen allerdings die Wahl eines geeigneten Protokolls.
 
 \begin{itemize}
     \item \textbf{Ökosystem:} Verfügbarkeit von Broker-Implementierungen und Client-Bibliotheken
@@ -70,7 +70,7 @@ Diese Kriterien fließen in die Einordnung der Protokolle ein und werden insbeso
 \subsection{Testszenarien}
 \label{subsec:03-02-04-szenarios}
 
-Abschließend lässt sich auf Basis der Testparameter ein experimenteller Bewertungsrahmen definieren, der konkrete Testszenarien abbildet. Ziel ist es, den Einfluss einzelner Parameter auf die Kommunikation isoliert zu untersuchen. Hierzu wird ein Basisszenario, die \textit{Baseline}, mit einem minimalen Overhead definiert. Die folgenden Szenarien variieren jeweils genau einen Parameter, während die restlichen konstant gehalten werden.
+Abschließend lässt sich auf Basis der Testparameter ein experimenteller Bewertungsrahmen definieren, der konkrete Testszenarien abbildet. Ziel ist es, den Einfluss einzelner Parameter auf die Kommunikation isoliert zu untersuchen. Hierzu wird ein Basisszenario, die \textit{Baseline}, mit einem minimalen Overhead definiert. Die darauffolgenden Szenarien variieren jeweils genau einen Parameter, während die restlichen konstant gehalten werden.
 
 \paragraph{Payload-Größe}
 
