@@ -5,9 +5,24 @@
 % ------------------------------------------------
 % GLOSSARIES
 
+\newglossaryentry{container}{
+    name={Container},
+    description={Ausführbare Instanz eines \gls{image}s, isoliert von anderen Containern und vom \gls{host} \cite{911:whatIsDocker}}
+}
+
 \newglossaryentry{durchsatz}{
     name={Durchsatz},
     description={Tatsächliche Menge an Daten, die pro Zeiteinheit übertragen wird \cite{910:baelung.bandwith-packetloss}}
+}
+
+\newglossaryentry{host}{
+    name={Hostsystem},
+    description={System, auf welchem beispielsweise Docker zur Ausführung von Containern betrieben wird \cite{911:whatIsDocker}}
+}
+
+\newglossaryentry{image}{
+    name={Image},
+    description={Anweisungen gebündelt in einer Vorlage zum erstellen eines \gls{container}s, oft auf Basis anderer Images \cite{911:whatIsDocker}}
 }
 
 \newglossaryentry{jitter}{

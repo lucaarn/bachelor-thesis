@@ -14,7 +14,7 @@ Die Systemarchitektur orientiert sich am klassichen Publish/Subscribe-Pattern, b
 
 \paragraph{Isolation} Jede Komponente des Systems läuft in einem eigenen Container, wodurch die gegenseitige Beeinflussung minimiert werden.
 
-\paragraph{Messbarkeit} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese auf dem Host-System für die spätere Analyse. Die Metriken umfassen sowohl Metadaten für einen vollständigen Testdurchlauf als auch Messwerte eines einzelnen Clients.
+\paragraph{Messbarkeit} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese auf dem \gls{host} für die spätere Analyse. Die Metriken umfassen sowohl Metadaten für einen vollständigen Testdurchlauf als auch Messwerte eines einzelnen Clients.
 
 \paragraph{Protokollneutralität} Die Architektur ist so gestaltet, dass sowohl MQTT als auch NATS ohne grob strukturelle Änderungen evaluiert werden können. Die protokollspezifische Logik beschränkt sich auf die Client-Implementierung.
 
@@ -47,7 +47,7 @@ Der \textit{Metadata Writer} ist eine Hilfskomponente, die vor der Testdurchfüh
 \subsection{Datenpersistierung}
 \label{subsec:04-01-03-persistence}
 
-\autoref{fig:04-01-01-directory-structure-of-measurements} zeigt die \nameref{fig:04-01-01-directory-structure-of-measurements} auf dem Host-System. Die Komponenten exportieren die Dateien per Docker Volumes vom Container-Dateisystem auf den Host. Für jeden Testdurchlauf wird ein Verzeichnis mit eindeutiger \textit{RUN\_ID} im Format \texttt{YYYYMMDD-\allowbreak HHMMSS} angelegt, in dem alle Ergebnisdaten gespeichert werden.
+\autoref{fig:04-01-01-directory-structure-of-measurements} zeigt die \nameref{fig:04-01-01-directory-structure-of-measurements} auf dem \gls{host}. Die Komponenten exportieren die Dateien per Docker Volumes vom Container-Dateisystem auf den Host. Für jeden Testdurchlauf wird ein Verzeichnis mit eindeutiger \textit{RUN\_ID} im Format \texttt{YYYYMMDD-\allowbreak HHMMSS} angelegt, in dem alle Ergebnisdaten gespeichert werden.
 
 \begin{figure}
     \begin{tikzpicture}[
