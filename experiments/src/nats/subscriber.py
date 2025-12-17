@@ -11,7 +11,7 @@ class NATSSubscriber(BaseSubscriber):
     def __init__(self):
         # Konfiguration laden
         config = SubscriberConfig.from_env(
-            default_port=4222, topic_env="NATS_TOPIC", default_topic="test.latency"
+            default_port=4222, topic_env="NATS_SUBJECT", default_topic="test.latency"
         )
 
         # Logger
