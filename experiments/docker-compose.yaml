@@ -4,7 +4,7 @@ services:
     build: ./src/tools/metadata-writer
     container_name: metadata-writer
     env_file:
-      - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
+      - ${SCENARIO_FILE:-./configs/scenarios/0_baseline.env}
     environment:
       - RUN_ID=${RUN_ID}
       - BROKER_TYPE=${BROKER_TYPE}
@@ -33,7 +33,7 @@ services:
       context: ./src
       dockerfile: ./mqtt/Dockerfile
     env_file:
-      - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
+      - ${SCENARIO_FILE:-./configs/scenarios/0_baseline.env}
     environment:
       - ROLE=subscriber
       - BROKER_HOST=mqtt-broker
@@ -53,7 +53,7 @@ services:
       context: ./src
       dockerfile: ./mqtt/Dockerfile
     env_file:
-      - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
+      - ${SCENARIO_FILE:-./configs/scenarios/0_baseline.env}
     environment:
       - ROLE=publisher
       - BROKER_HOST=mqtt-broker
@@ -88,7 +88,7 @@ services:
       context: ./src
       dockerfile: ./nats/Dockerfile
     env_file:
-      - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
+      - ${SCENARIO_FILE:-./configs/scenarios/0_baseline.env}
     environment:
       - ROLE=subscriber
       - BROKER_HOST=nats-broker
@@ -106,7 +106,7 @@ services:
       context: ./src
       dockerfile: ./nats/Dockerfile
     env_file:
-      - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
+      - ${SCENARIO_FILE:-./configs/scenarios/0_baseline.env}
     environment:
       - ROLE=publisher
       - BROKER_HOST=nats-broker

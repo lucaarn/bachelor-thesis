@@ -1,6 +1,6 @@
 SCENARIOS_DIR := ./configs/scenarios
 # Variables
-SCEN ?= 0-baseline
+SCEN ?= 0_baseline
 SCENARIO := $(SCENARIOS_DIR)/$(SCEN).env
 RUN_ID ?= $(shell date +%Y%m%d-%H%M%S)
 PUBS ?= 1
