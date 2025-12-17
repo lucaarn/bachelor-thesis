@@ -54,6 +54,10 @@ PDF/
 *.pdf
 *.PDF
 
+# |-------------- Exception: PDFs in /images --------------|
+!images/*.pdf
+!images/*.PDF
+
 
 
 # |---------------------- Log Files ----------------------|
