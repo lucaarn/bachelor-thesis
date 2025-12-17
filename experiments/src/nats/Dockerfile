@@ -15,8 +15,6 @@ COPY nats /app/nats
 ENV PYTHONPATH=/app
 
 CMD if [ "$ROLE" = "publisher" ]; then \
-        chmod +x common/network.sh; \
-        ./common/network.sh; \
         python -u nats/publisher.py; \
     else \
         python -u nats/subscriber.py; \
