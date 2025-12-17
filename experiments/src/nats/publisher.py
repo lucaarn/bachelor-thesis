@@ -17,7 +17,7 @@ class NATSPublisher(BasePublisher):
         # Logger
         logger = CSVLogger(
             base_dir="/app/results",
-            client_id=config.client_id,
+            filename=config.client_id,
         )
 
         super().__init__(config, logger, create_message_with_size)

@@ -8,9 +8,11 @@ from typing import Dict, List
 class CSVLogger:
     """Klasse, die Methoden für das Generieren einheitlicher CSV-Dateien bereitstellt"""
 
-    def __init__(self, base_dir: str, client_id: str):
-        # Spalten der generierten CSV-Datei pro Publisher/Subscriber
-        self.csv_columns: List[str] = [
+    def __init__(
+        self,
+        base_dir: str,
+        filename: str,
+        columns: List[str] = [
             "publisher_id",
             "subscriber_id",
             "message_id",
@@ -19,14 +21,14 @@ class CSVLogger:
             "publish_ts_ns",
             "subscriber_recv_ts_ns",
             "latency_ns",
-        ]
-
-        self.filepath = Path(base_dir) / f"{client_id}.csv"
+        ],
+    ):
+        self.filepath = Path(base_dir) / f"{filename}.csv"
         self.filepath.parent.mkdir(parents=True, exist_ok=True)
 
         # Datei öffnen
         self.file = open(self.filepath, mode="a", newline="")
-        self.writer = csv.DictWriter(self.file, fieldnames=self.csv_columns)
+        self.writer = csv.DictWriter(self.file, fieldnames=columns)
         self.writer.writeheader()
 
     def write_row(self, data: Dict):
