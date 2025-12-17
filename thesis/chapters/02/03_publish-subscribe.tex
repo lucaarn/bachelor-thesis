@@ -7,12 +7,12 @@ Das \gls{pubsub}-Paradigma erfüllt diese Anforderungen und hat sich daher insbe
 \subsection{Grundlegendes Kommunikationsparadigma}
 \label{subsec:02-03-01-paradigm}
 
-Das \gls{pubsub}-Paradigma basiert auf der asynchronen Kommunikation zwischen drei Rollen: \textit{Publisher}, \textit{Subscriber} und einem vermittelnden \textit{Event Service} \cite{008:Eugster.2003} beziehungsweise \textit{Broker} \cite{010:Kul.2021}. Publisher erzeugen \textit{Events} und veröffentlichen diese beim Broker. Subscriber formulieren ein Interesse an bestimmten Events und erhalten bei Eintreffen entsprechender Ereignisse eine \textit{Notification}. \cite{008:Eugster.2003}
+\autoref{fig:02-03-pubsub-pattern} zeigt das grundlegende \nameref{fig:02-03-pubsub-pattern}. Dies basiert auf der asynchronen Kommunikation zwischen drei Rollen: \textit{Publisher}, \textit{Subscriber} und einem vermittelnden \textit{Event Service} \cite{008:Eugster.2003} beziehungsweise \textit{Broker} \cite{010:Kul.2021}. Publisher erzeugen \textit{Events} und veröffentlichen diese beim Broker (\textit{Publish}). Subscriber formulieren ein Interesse an bestimmten Events (\textit{Subscribe}) und erhalten bei Eintreffen entsprechender Ereignisse eine \textit{Notification}. \cite{008:Eugster.2003}
 
-\begin{figure}[]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{02-03-pubsub-pattern.pdf}
-    \caption{Grundlegende \gls{pubsub}-Architektur nach \cite{008:Eugster.2003,010:Kul.2021}}
+    \caption{\gls{pubsub}-Kommunikationsparadigma nach \cite{008:Eugster.2003,010:Kul.2021}}
     \label{fig:02-03-pubsub-pattern}
 \end{figure}
 
