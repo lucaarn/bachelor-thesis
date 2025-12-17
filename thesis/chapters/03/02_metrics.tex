@@ -100,15 +100,15 @@ Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert das le
     \centering
     \begin{tabulary}{\textwidth}{|L|L|L|L|L|L|}
         \hline
-        \textbf{Szenario} & \textbf{Payload} & \textbf{Frequenz} & \textbf{Pub / Sub} & \textbf{Zuverlässigkeit} & \textbf{Sicherheit}              \\ \hline
-        A0                & 64 Byte          & 10 Hz             & 1 / 1              & QoS 0 / Core             & keine \\ \hline
-        B0                & 512 Byte         & -                 & -                  & -                        & -                                \\ \hline
-        B1                & 4096 Byte        & -                 & -                  & -                        & -                                \\ \hline
-        C0                & -                & 100 Hz            & -                  & -                        & -                                \\ \hline
-        D0                & -                & -                 & 10 / 1             & -                        & -                                \\ \hline
-        D1                & -                & -                 & 1 / 10             & -                        & -                                \\ \hline
-        E0                & -                & -                 & -                  & QoS 2 / JetStream        & -                                \\ \hline
-        F0                & -                & -                 & -                  & -                        & TLS, Auth        \\ \hline
+        \textbf{Szenario} & \textbf{Payload} & \textbf{Frequenz} & \textbf{Pub / Sub} & \textbf{Zuverlässigkeit} & \textbf{Sicherheit} \\ \hline
+        0\_baseline       & 64 Byte          & 10 Hz             & 1 / 1              & QoS 0 / Core             & keine               \\ \hline
+        1\_pl\_mid        & 512 Byte         & -                 & -                  & -                        & -                   \\ \hline
+        2\_pl\_high       & 4096 Byte        & -                 & -                  & -                        & -                   \\ \hline
+        3\_freq\_high     & -                & 100 Hz            & -                  & -                        & -                   \\ \hline
+        4\_scale\_pub     & -                & -                 & 10 / 1             & -                        & -                   \\ \hline
+        5\_scale\_sub     & -                & -                 & 1 / 10             & -                        & -                   \\ \hline
+        6\_reliability    & -                & -                 & -                  & QoS 2 / JetStream        & -                   \\ \hline
+        7\_security       & -                & -                 & -                  & -                        & TLS, Auth           \\ \hline
     \end{tabulary}
     \caption{Matrix aller Testszenarien}
     \label{tab:03-02-szenarios}
