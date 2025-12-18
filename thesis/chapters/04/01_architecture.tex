@@ -1,48 +1,47 @@
 \section{Systemarchitektur}
 \label{sec:04-01-architecture}
 
-Die Testumgebung folgt einer containerbasierten Architektur, die eine Untersuchung unter gleichbleibenden, kontrollierten Bedingungen ermöglicht. Folgendes Kapitel beschreibt den konzeptionellen Aufbau des Systems, Interaktion der Komponenten und relevante Designentscheidung für die Implementierung.
+Die Testumgebung folgt einer Architektur auf Basis von \gls{container}n, die eine Untersuchung unter gleichbleibenden, kontrollierten Bedingungen ermöglichen. Folgendes Kapitel beschreibt den konzeptionellen Aufbau des Systems, Interaktion der Komponenten und relevante Designentscheidung für die Implementierung.
 
 \subsection{Überblick}
 \label{subsec:04-01-01-overview}
 
-Die Systemarchitektur orientiert sich am klassichen Publish/Subscribe-Pattern, bei dem Publisher und Subscriber über einen zentralen Broker miteinander kommunizieren. Dieses Modell entspricht dem Einsatzszenario eines Digital Twins, bei dem Sensor- und Telemetriedaten des Fahrzeugs (Publisher) über einen zentralen Knoten (Broker) an Drittsysteme (Subscriber) zur weiteren Verarbeitung verteilt werden. Die Architektur wurde im Hinblick auf Folgende Prinzipien entworfen:
+Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-\break Kommunikationsparadigma, welches bereits in \autoref{subsec:02-03-01-paradigm} beschrieben wurde. Die Architektur wurde dabei im Hinblick auf folgende Prinzipien entworfen:
 
-\paragraph{Reproduzierbarkeit} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Ermöglicht wird dies durch Containerisierung und deterministische Testabläufe.
+\paragraph{Reproduzierbarkeit} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Ermöglicht wird dies durch die Verwendung von \gls{container}n und deterministischen Testabläufen.
 
 \paragraph{Skalierbarkeit} Die Architektur muss eine flexible Skalierung der Publisher und Subscriber ermöglichen, um die verschiedenen Test- und Last-Szenarien durchführen zu können. Die Anzahl der Clients ist zur Laufzeit ohne Code-Änderungen konfigurierbar.
 
-\paragraph{Isolation} Jede Komponente des Systems läuft in einem eigenen Container, wodurch die gegenseitige Beeinflussung minimiert werden.
+\paragraph{Isolation} Jede Komponente des Systems läuft in einem eigenen \gls{container}, wodurch die gegenseitige Beeinflussung minimiert werden.
 
-\paragraph{Messbarkeit} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese auf dem \gls{host} für die spätere Analyse. Die Metriken umfassen sowohl Metadaten für einen vollständigen Testdurchlauf als auch Messwerte eines einzelnen Clients.
+\paragraph{Messbarkeit} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese auf dem \gls{host} für die spätere Analyse. Die Metriken umfassen Metadaten für einen vollständigen Testdurchlauf, Messwerte eines einzelnen Clients sowie die Performance jedes \gls{container}s.
 
 \paragraph{Protokollneutralität} Die Architektur ist so gestaltet, dass sowohl MQTT als auch NATS ohne grob strukturelle Änderungen evaluiert werden können. Die protokollspezifische Logik beschränkt sich auf die Client-Implementierung.
-
 
 \subsection{Komponenten}
 \label{subsec:04-01-02-components}
 
-Die Architektur besteht aus drei Hauptkomponenten und einem zusätzlichem Service, welcher vor einem Testdurchlauf gestartet wird. Die Hauptkomponenten umfassen die typischen Teilnehmer einer Publish/Subscribe-Architektur, den Message-Broker und jeweils mindestens einen Publisher sowie Subscriber.
+Die Architektur setzt sich aus drei Hauptkomponenten und zwei zusätzlichen Services zusammen. Die Hauptkomponenten umfassen die typischen Teilnehmer einer \gls{pubsub}-Architektur, den Broker und jeweils mindestens einen Publisher sowie Subscriber.
 
 \paragraph{Broker}
 \label{subsubsec:04-01-02-01-broker}
 
-Als zentrale Komponente der Publish/Subscribe-Architektur läuft der Message-Broker in einem eigenständigen Container und basiert auf einem offiziellen Image abhängig vom Protokoll. Die Broker exponieren jeweils ihren Standard-Port im Container-Netzwerk. Die Konfiguration erfolgt über protokoll-spezifische Dateien, die als Volume gemountet werden.
+Als zentrale Komponente der \gls{pubsub}-Architektur läuft der Broker in einem eigenständigen \gls{container} und exponiert den Standard-Port des Protokolls im \gls{container}-Netzwerk. Darüber hinaus wird der Broker über die protokollspezifische Config-Datei konfiguriert.
 
 \paragraph{Publisher}
 \label{subsubsec:04-01-02-02-publisher}
 
-Jede Publisher-Instanz läuft in einem eigenständigen Container und generiert sowie versendet Testnachrichten an den Broker unter einem bestimmten Topic. Der Inhalt der Nachricht setzt sich zusammen aus einer eindeutigen ID, dem aktuellen Zeitstempel und einem Payload, um die für den Testdurchlauf festgelegte Größe zu erreichen. Die Nachrichten werden vom Publisher in einer festgelegten Frequenz veröffentlicht und mit Publisher-seitigen Metriken in einer CSV-Datei geloggt. Diese Metriken umfassen die ID des Publishers (basierend auf dem Container-Hostname) und der Nachricht, eine laufende Sequenznummer, die Nachrichtengröße sowie den Versandzeitpunkt. Der Publisher schließt seine Verbindung und beendet den Durchlauf nach Versand der definierten Anzahl Nachrichten.
+Jede Publisher-Instanz läuft in einem eigenständigen \gls{container} und generiert sowie versendet Testnachrichten an den Broker unter einem bestimmten Topic. Der Inhalt der Nachricht setzt sich zusammen aus einer eindeutigen ID, dem aktuellen Zeitstempel und einem Payload, um die für das Szenario festgelegte Größe zu erreichen. Die Nachrichten werden vom Publisher in einer festgelegten Frequenz veröffentlicht und mit Publisher-seitigen Metriken in einer CSV-Datei geloggt. Diese Metriken umfassen die ID des Publishers sowie der Nachricht, eine laufende Sequenznummer, die Nachrichtengröße und den Versandzeitpunkt. Der Publisher schließt seine Verbindung und beendet den Durchlauf nach Versand der definierten Anzahl Nachrichten.
 
 \paragraph{Subscriber}
 \label{subsubsec:04-01-02-03-subscriber}
 
-Auch jede Subscriber-Instanz läuft in einem eigenen Container und registriert sich bei dem Broker für das konfigurierte Topic. Vom Publisher gesendete Nachrichten werden verarbeitet und ebenfalls mit Subscriber-seitigen Metriken geloggt. Diese beinhalten die ID des Subscribers (ebenfalls basierend auf dem Container-Hostname) und der Nachricht, den Empfangszeitpunkt und die berechnete Ende-zu-Ende-Latenz als Differenz aus Empfangs- und Versandzeitpunkt. Die Verbindung zum Broker wird nach einem vordefinierten Timeout geschlossen.
+Auch jede Subscriber-Instanz läuft in einem eigenen \gls{container} und registriert sich bei dem Broker für das konfigurierte Topic. Vom Publisher gesendete Nachrichten werden verarbeitet und ebenfalls mit Subscriber-seitigen Metriken geloggt. Diese beinhalten die ID des Subscribers sowie der Nachricht, den Empfangszeitpunkt und die berechnete \gls{latenz}. Die Verbindung zum Broker wird nach einem vordefinierten Timeout geschlossen.
 
-\paragraph{Metadata Writer}
+\paragraph{Metadaten}
 \label{subsubsec:04-01-02-04-metadata}
 
-Der \textit{Metadata Writer} ist eine Hilfskomponente, die vor der Testdurchführung in einem eigenen Container hochfährt und die Testparameter in einer JSON-Datei persistiert. Die Metadaten setzen sich zusammen aus der \textit{RUN\_ID}, dem Ausführungszeitpunkt, dem Szenario und der Skalierung (Anzahl Publisher/Subscriber). Das Speichern der Metadaten ermöglicht eine anschließende Nachvollziehbarkeit der Testbedingungen.
+Einer der zusätzlichen Services fährt vor der Testdurchführung in einem eigenen \gls{container} hoch und persistiert die Metadaten des Testdurchlaufs in einer JSON-Datei. Die Metadaten setzen sich zusammen aus der ID des Durchlaufs, dem Ausführungszeitpunkt, dem Szenario und der Skalierung (Anzahl Publisher/Subscriber). Das Speichern der Metadaten ermöglicht eine anschließende Nachvollziehbarkeit der Testbedingungen.
 
 \subsection{Datenpersistierung}
 \label{subsec:04-01-03-persistence}
