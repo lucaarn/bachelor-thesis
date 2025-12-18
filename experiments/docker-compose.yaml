@@ -1,8 +1,8 @@
 services:
   # ==================== General Services ===================
-  metadata-writer:
-    build: ./src/tools/metadata-writer
-    container_name: metadata-writer
+  metadata:
+    build: ./src/tools/metadata
+    container_name: metadata
     env_file:
       - ${SCENARIO_FILE:-./configs/scenarios/0_baseline.env}
     environment:
@@ -14,6 +14,18 @@ services:
       - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
     restart: "no"
 
+  stats:
+    build:
+      context: ./src
+      dockerfile: ./tools/stats/Dockerfile
+    container_name: stats
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
+    depends_on:
+      metadata:
+        condition: service_completed_successfully
+
   # ===================== MQTT Services =====================
   mqtt-broker:
     image: eclipse-mosquitto:2
@@ -23,7 +35,7 @@ services:
     volumes:
       - ./configs/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
     depends_on:
-      metadata-writer:
+      metadata:
         condition: service_completed_successfully
     profiles:
       - mqtt
@@ -41,7 +53,7 @@ services:
     volumes:
       - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
     depends_on:
-      metadata-writer:
+      metadata:
         condition: service_completed_successfully
       mqtt-broker:
         condition: service_started
@@ -61,7 +73,7 @@ services:
     volumes:
       - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
     depends_on:
-      metadata-writer:
+      metadata:
         condition: service_completed_successfully
       mqtt-broker:
         condition: service_started
@@ -78,7 +90,7 @@ services:
       - "4222:4222"
     # command: ["-js"]
     depends_on:
-      metadata-writer:
+      metadata:
         condition: service_completed_successfully
     profiles:
       - nats

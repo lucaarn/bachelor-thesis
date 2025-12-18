@@ -2,11 +2,7 @@ FROM python:3.14-slim
 
 WORKDIR /app
 
-RUN apt-get update && \
-    apt-get install -y iproute2
-
-COPY nats/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir nats-py==2.12.0
 
 COPY common /app/common
 COPY nats /app/nats
