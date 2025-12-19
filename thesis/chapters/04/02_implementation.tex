@@ -5,7 +5,26 @@ Die Implementierung der Testumgebung folgt einem modularen Aufbau, mit gemeinsam
 
 \subsection{Technologie-Stack und Werkzeuge}
 
-Als Programmiersprache wurde Python 3.14 \cite{901:python} unter Nutzung weniger externer Bibliotheken verwendet. Bei den Abhängigkeiten handelt es sich um \texttt{aiomqtt 2.4.0} \cite{902:aiomqtt} und \texttt{nats-py 2.12.0} \cite{903:nats-py}, welche ausgereifte Implementierungen des jeweiligen Protokolls bereitstellen. Alle Komponenten, die für einen Testdurchlauf benötigt werden, sind vollständig containerisiert und werden per Docker\todo{Docker Version}, speziell Docker Compose\todo{Compose Version}, orchestriert. Neben den selbst implementierten Komponenten werden für die protokollspezifischen Broker jeweils offizielle Images verwendet; \texttt{eclipse-mosquitto 2}\todo{genauere Version} \cite{904:mosquitto} für MQTT und \texttt{nats-server 2.12.2} \cite{905:nats-server} für NATS. Die Simulation realer Netzwerkbedinungen\todo{Kapitel 4.1 schreiben und hier verlinken} wird mithilfe des Linux-Tools \texttt{tc} (Traffic Control) als Teil von \texttt{iproute2} realisiert, welches unabhängig vom Host System direkt in einem Container ausgeführt werden kann. Als Datenformat zur Speicherung der Metriken pro Publisher und Subscriber werden CSV-Dateien genutzt, weil diese nativ in Python verarbeitbar und universell einsetzbar sind. Die Metadaten zu einem Testdurchlauf werden im JSON-Format, als simple Key-Value Repräsentation und mit identischer Notation zu Python Dictionaries, gespeichert.
+\begin{table}[]
+  \centering
+  \begin{tabulary}{\textwidth}{|L|L|L|}
+    \hline
+    \textbf{}                   & \textbf{Artefakt} & \textbf{Version} \\ \hline
+    \textbf{Programmiersprache} & Python \cite{901:python}               & 3.14             \\ \hline
+    \textbf{Python-Pakete}      & aiomqtt \cite{902:aiomqtt}             & 2.4.0            \\
+    \textbf{}                   & nats-py \cite{903:nats-py}             & 2.12.0           \\
+    \textbf{}                   & docker \cite{913:docker-py}            & 7.1.0            \\ \hline
+    \textbf{Broker}             & eclipse-mosquitto \cite{904:mosquitto} & 2.0.22           \\
+    \textbf{}                   & nats-server \cite{905:nats-server}     & 2.12.2           \\ \hline
+    \textbf{Container}          & Docker                                 &                  \\
+    \textbf{}                   & \gls{compose}                          &                  \\ \hline
+  \end{tabulary}
+  \caption{Artefakte der Testumgebung}
+  \label{tab:04-02-artifacts}
+\end{table}
+\todo{Quellen und Verisonen für Docker (Compose)}
+
+In \autoref{tab:04-02-artifacts} sind die verwendeten \nameref{tab:04-02-artifacts} dargestellt. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgte in Python. Die Pakete \texttt{aiomqtt} und \texttt{nats-py} wurden für MQTT- beziehungsweise NATS-Clients verwendet. Das Ressourcen-Monitoring wurde unter Verwendung von \texttt{docker-py} ermöglicht. Für die Broker wurden jeweils offizielle Docker \gls{image}s (\texttt{mosquitto} und \texttt{nats-server}) verwendet. Die Orchestrierung der \gls{container} erfolgt mit \gls{compose}.
 
 \subsection{Gemeinsame Abstraktionsschicht}
 
