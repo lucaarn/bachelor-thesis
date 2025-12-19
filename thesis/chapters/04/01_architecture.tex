@@ -87,7 +87,7 @@ Da alle \gls{container} auf demselben \gls{host} ausgeführt werden, nutzen Publ
 
 \subsection{Lebenszyklus}
 
-Die Orchestrierung der Testumgebung erfolgt über Docker Compose. Der Ablauf eines Testdurchlaufs ist sequenziell gestaltet, um konsistente Startbedingungen sicherzustellen. Zunächst wird der Metadaten-Service gestartet und nach erfolgreichem Schreiben der Daten beendet. Anschließend werden schrittweise der Service zum Ressourcen-Monitoring, der Broker, die Subscriber sowie die Publisher gestartet. Erst nachdem alle Subscriber aktiv sind, beginnen die Publisher mit der Veröffentlichung der Nachrichten. Dieser Ablauf stellt sicher, dass sämtliche relevanten Metriken erfasst werden und keine Nachrichten aufgrund nicht verfügbarer Komponenten verloren gehen.
+Die Orchestrierung der Testumgebung erfolgt über \gls{compose}. Der Ablauf eines Testdurchlaufs ist sequenziell gestaltet, um konsistente Startbedingungen sicherzustellen. Zunächst wird der Metadaten-Service gestartet und nach erfolgreichem Schreiben der Daten beendet. Anschließend werden schrittweise der Service zum Ressourcen-Monitoring, der Broker, die Subscriber sowie die Publisher gestartet. Erst nachdem alle Subscriber aktiv sind, beginnen die Publisher mit der Veröffentlichung der Nachrichten. Dieser Ablauf stellt sicher, dass sämtliche relevanten Metriken erfasst werden und keine Nachrichten aufgrund nicht verfügbarer Komponenten verloren gehen.
 
 \subsection{Abgrenzung}
 
