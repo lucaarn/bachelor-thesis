@@ -1,12 +1,12 @@
 \section{Systemarchitektur}
 \label{sec:04-01-architecture}
 
-Die Testumgebung folgt einer Architektur auf Basis von \gls{container}n, die eine Untersuchung unter gleichbleibenden, kontrollierten Bedingungen ermöglichen. Folgendes Kapitel beschreibt den konzeptionellen Aufbau des Systems, Interaktion der Komponenten und relevante Designentscheidung für die Implementierung.
+Die prototypische Testumgebung folgt einer containerbasierten Architektur, die eine reproduzierbare und vergleichbare Untersuchung unterschiedlicher \gls{pubsub}-Protokolle ermöglicht. Ziel der Architektur ist es, den Datenaustausch zwischen einem \gls{sdv} und einem \gls{dt} in abstrahierter Form nachzubilden und dabei den Einfluss der eingesetzten Kommunikationsprotokolle isoliert zu analysieren. Dieses Kapitel beschreibt den konzeptionellen Aufbau des Systems, die Interaktion der einzelnen Komponenten sowie zentrale Entwurfsentscheidungen. Konkrete Implementierungsdetails werden in \autoref{sec:04-02-implementation} behandelt.
 
 \subsection{Überblick}
 \label{subsec:04-01-01-overview}
 
-Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-\break Kommunikationsparadigma, welches bereits in \autoref{subsec:02-03-01-paradigm} beschrieben wurde. Die Architektur wurde dabei im Hinblick auf folgende Prinzipien entworfen:
+Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikationsparadigma (vgl. \autoref{subsec:02-03-01-paradigm}) und bildet den Datenaustausch zwischen Publishern, einem zentralen Broker und Subscribern nach. Ziel ist eine isolierte Testumgebung, in der verschiedene Protokolle unter identischen Randbedingungen evaluiert werden können. Der Entwurf der Architektur folgt dabei den nachfolgenden Prinzipien:
 
 \paragraph{Reproduzierbarkeit} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Ermöglicht wird dies durch die Verwendung von \gls{container}n und deterministischen Testabläufen.
 
@@ -21,32 +21,36 @@ Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-\break Kommuni
 \subsection{Komponenten}
 \label{subsec:04-01-02-components}
 
-Die Architektur setzt sich aus drei Hauptkomponenten und zwei zusätzlichen Services zusammen. Die Hauptkomponenten umfassen die typischen Teilnehmer einer \gls{pubsub}-Architektur, den Broker und jeweils mindestens einen Publisher sowie Subscriber.
+Die Testumgebung besteht aus drei Hauptkomponenten sowie zwei unterstützenden Services. Die Hauptkomponenten entsprechen den klassischen Teilnehmern einer \gls{pubsub}-Architektur: Broker, Publisher und Subscriber.
 
 \paragraph{Broker}
 \label{subsubsec:04-01-02-01-broker}
 
-Als zentrale Komponente der \gls{pubsub}-Architektur läuft der Broker in einem eigenständigen \gls{container} und exponiert den Standard-Port des Protokolls im \gls{container}-Netzwerk. Darüber hinaus wird der Broker über die protokollspezifische Config-Datei konfiguriert.
+Der Broker bildet die zentrale Instanz der Kommunikationsarchitektur und wird in einem eigenen \gls{container} betrieben. Die Konfiguration des Brokers erfolgt über eine protokollspezifische Konfigurationsdatei, über die unter anderem Sicherheitsmechanismen aktiviert werden können.
 
 \paragraph{Publisher}
 \label{subsubsec:04-01-02-02-publisher}
 
-Jede Publisher-Instanz läuft in einem eigenständigen \gls{container} und generiert sowie versendet Testnachrichten an den Broker unter einem bestimmten Topic. Der Inhalt der Nachricht setzt sich zusammen aus einer eindeutigen ID, dem aktuellen Zeitstempel und einem Payload, um die für das Szenario festgelegte Größe zu erreichen. Die Nachrichten werden vom Publisher in einer festgelegten Frequenz veröffentlicht und mit Publisher-seitigen Metriken in einer CSV-Datei geloggt. Diese Metriken umfassen die ID des Publishers sowie der Nachricht, eine laufende Sequenznummer, die Nachrichtengröße und den Versandzeitpunkt. Der Publisher schließt seine Verbindung und beendet den Durchlauf nach Versand der definierten Anzahl Nachrichten.
+Jede Publisher-Instanz läuft in einem eigenen \gls{container} und simuliert eine Datenquelle innerhalb eines \gls{sdv}. Die Publisher erzeugen synthetische Testnachrichten und veröffentlichen diese mit einer konfigurierbaren Frequenz an den Broker. Die Nachrichten enthalten einen Zeitstempel sowie einen variablen Payload. Während der Laufzeit erfassen die Publisher relevante Metriken, die für die spätere Auswertung persistiert werden. Nach Abschluss eines Testdurchlaufs wird die Verbindung zum Broker kontrolliert beendet.
 
 \paragraph{Subscriber}
 \label{subsubsec:04-01-02-03-subscriber}
 
-Auch jede Subscriber-Instanz läuft in einem eigenen \gls{container} und registriert sich bei dem Broker für das konfigurierte Topic. Vom Publisher gesendete Nachrichten werden verarbeitet und ebenfalls mit Subscriber-seitigen Metriken geloggt. Diese beinhalten die ID des Subscribers sowie der Nachricht, den Empfangszeitpunkt und die berechnete \gls{latenz}. Die Verbindung zum Broker wird nach einem vordefinierten Timeout geschlossen.
+Auch jede Subscriber-Instanz wird in einem eigenen \gls{container} ausgeführt und registriert sich beim Broker für ein definiertes Topic beziehungsweise Subject. Die empfangenen Nachrichten werden verarbeitet und mit zusätzlichen Messwerten, insbesondere dem Empfangszeitpunkt, angereichert. Auf Basis dieser Informationen kann die Ende-zu-Ende-\gls{latenz} berechnet werden. Die Subscriber bleiben für einen vordefinierten Zeitraum aktiv, um auch verzögert eintreffende Nachrichten berücksichtigen zu können, und beenden anschließend kontrolliert die Verbindung zum Broker.
 
-\paragraph{Metadaten}
+\paragraph{Metadaten-Service}
 \label{subsubsec:04-01-02-04-metadata}
 
-Einer der zusätzlichen Services fährt vor der Testdurchführung in einem eigenen \gls{container} hoch und persistiert die Metadaten des Testdurchlaufs in einer JSON-Datei. Die Metadaten setzen sich zusammen aus der ID des Durchlaufs, dem Ausführungszeitpunkt, dem Szenario und der Skalierung (Anzahl Publisher/Subscriber). Das Speichern der Metadaten ermöglicht eine anschließende Nachvollziehbarkeit der Testbedingungen.
+Ein zusätzlicher Service dient der Erfassung von Metadaten zu jedem Testdurchlauf. Dieser Service wird vor Beginn der eigentlichen Kommunikation gestartet und persistiert Informationen wie die eindeutige ID des Durchlaufs, den Ausführungszeitpunkt sowie die gewählten Testparameter. Dadurch wird eine eindeutige Zuordnung der Messergebnisse zu den jeweiligen Szenarien ermöglicht.
 
-\subsection{Datenpersistierung}
+\paragraph{Ressourcen-Monitoring}
+
+Ein weiterer unterstützender Service erfasst während der Laufzeit eines Testdurchlaufs den Ressourcenverbrauch der beteiligten \gls{container}. Er misst die CPU- und RAM-Auslastung und persistiert diese Informationen für die spätere Analyse.
+
+\subsection{Persistierung}
 \label{subsec:04-01-03-persistence}
 
-\autoref{fig:04-01-01-directory-structure-of-measurements} zeigt die \nameref{fig:04-01-01-directory-structure-of-measurements} auf dem \gls{host}. Die Komponenten exportieren die Dateien per Docker Volumes vom Container-Dateisystem auf den Host. Für jeden Testdurchlauf wird ein Verzeichnis mit eindeutiger \textit{RUN\_ID} im Format \texttt{YYYYMMDD-\allowbreak HHMMSS} angelegt, in dem alle Ergebnisdaten gespeichert werden.
+Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host} gespeichert. Die \gls{container} exportieren ihre Ergebnisdateien über Docker Volumes aus dem \gls{container}-Dateisystem. Für jeden Testdurchlauf wird ein eigenes Verzeichnis mit einer eindeutigen ID im Format \texttt{YYYYMMDD-HHMMSS} angelegt. Dieses Verzeichnis enthält sowohl die Metadaten des Durchlaufs als auch die von den Publishern, Subscribern und dem Ressourcen-Monitoring erzeugten Messdateien. \autoref{fig:04-01-01-directory-structure-of-measurements} zeigt die resultierende Verzeichnisstruktur exemplarisch.
 
 \begin{figure}
     \begin{tikzpicture}[
@@ -56,15 +60,17 @@ Einer der zusätzlichen Services fährt vor der Testdurchführung in einem eigen
 
         \node [folder] {results}
         child { node [folder] {mqtt}
-                child { node [folder] {\textit{RUN\_ID}}
+                child { node [folder] {{\textless RUN\_ID\textgreater}}
                         child { node {\_metadata.json}}
                         child { node {publisher\_*.csv}}
                         child { node {subscriber\_*.csv}}
+                        child { node [folder] {{stats}}
+                            child { node {\textless container\textgreater.csv} }
+                        }
                     }
-                child [missing] {}
-                child [missing] {}
-                child [missing] {}
             }
+        child [missing] {}
+        child [missing] {}
         child [missing] {}
         child [missing] {}
         child [missing] {}
@@ -75,9 +81,14 @@ Einer der zusätzlichen Services fährt vor der Testdurchführung in einem eigen
     \label{fig:04-01-01-directory-structure-of-measurements}
 \end{figure}
 
-Das von den Publishern und Subscribern exportierte CSV-Format folgt einem einheitlichen Schema mit den Spalten \texttt{publisher\_id}, \texttt{subscriber\_id}, \texttt{message\_id}, \texttt{sequence\_no}, \texttt{message\_size}, \texttt{publish\_ts\_ns}, \texttt{subscriber\_recv\_ts\_ns} und \texttt{latency\_ns}. In den einzelnen Dateien sind stets nicht alle Spalten gefüllt, allerdings ermöglicht das einheitliche Schema eine einfache Zusammenführung über die \texttt{message\_id}.
+\subsection{Messgenauigkeit}
+
+Da alle \gls{container} auf demselben \gls{host} ausgeführt werden, nutzen Publisher und Subscriber eine gemeinsame Systemzeit. Eine zusätzliche Zeitsynchronisation ist daher nicht erforderlich. Die gemessenen \gls{latenz}en repräsentieren folglich ausschließlich den protokoll- und systembedingten Overhead innerhalb der Testumgebung und dienen dem relativen Vergleich der Protokolle und Konfigurationen.
 
 \subsection{Lebenszyklus}
-\label{subsec:04-01-04-lifecycle}
 
-Alle Container der Testumgebung werden über Docker Compose orchestriert und entsprechend auch der Lebenszyklus verwaltet. In der ersten Phase startet der \textit{Metadata Writer} und schreibt die Metadaten. Nachdem der \textit{Metadata Writer} erfolgreich terminiert ist, starten schrittweise der Broker, die Subscriber und zuletzt die Publisher, sobald die vorangegangen Container hochgefahren sind. Durch den sequenziellen Ablauf wird sichergestellt, dass die Metadaten zum Testdurchlauf geschrieben sind, der Broker verfügbar ist, bevor sich die Clients verbinden und die Subscriber bereit sind, ehe die Publisher Nachrichten veröffentlichen.
+Die Orchestrierung der Testumgebung erfolgt über Docker Compose. Der Ablauf eines Testdurchlaufs ist sequenziell gestaltet, um konsistente Startbedingungen sicherzustellen. Zunächst wird der Metadaten-Service gestartet und nach erfolgreichem Schreiben der Daten beendet. Anschließend werden schrittweise der Service zum Ressourcen-Monitoring, der Broker, die Subscriber sowie die Publisher gestartet. Erst nachdem alle Subscriber aktiv sind, beginnen die Publisher mit der Veröffentlichung der Nachrichten. Dieser Ablauf stellt sicher, dass sämtliche relevanten Metriken erfasst werden und keine Nachrichten aufgrund nicht verfügbarer Komponenten verloren gehen.
+
+\subsection{Abgrenzung}
+
+Reale Fahrzeughardware, drahtlose Übertragungstechnologien oder Cloud-Infrastrukturen sind kein Bestandteil der beschriebenen Systemarchitektur. Diese Aspekte werden bewusst abstrahiert, um den Einfluss der Kommunikationsprotokolle isoliert und unter kontrollierten Bedingungen untersuchen zu können.
