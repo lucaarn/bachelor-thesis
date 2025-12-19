@@ -45,7 +45,7 @@ Ein zusätzlicher Service dient der Erfassung von Metadaten zu jedem Testdurchla
 
 \paragraph{Ressourcen-Monitoring}
 
-Ein weiterer unterstützender Service erfasst während der Laufzeit eines Testdurchlaufs den Ressourcenverbrauch der beteiligten \gls{container}. Er misst die CPU- und RAM-Auslastung und persistiert diese Informationen für die spätere Analyse.
+Ein weiterer unterstützender Service erfasst während der Laufzeit eines Testdurchlaufs den Ressourcenverbrauch der beteiligten \gls{container}. Er misst die CPU- und RAM-Auslastung einzelner \gls{container} und persistiert diese Informationen für die spätere Analyse.
 
 \subsection{Persistierung}
 \label{subsec:04-01-03-persistence}
@@ -59,7 +59,7 @@ Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host}
             edge from parent path={(\tikzparentnode.south) |- (\tikzchildnode.west)}]
 
         \node [folder] {results}
-        child { node [folder] {mqtt}
+        child { node [folder] {{\textless mqtt|nats\textgreater}}
                 child { node [folder] {{\textless RUN\_ID\textgreater}}
                         child { node {\_metadata.json}}
                         child { node {publisher\_*.csv}}
@@ -68,14 +68,7 @@ Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host}
                             child { node {\textless container\textgreater.csv} }
                         }
                     }
-            }
-        child [missing] {}
-        child [missing] {}
-        child [missing] {}
-        child [missing] {}
-        child [missing] {}
-        child [missing] {}
-        child { node [folder] {nats}};
+            };
     \end{tikzpicture}
     \caption{Verzeichnisstruktur der Messergebnisse}
     \label{fig:04-01-01-directory-structure-of-measurements}
