@@ -1,7 +1,7 @@
 \section{Implementierung der Testumgebung}
 \label{sec:04-02-implementation}
 
-Die Implementierung der Testumgebung folgt einem modularen Aufbau, mit gemeinsamer Logik, die durch protokollspezifische Komponenten erweitert wird. Dieses Kapitel beschreibt die technische Umsetzung der in \autoref{sec:04-01-architecture} beschriebenen \nameref{sec:04-01-architecture}.\todo{Einleitung}
+Dieses Kapitel beschreibt die konkrete Implementierung der in \autoref{sec:04-01-architecture} vorgestellten \nameref{sec:04-01-architecture}. Der Fokus liegt dabei auf den Komponenten und Mechanismen, die unmittelbar an der \gls{pubsub}-Kommunikation beteiligt sind. Ziel ist es, die protokollunabhängige Grundstruktur sowie die protokollspezifischen Erweiterungen für MQTT und NATS nachvollziehbar darzustellen.
 
 \subsection{Technologie-Stack und Werkzeuge}
 
@@ -10,12 +10,12 @@ Die Implementierung der Testumgebung folgt einem modularen Aufbau, mit gemeinsam
   \begin{tabulary}{\textwidth}{|L|L|L|}
     \hline
     \textbf{}                   & \textbf{Artefakt} & \textbf{Version} \\ \hline
-    \textbf{Programmiersprache} & Python \cite{901:python}               & 3.14             \\ \hline
-    \textbf{Python-Pakete}      & aiomqtt \cite{902:aiomqtt}             & 2.4.0            \\
-    \textbf{}                   & nats-py \cite{903:nats-py}             & 2.12.0           \\
-    \textbf{}                   & docker \cite{913:docker-py}            & 7.1.0            \\ \hline
-    \textbf{Broker}             & eclipse-mosquitto \cite{904:mosquitto} & 2.0.22           \\
-    \textbf{}                   & nats-server \cite{905:nats-server}     & 2.12.2           \\ \hline
+    \textbf{Programmiersprache} & Python \cite{501:python}               & 3.14             \\ \hline
+    \textbf{Python-Pakete}      & aiomqtt \cite{502:aiomqtt}             & 2.4.0            \\
+    \textbf{}                   & nats-py \cite{503:nats-py}             & 2.12.0           \\
+    \textbf{}                   & docker \cite{506:docker-py}            & 7.1.0            \\ \hline
+    \textbf{Broker}             & eclipse-mosquitto \cite{504:mosquitto} & 2.0.22           \\
+    \textbf{}                   & nats-server \cite{505:nats-server}     & 2.12.2           \\ \hline
     \textbf{Container}          & Docker                                 &                  \\
     \textbf{}                   & \gls{compose}                          &                  \\ \hline
   \end{tabulary}
@@ -24,16 +24,24 @@ Die Implementierung der Testumgebung folgt einem modularen Aufbau, mit gemeinsam
 \end{table}
 \todo{Quellen und Verisonen für Docker (Compose)}
 
-In \autoref{tab:04-02-artifacts} sind die verwendeten \nameref{tab:04-02-artifacts} dargestellt. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgte in Python. Die Pakete \texttt{aiomqtt} und \texttt{nats-py} wurden für MQTT- beziehungsweise NATS-Clients verwendet. Das Ressourcen-Monitoring wurde unter Verwendung von \texttt{docker-py} ermöglicht. Für die Broker wurden jeweils offizielle Docker \gls{image}s (\texttt{mosquitto} und \texttt{nats-server}) verwendet. Die Orchestrierung der \gls{container} erfolgt mit \gls{compose}.
+\autoref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung und der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen.
+
+Für die Implementierung der Clients werden die Bibliotheken \texttt{aiomqtt} für MQTT und \texttt{nats-py} für NATS verwendet. Beide Bibliotheken basieren auf \texttt{asyncio} und ermöglichen eine nicht-blockierende Verarbeitung eingehender sowie ausgehender Nachrichten. Als Broker kommen die offiziellen Docker \gls{image}s von Eclipse Mosquitto und NATS zum Einsatz, um eine möglichst realitätsnahe und standardkonforme Durchführung sicherzustellen.
+
+Die Orchestrierung der Testumgebung erfolgt mittels \gls{compose}, wodurch alle Komponenten konsistent gestartet, skaliert und wieder entfernt werden können.
+
+\subsection{Abgrenzung der Implementierung}
+
+Die Beschreibung der Implementierung konzentriert sich bewusst auf die Komponenten, die direkten Einfluss auf die \gls{pubsub}-Kommunikation haben. Services wie für die Metadaten oder das Ressourcen-Monitoring werden funktional eingesetzt, jedoch nicht im Detail erklärt.
 
 \subsection{Gemeinsame Abstraktionsschicht}
 
-Die Architektur basiert auf einer gemeinsamen Abstraktionsschicht, die protokollunabhängig implementiert wurde. Sie verhindert Redundanzen, ermöglicht die Wiederverwendung von Code für verschiedene Protokollimplementierungen und gewährleistet gleichzeitig individuelle Anpassbarkeit je nach Protokoll.
+Zur Sicherstellung der Vergleichbarkeit zwischen MQTT und NATS wurde eine gemeinsame, protokollunabhängige Abstraktionsschicht implementiert. Diese kapselt gemeinsame Funktionalitäten und definiert einheitliche Abläufe für Publisher und Subscriber, während protokollspezifische Details in separaten Implementierungen verbleiben.
 
 \paragraph{Konfigurationsverwaltung}
 \label{subsubsec:04-02-02-01-configuration}
 
-Die Konfiguration der Komponenten erfolgt über Umgebungsvariablen, die zum einen aus \texttt{.env}-Dateien und zum anderen direkt in der Kommandozeile oder in der \texttt{docker-compose}-Datei deklariert werden. Bei den \texttt{.env}-Dateien handelt es sich um definierte Szenarien, die einen spezifischen Testfall darstellen und Testparameter wie unter anderem die Nachrichtengröße und die Anzahl zu sendender Nachrichten umfassen. Die Umgebungsvariablen werden innerhalb gemeinsamer Konfigurationsklassen gelesen.
+Die Konfiguration der Clients erfolgt ausschließlich über Umgebungsvariablen. Diese ermöglichen eine flexible Parametrisierung ohne Anpassung des Quellcodes und die reproduzierbare Durchführung der Experimente. Die Basiskonfiguration wird in einer gemeinsamen Klasse definiert und wird für die Publisher sowie Subscriber jeweils erweitert. Jeder Client erhält zudem eine eindeutige \texttt{client\_id}, die sich aus seiner Rolle und dem Hostnamen des \gls{container}s zusammensetzt.
 
 \begin{codebox}{python}{Konfigurationsklassen für Publisher und Subscriber}
 @dataclass
@@ -54,11 +62,9 @@ class SubscriberConfig(BaseConfig):
   timeout_seconds: int
 \end{codebox}
 
-Die \texttt{BaseConfig}-Klasse enthält alle gemeinsamen Parameter, während die \texttt{PublisherConfig}- und \texttt{SubscriberConfig}-Klassen die Basis jeweils spezifisch erweitern. Mithilfe der Factory-Methode \texttt{from\_env()} können innerhalb der Publisher/Subscriber-Implementierung vollständige Konfigurationsobjekte angelegt werden, die alle nötigen Parameter enthalten. Durch die Konfigurationsklassen erhält auch jeder Client eine eindeutige \texttt{client\_id}, die sich aus der Rolle im Netzwerk (\texttt{publisher} oder \texttt{subscriber}) und dem Container-Hostname zusammensetzt. Der Hostname wird bei Verwendung von \texttt{----scale} automatisch vergeben\todo{Prüfen}.
-
 \paragraph{Datenlogging}
 
-Als zentrale Komponente für die Persistierung der Messdaten wurde die Klasse \texttt{CSVLogger} implementiert. Sie erstellt pro Client eine CSV-Datei nach dem in \autoref{subsec:04-01-03-persistence} definierten Schema. Über eine \texttt{CSVLogger}-Instanz schreibt der Client bei jeder versendeten beziehungsweise empfangenen Nachricht die Metriken als Dictionary in den Stream. Vor Herunterfahren des Clients wird per Aufruf von \texttt{close()} zuerst der Python-interne Puffer mit \texttt{flush()} geleert, anschließend erzwingt \texttt{fsync()} das Schreiben der Daten auf die physische Platte, bevor das File-Handle geschlossen wird.
+Zur Persistierung der Messdaten wurde die Klasse \texttt{CSVLogger} implementiert. Bei Initialisierung legt sie eine CSV-Datei nach einem übergebenem Schema an. Die Clients schreiben bei jeder versendeten beziehungsweise empfangenen Nachricht durch Aufruf der Methode \texttt{write\_row()} die Metriken als Dictionary in den Stream. Ebenso verwendet auch der \gls{container} zum Ressourcen-Monitoring eine Instanz des \texttt{CSVLogger}s. Vor Herunterfahren eines \gls{container}s wird die Methode \texttt{close()} aufgerufen, die den eingegangen Nachrichtenstream persistiert.
 
 \begin{codebox}{python}{Methoden der Klasse CSVLogger}
 def write_row(self, data: Dict):
@@ -73,9 +79,9 @@ def close(self):
 \paragraph{Nachrichtengenerierung}
 \label{subsubsec:04-02-02-03-message-generation}
 
-Eine zentrale Anforderung ist die Fähigkeit, Nachrichten mit definierter Größe zu generieren. Dies ist notwendig, um den Einfluss der Nachrichtengröße auf die zu messenden Metriken\todo{umformulieren maybe?} untersuchen zu können. Die Hilfsfunktion \texttt{create\_message\_with\_size()} implementiert einen Mechanismus, der den Inhalt einer Nachricht als JSON auf die Zielgröße in Byte auffüllt.
+Eine zentrale Anforderung ist die Fähigkeit, Nachrichten mit definierter Größe zu generieren. Dies ist notwendig, um die in \autoref{subsec:03-02-04-szenarios} definierten \nameref{subsec:03-02-04-szenarios} korrekt evaluieren zu können. Die Hilfsfunktion \texttt{create\_message\_with\_size()} füllt den Inhalt eines JSON-Objekts durch Ergänzen eines Paddings auf die Zielgröße auf.
 
-Dafür wird die Größe der Basisdaten durch Serialisierung des JSON-Objekts ermittelt und überprüft, ob die Zielgröße erreicht werden kann. Ist dies der Fall, wird ein zusätzliches Feld \texttt{padding} hinzugefügt und erneut die Größe des Objekts bestimmt, welche aufgrund des hinzugefügten Keys zunimmt. Die Differenz zwischen der berechneten Größe inklusive des \texttt{padding}-Keys und der Zielgröße wird genutzt, um den Wert von \texttt{padding} so zu füllen, dass die Zielgröße erreicht ist. Für die Serialisierung der JSON-Objekte werden optimierte Parameter verwendet, wie \texttt{separator=(',',':')} um Whitespace zu minimieren, \texttt{sort\_keys=True} für deterministische Ausgaben und \texttt{ensure\_ascii=True}, um Kodierungsprobleme zu vermeiden.
+Dafür wird die Größe der Basisdaten durch Serialisierung des JSON-Objekts ermittelt und überprüft, ob die Zielgröße erreicht werden kann. Ist dies der Fall, wird ein zusätzliches Feld \texttt{padding} hinzugefügt und erneut die Größe des Objekts bestimmt, die aufgrund des hinzugefügten Keys zunimmt. Die Differenz zwischen der berechneten Größe inklusive des \texttt{padding}-Keys und der Zielgröße wird genutzt, um den Wert von \texttt{padding} so zu füllen, dass die Zielgröße erreicht ist. Für die Serialisierung der JSON-Objekte werden optimierte Parameter verwendet, wie \texttt{separator=(',',':')} um Whitespace zu minimieren, \texttt{sort\_keys=True} für deterministische Ausgaben und \texttt{ensure\_ascii=True}, um Kodierungsprobleme zu vermeiden.
 
 \paragraph{Abstrakte Basisklassen}
 
@@ -116,13 +122,13 @@ Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte K
   \label{fig:04-02-01-abc-base-publisher-subscriber}
 \end{figure}
 
-Die Klasse \texttt{BasePublisher} definiert drei abstrakte Methoden, die von den Subklassen implementiert werden müssen. Bei Start eines Publishers wird die gemeinsame Methode \texttt{run()} ausgeführt, die den Ablauf definiert. Nach Aufbau der Verbindung läuft \texttt{publish\_loop()} so lange, bis alle Nachrichten vorbereitet und versendet wurden. Innerhalb der Schleife wird der Nachrichteninhalt aus dem aktuellen Zeitpunkt und einer \texttt{message\_id}, zusammengesetzt aus der \texttt{client\_id} und dem Schleifenindex \texttt{i}, generiert. Die Rückgabe der in \autoref{subsubsec:04-02-02-03-message-generation} beschriebenen Funktion \texttt{create\_message\_with\_size()} wird an \texttt{send\_message()} übergeben. Die Metriken der Nachricht werden in der CSV-Datei geloggt. Nach Abschluss der Schleife wird die Verbindung geschlossen.
+Die Klasse \texttt{BasePublisher} definiert drei abstrakte Methoden, die von den Subklassen implementiert werden müssen. Bei Start eines Publishers wird die gemeinsame Methode \texttt{run()} ausgeführt, die den Testablauf definiert. Nach Aufbau der Verbindung läuft \texttt{publish\_loop()} so lange, bis alle Nachrichten vorbereitet und versendet wurden. Innerhalb der Schleife wird der Nachrichteninhalt aus dem aktuellen Zeitpunkt und einer \texttt{message\_id} generiert. Die ID setzt sich aus der \texttt{client\_id} des Publishers und dem Schleifenindex \texttt{i} zusammen. Anschließend wird die Rückgabe der in \autoref{subsubsec:04-02-02-03-message-generation} beschriebenen Funktion \texttt{create\_message\_with\_size()} an \texttt{send\_message()} übergeben. Die Metriken der Nachricht werden in der CSV-Datei geloggt. Nach Abschluss der Schleife wird die Verbindung geschlossen.
 
-Der \texttt{BaseSubscriber} verfügt ebenso über die beiden abstrakten Methoden \texttt{connect()} und \texttt{shutdown()} sowie über die für Subscriber relevante Methode \texttt{subscribe()}. Bei Eintreffen einer Nachricht wird der Zeitpunkt gespeichert, der Inhalt deserialisiert und ebenfalls die Metriken inklusive der berechneten Lazenz geloggt. Darüber hinaus verfügen die Subscriber über einen Shutdown-Mechanismus, weil während der Laufzeit nicht bekannt ist, wann die letzte Nachricht des Publishers eintreffen wird. Ein Timer wird bei jeder eingehenden Nachricht zurückgesetzt und setzt bei Ablauf eine Flag, wodurch das Programm anschließend terminiert. Die Implementierung nutzt ein \texttt{Event} und die Funktion \texttt{get\_running\_loop()} des Moduls \texttt{asyncio} zur Realisierung dieses nicht-blockierenden Prozesses.
+Der \texttt{BaseSubscriber} verfügt ebenso über die beiden abstrakten Methoden \texttt{connect()} und \texttt{shutdown()} sowie über die für Subscriber relevante Methode \texttt{subscribe()}. Bei Eintreffen einer Nachricht wird der Zeitpunkt gespeichert, der Inhalt deserialisiert und ebenfalls die Metriken inklusive der berechneten \gls{latenz} geloggt. Darüber hinaus verfügen die Subscriber über einen Shutdown-Mechanismus. Der Timer wird bei jeder eingehenden Nachricht zurückgesetzt und setzt bei Ablauf eine Flag, wodurch das Programm anschließend terminiert. Die Implementierung nutzt ein \texttt{Event} und die Funktion \texttt{get\_running\_loop()} des Moduls \texttt{asyncio} zur Realisierung dieses nicht-blockierenden Prozesses.
 
 \subsection{MQTT-Implementierung}
 
-Die Implementierung nutzt \texttt{aiomqtt} als Bibliothek, die einen asynchronen Wrapper um \texttt{paho-\allowbreak mqtt}\todo{link} bereitstellt. Bei dem \texttt{aiomqtt}-Client handelt es sich um einen \textit{asynchronous context manager}, der genutzt wird um Verbindungsaufbau und -abbau einfach zu verwalten. Die Verbindung wird direkt über die Methoden \texttt{\_\_aenter()\_\_} und \texttt{\_\_aexit()\_\_} des \textit{context managers} verwaltet:
+Die Implementierung nutzt \texttt{aiomqtt} als Bibliothek, die einen asynchronen Wrapper um \texttt{paho-\allowbreak mqtt} \cite{507:paho-mqtt} bereitstellt. Bei dem \texttt{aiomqtt}-Client handelt es sich um einen \textit{asynchronous context manager}, der genutzt wird um Verbindungsaufbau und -abbau einfach zu verwalten. Die Verbindung wird direkt über die Methoden \texttt{\_\_aenter()\_\_} und \texttt{\_\_aexit()\_\_} des \textit{context managers} verwaltet:
 
 \begin{codebox}{python}{Auszug an Methoden der Klassen MQTT\{Publisher/Subscriber\}}
 async def connect(self):
@@ -134,11 +140,11 @@ async def shutdown(self):
     await self.client.__aexit__(None, None, None)
 \end{codebox}
 
-Neben der Basiskonfiguration für Publisher und Subscriber benötigen die MQTT-\break Implementierungen das QoS-Level und der Publisher den Wert für die \texttt{retain}-Flag. Diese Werte werden entsprechend im Konstruktor zusätzlich aus den Umgebungsvariablen gelesen. Der Publisher nutzt die vom Client bereitgestellte Methode \texttt{publish()} zum Versenden der Nachrichten. Der Subscriber erstellt in der Methode \texttt{subscribe()} eine asynchrone Task, die kontinuierlich die eingehenden Nachrichten verarbeitet.
+Neben der Basiskonfiguration für Publisher und Subscriber benötigen die Clients das \gls{qos}-Level und der Publisher den Wert der \texttt{retain}-Flag. Diese Werte werden entsprechend im Konstruktor zusätzlich aus den Umgebungsvariablen gelesen. Der Publisher nutzt die vom Client bereitgestellte Methode \texttt{publish()} zum Versenden der Nachrichten. Der Subscriber erstellt in der Methode \texttt{subscribe()} eine asynchrone Task, die kontinuierlich die eingehenden Nachrichten verarbeitet.
 
 \subsection{NATS-Implementierung}
 
-Für die Implementierung der NATS-Services wird die Bibliothek \texttt{nats-py} verwendet, welche einen \texttt{asyncio} basierten NATS-Client implementiert. Der Client stellt die Methoden \texttt{connect()} und \texttt{close()} für die Verbindung und \texttt{publish()} zum Senden von Nachrichten bereit. Innerhalb der \texttt{subscribe()}-Methode des Clients kann direkt eine \textit{Callback}-Funktion übergeben werden, die beim Eintreffen einer neuen Nachricht aufgerufen wird:
+Für die Implementierung der NATS-Services wird die Bibliothek \texttt{nats-py} verwendet, die einen \texttt{asyncio}-basierten NATS-Client implementiert. Der Client stellt die Methoden \texttt{connect()} und \texttt{close()} für die Verbindung und \texttt{publish()} zum Senden von Nachrichten bereit. Innerhalb der \texttt{subscribe()}-Methode des Clients kann direkt eine \textit{Callback}-Funktion übergeben werden, die beim Eintreffen einer neuen Nachricht aufgerufen wird:
 
 \begin{codebox}{python}{\texttt{subscribe()}-Methode der Klasse NATSSubscriber}
 async def subscribe(self):
@@ -147,72 +153,57 @@ async def subscribe(self):
   await self.client.subscribe(self.config.topic, cb=_callback)
 \end{codebox}
 
-\subsection{Simulation von Netzwerkbedingungen}
+\subsection{Containerisierung}
 
-Die Simulation von realistischen Netzwerkbedingungen erfolgt durch Ausführung des Bash-Skripts \texttt{network.sh} innerhalb des Publisher-Containers.\todo{Netzwerk-Simulation näher beschreiben}
-
-\subsection{Container-Orchestrierung}
-
-Die Orchestrierung der Testumgebung erfolgt per Docker Compose, das die Koordination mehrerer Container und deren Abhängigkeiten ermöglicht. Es genügt eine Compose-Datei zur Definiton aller benötigten Services. Ein vollständig konfigurierter Service sieht folgendermaßen aus:
+Die Orchestrierung der Testumgebung erfolgt per \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. Es genügt eine Compose-Datei zur Definition aller benötigten Services. Ein vollständig konfigurierter Client-Service sieht folgendermaßen aus:
 
 \begin{codebox}{yaml}{MQTT-Publisher Service in docker-compose.yaml}
-mqtt-publisher:
+mqtt-subscriber:
   build:
     context: ./src
     dockerfile: ./mqtt/Dockerfile
   env_file:
-    - ${SCENARIO_FILE:-./configs/scenarios/0-baseline.env}
+    - ${SCENARIO_FILE:-./configs/scenarios/0_baseline.env}
   environment:
-    - ROLE=publisher
+    - ROLE=subscriber
     - BROKER_HOST=mqtt-broker
     - BROKER_PORT=1883
-    - NETWORK_TYPE=${NETWORK_TYPE:-none}
   volumes:
     - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
   depends_on:
-    metadata-writer:
+    metadata:
       condition: service_completed_successfully
     mqtt-broker:
       condition: service_started
-    mqtt-subscriber:
-      condition: service_started
-  cap_add:
-    - NET_ADMIN
   profiles:
     - mqtt
 \end{codebox}
 
-Die \nameref{subsubsec:04-02-02-01-configuration} der Clients erfolgt zum einen über die beschriebene Datei, welche das Testszenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen in der Konfiguration \texttt{environment}. Jeder Client erhält ein Volume, wodurch ein Vereichnis im Container mit einem Verzeichnis auf dem Hostsystem verknüpft wird. Dies wird als Ablage für die generierten JSON- und CSV-Dateien verwendet. Es werden Abhängigkeiten für die Services definiert, sodass vor jedem Testdurchlauf zuerst die Metadaten geschrieben werden, danach der Broker startet, damit sich dann zuerst Subscriber und anschließend Publisher darauf verbinden. Die Bedingung \texttt{service\_completed\_successfully} sorgt dafür, dass der Publisher erst startet, sobald der Service \texttt{metadata-writer} erfolgreich terminiert ist. Mit \texttt{service\_started} wird garantiert, dass die Container schrittweise hochfahren.
+In \autoref{subsubsec:04-02-02-01-configuration} wurde die \nameref{subsubsec:04-02-02-01-configuration} der Clients mit Einsatz von Umgebungsvariablen beschrieben. Die Verwaltung erfolgt zum einen über eine \texttt{.env}-Datei, die das spezifische Szenario definiert (\texttt{env\_file}), und zum anderen über manuell gesetzte Umgebungsvariablen in der Konfiguration (\texttt{environment}). Für jeden Client wird ein Volume definiert, wodurch ein Verzeichnis im \gls{container} mit einem Verzeichnis auf dem \gls{host} verknüpft wird. Dieses Verzeichnis wird als Ablage für die generierten JSON- beziehungsweise CSV-Dateien verwendet. Mit \texttt{depends\_on} werden Abhängigkeiten zwischen den Services definiert, um das in \autoref{subsec:04-01-05-lifecycle} beschriebene schrittweise Hochfahren der \gls{container} zu gewährleisten. Ein zentraler Punkt für isolierte Testdurchläufe ist die Verwendung von Profilen. Der Start der benötigten Container erfolgt über \texttt{docker compose ----profile mqtt up} beziehungsweise \texttt{docker compose ----profile nats up}. Zusätzlich können Services dynamisch über den Parameter \texttt{----scale} skaliert werden. Mit \texttt{docker compose up ----scale mqtt-publisher=5 mqtt-subscriber=10} fahren fünf Publisher- und zehn Subscriber-\gls{container} hoch.
 
-Ein zentraler Punkt für separate Testdurchläufe mit MQTT und NATS, ist die Verwendung von Profilen. Der Start der benötigten Container erfolgt über \texttt{docker compose ----profile mqtt up} beziehungsweise \texttt{docker compose ----profile nats up}. Mit Docker Compose können Services dynamisch über den Paramter \texttt{----scale} skaliert werden. Mit \texttt{docker compose up ----scale mqtt-publisher=5 mqtt-subscriber=10} fahren fünf Publisher- und zehn Subscriber-Container hoch.
-
-Die Dockerfiles zum erstellen der Client-Images folgen einem einheitlichen Schema. Als Basis dient das offizielle Image \texttt{python:3.14-slim}. Anschließend wird \texttt{iproute2} installiert, um \texttt{tc} innerhalb des Containers verwenden zu können. Anschließend werden die benötigten Python-Pakete installiert und die Skripte in den Container kopiert. Eine bedingte Ausführung am Ende der Dockerfile ermöglicht die Verwendung desselben Images für Publisher und Subscriber:
+Die \gls{dockerfile}s zum Erstellen der Client-\gls{image}s folgen einem einheitlichen Schema. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Anschließend werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. Eine bedingte Ausführung am Ende der \gls{dockerfile} ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber:
 
 \begin{codebox}{Dockerfile}{Auszug aus Dockerfile für MQTT Services}
 CMD if [ "$ROLE" = "publisher" ]; then \
-      chmod +x common/network.sh; \
-      ./common/network.sh; \
-      python -u mqtt/publisher.py; \
+        python -u mqtt/publisher.py; \
     else \
-      python -u mqtt/subscriber.py; \
+        python -u mqtt/subscriber.py; \
     fi
-\end{codebox}
-
-Der Service \texttt{metadata-writer} nutzt ebenfalls \texttt{python:3.14-slim} als Base-Image, benötigt aber keine weiteren Abhängigkeiten. Es wird lediglich die Python-Datei im Container ausgeführt. 
+\end{codebox} 
 
 \subsection{Testausführung und Parametrisierung}
 
-Die Testausführung wird über eine Makefile gesteuert, die eine einfache Abstraktion der Docker Compose Befehle ermöglicht. Das Testszenario selbst wird über eine \texttt{.env}-Datei definiert.
+Die Testausführung wird über eine \texttt{Makefile} gesteuert, die eine einfache Abstraktion der \gls{compose} Befehle ermöglicht.
 
 \paragraph{Makefile-basierte Steuerung}
 
-Die Makefile definiert einfache Befehle zum Bauen aller benötigten Images, Herunterfahren von Containern inklusive Bereinigung der Volumes und besonders zum Starten eines Experiments. Innerhalb des Befehls können die zur Ausführung benötigten Parameter einfach gesetzt werden. Ein typischer Testaufruf könnte folgendermaßen aussehen:
+Die Makefile definiert einfache Befehle zum Bauen der \gls{image}s, Herunterfahren von \gls{container}n inklusive Bereinigung der Volumes und besonders zum Starten eines Experiments. Innerhalb des Befehls können die zur Ausführung benötigten Parameter einfach gesetzt werden. Ein typischer Testaufruf könnte folgendermaßen aussehen:
 
 \begin{codebox}{bash}{Beispielhafter Testaufruf}
-make mqtt SCEN=0-baseline NET=5g PUBS=5 SUBS=10
+make mqtt SCEN=0_baseline PUBS=5 SUBS=10
 \end{codebox}
 
-Dieser Befehl startet einen MQTT-Test mit dem Szenario \texttt{0-baseline}, simuliert ein 5G-Netzwerk und skaliert auf 5 Publisher sowie 10 Subscriber.
+Dieser Befehl startet einen MQTT-Test mit dem Szenario \texttt{0\_baseline} und skaliert auf 5 Publisher sowie 10 Subscriber.
 
 \paragraph{Szenario-Verwaltung}
 
@@ -221,24 +212,16 @@ Testszenarien werden als \texttt{.env}-Dateien im Verzeichnis \texttt{configs/sc
 \begin{codebox}{ini}{\_template.env}
 EXPERIMENT_NAME=
 
-# Nachrichtengröße in Byte
 MESSAGE_SIZE=
-# Anzahl zu sendender Nachrichten pro Publisher
 MESSAGE_COUNT=
-# Nachrichten pro Sekunde pro Publisher
 PUBLISH_RATE=
-# Timeout für Subscriber in Sekunden
 SUBSCRIBER_TIMEOUT=
 
-# MQTT
 MQTT_TOPIC=
-# 0 = at most once, 1 = at least once, 2 = exactly once
 QOS_LEVEL=
-# letzte gesendete Nachricht im Broker speichern? (true/false)
 RETAIN_MESSAGES=
 
-# NATS
-NATS_TOPIC=
+NATS_SUBJECT=
 \end{codebox}
 
 \paragraph{Testablauf}
@@ -246,12 +229,13 @@ NATS_TOPIC=
 Ein vollständiger Testdurchlauf folgt einer definierten Sequenz:
 
 \begin{enumerate}
-  \item \textbf{Build:} Mit \texttt{make build} werden alle Docker Images erstellt. Dieser Schritt ist nur notwendig nachdem Änderungen am Code vorgenommen wurden.
-  \item \textbf{Start:} Der Befehl \texttt{make mqtt} oder \texttt{make nats} inklusive Angabe benötigter Parameter initiiert den Test. Docker Compose beginnt mit dem Starten der Container.
-  \item \textbf{Metadaten:} Der Service \texttt{metadata-writer} startet als erstes, schreibt die JSON-Datei in das Verzeichnis und terminiert erfolgreich.
-  \item \textbf{Broker:} Nachdem die Metadaten persistiert wurden, fährt der für den Test benötigte Broker hoch (MQTT oder NATS) und ist bereit Client-Verbindungen zu akzeptieren.
-  \item \textbf{Subscriber:} Die Subscriber-Container starten, verbinden sich mit dem Broker und registrieren sich für das konfigurierte Topic.
-  \item \textbf{Publisher:} Anschließend starten die Publisher-Container. Wurde eine Netzwerk-\break Simulation definiert wird diese innerhalb des Containers angewandt, bevor sich die Publisher mit dem Broker verbinden und die Testnachrichten an das definierte Topic senden.
+  \item \textbf{Build:} Mit \texttt{make build} werden alle Docker \gls{image}s erstellt. Dieser Schritt ist nur notwendig, nachdem Änderungen am Code vorgenommen wurden.
+  \item \textbf{Start:} Der Befehl \texttt{make mqtt} oder \texttt{make nats} inklusive Angabe benötigter Parameter initiiert den Test. \gls{compose} beginnt mit dem Starten der \gls{container}.
+  \item \textbf{Metadaten:} Der Service \texttt{metadata} startet als erstes, schreibt die JSON-Datei in das Verzeichnis und terminiert erfolgreich.
+  \item \textbf{Ressourcen-Monitoring:} Nachdem die Metadaten persistiert wurden, wird der Service \texttt{monitoring} gestartet, der die Ressourcen aller MQTT- beziehungsweise NATS-\gls{container} überwacht. 
+  \item \textbf{Broker:} Der für den Test benötigte Broker wird gestartet und ist bereit Client-\break Verbindungen zu akzeptieren.
+  \item \textbf{Subscriber:} Die Subscriber-\gls{container} starten, verbinden sich mit dem Broker und registrieren sich für das konfigurierte Topic.
+  \item \textbf{Publisher:} Anschließend starten die Publisher-\gls{container}, verbinden sich mit dem Broker und senden die Testnachrichten an das definierte Topic.
   \item \textbf{Terminierung:} Nachdem alle Nachrichten ausgetauscht wurden, terminieren zuerst die Publisher und anschließend die Subscriber, ausgelöst durch den Timeout.
-  \item \textbf{Beenden:} Mit \texttt{make down} werden alle Container und Volumes entfernt.
+  \item \textbf{Beenden:} Mit \texttt{make down} werden alle \gls{container} und Volumes entfernt.
 \end{enumerate}

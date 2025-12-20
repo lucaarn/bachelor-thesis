@@ -79,6 +79,7 @@ Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host}
 Da alle \gls{container} auf demselben \gls{host} ausgeführt werden, nutzen Publisher und Subscriber eine gemeinsame Systemzeit. Eine zusätzliche Zeitsynchronisation ist daher nicht erforderlich. Die gemessenen \gls{latenz}en repräsentieren folglich ausschließlich den protokoll- und systembedingten Overhead innerhalb der Testumgebung und dienen dem relativen Vergleich der Protokolle und Konfigurationen.
 
 \subsection{Lebenszyklus}
+\label{subsec:04-01-05-lifecycle}
 
 Die Orchestrierung der Testumgebung erfolgt über \gls{compose}. Der Ablauf eines Testdurchlaufs ist sequenziell gestaltet, um konsistente Startbedingungen sicherzustellen. Zunächst wird der Metadaten-Service gestartet und nach erfolgreichem Schreiben der Daten beendet. Anschließend werden schrittweise der Service zum Ressourcen-Monitoring, der Broker, die Subscriber sowie die Publisher gestartet. Erst nachdem alle Subscriber aktiv sind, beginnen die Publisher mit der Veröffentlichung der Nachrichten. Dieser Ablauf stellt sicher, dass sämtliche relevanten Metriken erfasst werden und keine Nachrichten aufgrund nicht verfügbarer Komponenten verloren gehen.
 
