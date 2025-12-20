@@ -64,28 +64,16 @@ class SubscriberConfig(BaseConfig):
 
 \paragraph{Datenlogging}
 
-Zur Persistierung der Messdaten wurde die Klasse \texttt{CSVLogger} implementiert. Bei Initialisierung legt sie eine CSV-Datei nach einem übergebenem Schema an. Die Clients schreiben bei jeder versendeten beziehungsweise empfangenen Nachricht durch Aufruf der Methode \texttt{write\_row()} die Metriken als Dictionary in den Stream. Ebenso verwendet auch der \gls{container} zum Ressourcen-Monitoring eine Instanz des \texttt{CSVLogger}s. Vor Herunterfahren eines \gls{container}s wird die Methode \texttt{close()} aufgerufen, die den eingegangen Nachrichtenstream persistiert.
-
-\begin{codebox}{python}{Methoden der Klasse CSVLogger}
-def write_row(self, data: Dict):
-  self.writer.writerow(data)
-
-def close(self):
-  self.file.flush()
-  os.fsync(self.file.fileno())
-  self.file.close()
-\end{codebox}
+Zur Persistierung der Messdaten wird eine zentrale Logging-Komponente verwendet, die Messwerte in einem gegebenem Schema als CSV-Datei ablegt. Publisher und Subscriber nutzen die Methoden \texttt{write\_row()} und \texttt{close()} zum Schreiben relevanter Metriken pro verarbeiteter Nachricht und zum sauberen Schließen vor Herunterfahren des \gls{container}s.
 
 \paragraph{Nachrichtengenerierung}
 \label{subsubsec:04-02-02-03-message-generation}
 
-Eine zentrale Anforderung ist die Fähigkeit, Nachrichten mit definierter Größe zu generieren. Dies ist notwendig, um die in \autoref{subsec:03-02-04-szenarios} definierten \nameref{subsec:03-02-04-szenarios} korrekt evaluieren zu können. Die Hilfsfunktion \texttt{create\_message\_with\_size()} füllt den Inhalt eines JSON-Objekts durch Ergänzen eines Paddings auf die Zielgröße auf.
-
-Dafür wird die Größe der Basisdaten durch Serialisierung des JSON-Objekts ermittelt und überprüft, ob die Zielgröße erreicht werden kann. Ist dies der Fall, wird ein zusätzliches Feld \texttt{padding} hinzugefügt und erneut die Größe des Objekts bestimmt, die aufgrund des hinzugefügten Keys zunimmt. Die Differenz zwischen der berechneten Größe inklusive des \texttt{padding}-Keys und der Zielgröße wird genutzt, um den Wert von \texttt{padding} so zu füllen, dass die Zielgröße erreicht ist. Für die Serialisierung der JSON-Objekte werden optimierte Parameter verwendet, wie \texttt{separator=(',',':')} um Whitespace zu minimieren, \texttt{sort\_keys=True} für deterministische Ausgaben und \texttt{ensure\_ascii=True}, um Kodierungsprobleme zu vermeiden.
+Ein zentrales Ziel der Testumgebung ist das Generieren von Nachrichten mit fester Größe, um die in \autoref{subsec:03-02-04-szenarios} definierten \nameref{subsec:03-02-04-szenarios} korrekt abzubilden. Hierzu wird der Payload einer Nachricht dynamisch so erzeugt, dass eine vorgegebene Zielgröße exakt erreicht wird. Die Nachrichten bestehen aus strukturierten Metadaten (Zeitstempel und ID der Nachricht) sowie einem variablen Padding-Anteil. Es wird sichergestellt, dass die Generierung der Nachrichten deterministisch ist, um Reproduzierbarkeit zu gewährleisten.
 
 \paragraph{Abstrakte Basisklassen}
 
-Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte Klassen angelegt, auf der die protokollspezifischen Implementierungen der Clients aufbauen. \autoref{fig:04-02-01-abc-base-publisher-subscriber} stellt die \nameref{fig:04-02-01-abc-base-publisher-subscriber} dar. Von den abstrakten Klassen erben jeweils zwei protokollspezifische Implementierungen für MQTT und NATS.
+Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basisklassen, dargestellt in \autoref{fig:04-02-01-abc-base-publisher-subscriber}. Sie definieren für den Client den grundlegenden Ablauf eines Testdurchlaufs, einschließlich Verbindungsaufbau, Nachrichtenverarbeitung und kontrollierter Terminierung. Die protokollspezifischen Implementierungen für MQTT und NATS erweitern diese Basisklassen und implementieren lediglich die jeweils erforderlichen Details des Protokolls. Auf diese Weise bleibt der Ablauf der Experimente unabhängig vom eingesetzten Protokoll identisch.
 
 \begin{figure}[H]
   \centering
@@ -122,36 +110,13 @@ Mithilfe von Python \texttt{ABC} (Abstract Base Classes) wurden zwei abstrakte K
   \label{fig:04-02-01-abc-base-publisher-subscriber}
 \end{figure}
 
-Die Klasse \texttt{BasePublisher} definiert drei abstrakte Methoden, die von den Subklassen implementiert werden müssen. Bei Start eines Publishers wird die gemeinsame Methode \texttt{run()} ausgeführt, die den Testablauf definiert. Nach Aufbau der Verbindung läuft \texttt{publish\_loop()} so lange, bis alle Nachrichten vorbereitet und versendet wurden. Innerhalb der Schleife wird der Nachrichteninhalt aus dem aktuellen Zeitpunkt und einer \texttt{message\_id} generiert. Die ID setzt sich aus der \texttt{client\_id} des Publishers und dem Schleifenindex \texttt{i} zusammen. Anschließend wird die Rückgabe der in \autoref{subsubsec:04-02-02-03-message-generation} beschriebenen Funktion \texttt{create\_message\_with\_size()} an \texttt{send\_message()} übergeben. Die Metriken der Nachricht werden in der CSV-Datei geloggt. Nach Abschluss der Schleife wird die Verbindung geschlossen.
-
-Der \texttt{BaseSubscriber} verfügt ebenso über die beiden abstrakten Methoden \texttt{connect()} und \texttt{shutdown()} sowie über die für Subscriber relevante Methode \texttt{subscribe()}. Bei Eintreffen einer Nachricht wird der Zeitpunkt gespeichert, der Inhalt deserialisiert und ebenfalls die Metriken inklusive der berechneten \gls{latenz} geloggt. Darüber hinaus verfügen die Subscriber über einen Shutdown-Mechanismus. Der Timer wird bei jeder eingehenden Nachricht zurückgesetzt und setzt bei Ablauf eine Flag, wodurch das Programm anschließend terminiert. Die Implementierung nutzt ein \texttt{Event} und die Funktion \texttt{get\_running\_loop()} des Moduls \texttt{asyncio} zur Realisierung dieses nicht-blockierenden Prozesses.
-
 \subsection{MQTT-Implementierung}
 
-Die Implementierung nutzt \texttt{aiomqtt} als Bibliothek, die einen asynchronen Wrapper um \texttt{paho-\allowbreak mqtt} \cite{507:paho-mqtt} bereitstellt. Bei dem \texttt{aiomqtt}-Client handelt es sich um einen \textit{asynchronous context manager}, der genutzt wird um Verbindungsaufbau und -abbau einfach zu verwalten. Die Verbindung wird direkt über die Methoden \texttt{\_\_aenter()\_\_} und \texttt{\_\_aexit()\_\_} des \textit{context managers} verwaltet:
-
-\begin{codebox}{python}{Auszug an Methoden der Klassen MQTT\{Publisher/Subscriber\}}
-async def connect(self):
-  self.client = Client(self.config.broker_host, self.config.broker_port)
-  await self.client.__aenter__()
-
-async def shutdown(self):
-  if self.client is not None:
-    await self.client.__aexit__(None, None, None)
-\end{codebox}
-
-Neben der Basiskonfiguration für Publisher und Subscriber benötigen die Clients das \gls{qos}-Level und der Publisher den Wert der \texttt{retain}-Flag. Diese Werte werden entsprechend im Konstruktor zusätzlich aus den Umgebungsvariablen gelesen. Der Publisher nutzt die vom Client bereitgestellte Methode \texttt{publish()} zum Versenden der Nachrichten. Der Subscriber erstellt in der Methode \texttt{subscribe()} eine asynchrone Task, die kontinuierlich die eingehenden Nachrichten verarbeitet.
+Die MQTT-Clients basieren auf der Bibliothek \texttt{aiomqtt}, dessen Client mit einem asynchronen Context Manager arbeitet. Dieser Verwaltet den Verbindungsaufbau und -abbau und gewährleistet eine saubere Ressourcenverwaltung. MQTT-Clients benötigen neben der Basiskonfiguration zusätzlich das \gls{qos}-Level und den Wert für die \texttt{retain}-Flag. Publisher nutzen die \texttt{publish()}-Methode, um Nachrichten entsprechend dem konfigurierten Szenario zu versenden. Subscriber abonnieren mit \texttt{subscribe()} das konfigurierte Topic und verarbeiten eingehende Nachrichten innerhalb einer asynchronen Schleife.
 
 \subsection{NATS-Implementierung}
 
-Für die Implementierung der NATS-Services wird die Bibliothek \texttt{nats-py} verwendet, die einen \texttt{asyncio}-basierten NATS-Client implementiert. Der Client stellt die Methoden \texttt{connect()} und \texttt{close()} für die Verbindung und \texttt{publish()} zum Senden von Nachrichten bereit. Innerhalb der \texttt{subscribe()}-Methode des Clients kann direkt eine \textit{Callback}-Funktion übergeben werden, die beim Eintreffen einer neuen Nachricht aufgerufen wird:
-
-\begin{codebox}{python}{\texttt{subscribe()}-Methode der Klasse NATSSubscriber}
-async def subscribe(self):
-  async def _callback(msg):
-    await self.handle_payload(msg.data)
-  await self.client.subscribe(self.config.topic, cb=_callback)
-\end{codebox}
+Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} umgesetzt, die eine native \texttt{asyncio}-basierte Implementierung bereitstellt. Subscriber registrieren sich für ein Subject und übergeben eine Callback-Funktion, die bei Eintreffen einer Nachricht aufgerufen wird. Die Verarbeitung der Daten sowie das Logging der Metriken erfolgen analog zur MQTT-Implementierung.\todo{JetStream Implementierung}
 
 \subsection{Containerisierung}
 
