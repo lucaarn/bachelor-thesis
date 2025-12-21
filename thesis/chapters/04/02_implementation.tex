@@ -37,10 +37,9 @@ Zur Sicherstellung der Vergleichbarkeit zwischen MQTT und NATS wurde eine gemein
 \paragraph{Konfigurationsverwaltung}
 \label{subsubsec:04-02-02-01-configuration}
 
-Die Konfiguration der Clients erfolgt ausschließlich über Umgebungsvariablen. Diese ermöglichen eine flexible Parametrisierung ohne Anpassung des Quellcodes und die reproduzierbare Durchführung der Experimente. Die Basiskonfiguration wird in einer gemeinsamen Klasse definiert und wird für die Publisher sowie Subscriber jeweils erweitert. Jeder Client erhält zudem eine eindeutige \texttt{client\_id}, die sich aus seiner Rolle und dem Hostnamen des \gls{container}s zusammensetzt.
+Die Konfiguration der Clients erfolgt ausschließlich über Umgebungsvariablen. Diese ermöglichen eine flexible Parametrisierung ohne Anpassung des Quellcodes und die reproduzierbare Durchführung der Experimente. Die Basiskonfiguration wird in einer gemeinsamen Klasse definiert und wird für die Publisher sowie Subscriber jeweils erweitert. Jeder Client erhält zudem eine eindeutige \texttt{client\_id}, die sich aus seiner Rolle und dem Hostnamen des \gls{container}s zusammensetzt. \autoref{lst:04-02-configuration} zeigt die Umsetzung der Konfigurationsklassen in Python.
 
-\begin{codebox}{python}{Konfigurationsklassen für Publisher und Subscriber}
-\label{lst:config}
+\begin{codebox}[label={lst:04-02-configuration}]{python}{Konfigurationsklassen für Publisher und Subscriber}
 @dataclass
 class BaseConfig:
   broker_host: str
@@ -66,9 +65,9 @@ Ein zentrales Ziel der Testumgebung ist das Generieren von Nachrichten mit feste
 
 \paragraph{Datenlogging}
 
-Zur Persistierung der Messdaten wird eine zentrale Logging-Komponente verwendet, die Messwerte in einem gegebenem Schema als CSV-Datei ablegt. Publisher und Subscriber nutzen die Methoden \texttt{write\_row()} und \texttt{close()} zum Schreiben relevanter Metriken pro verarbeiteter Nachricht und zum sauberen Schließen vor Herunterfahren des \gls{container}s.
+Zur Persistierung der Messdaten wird eine zentrale Logging-Komponente verwendet, die Messwerte in einem gegebenem Schema als CSV-Datei ablegt. Publisher und Subscriber nutzen die in \autoref{lst:04-02-csvlogger} dargestellten Methoden \texttt{write\_row()} und \texttt{close()} zum Schreiben relevanter Metriken pro verarbeiteter Nachricht und zum sauberen Schließen vor Herunterfahren des \gls{container}s.
 
-\begin{codebox}{python}{Methoden der Klasse CSVLogger}
+\begin{codebox}[label={lst:04-02-csvlogger}]{python}{Methoden der Klasse CSVLogger}
 def write_row(self, data: Dict):
   self.writer.writerow(data)
 
@@ -127,9 +126,9 @@ Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} umgesetzt, die 
 
 \subsection{Containerisierung}
 
-Die Orchestrierung der Testumgebung erfolgt per \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. Es genügt eine Compose-Datei zur Definition aller benötigten Services. Ein vollständig konfigurierter Client-Service sieht folgendermaßen aus:
+Die Orchestrierung der Testumgebung erfolgt per \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. In einer Compose-Datei werden alle benötigten Services definiert. Ein vollständig konfigurierter Client-Service ist in \autoref{lst:04-02-compose} dargestellt. Nachfolgend wird auf alle Konfigurationen eines solchen Clients eingegangen.
 
-\begin{codebox}{yaml}{MQTT-Publisher Service in docker-compose.yaml}
+\begin{codebox}[float, label={lst:04-02-compose}]{yaml}{MQTT-Publisher Service in docker-compose.yaml}
 mqtt-subscriber:
   build:
     context: ./src
@@ -151,7 +150,17 @@ mqtt-subscriber:
     - mqtt
 \end{codebox}
 
-\paragraph{Konfiguration} In \autoref{subsubsec:04-02-02-01-configuration} wurde die \nameref{subsubsec:04-02-02-01-configuration} der Clients mit Einsatz von Umgebungsvariablen beschrieben. Die Verwaltung erfolgt zum einen über eine \texttt{.env}-Datei, die das spezifische Szenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen.
+\paragraph{Images} Die eigens in Python implementierten Clients werden in einer \gls{dockerfile} verwendet, um daraus die benötigten \gls{image}s zu bauen. Dabei wird pro Protokoll ein \gls{image} verwendet, wobei die \gls{dockerfile}s für MQTT und NATS einem einheitlichen Schema folgen. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Es werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. \autoref{lst:04-02-dockerfile} zeigt die bedingte Ausführung am Ende der \gls{dockerfile}. Dies ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber.
+
+\begin{codebox}[label={lst:04-02-dockerfile}]{Dockerfile}{Auszug aus Dockerfile für MQTT Services}
+CMD if [ "$ROLE" = "publisher" ]; then \
+        python -u mqtt/publisher.py; \
+    else \
+        python -u mqtt/subscriber.py; \
+    fi
+\end{codebox} 
+
+\paragraph{Umgebungsvariablen} In \autoref{subsubsec:04-02-02-01-configuration} wurde die \nameref{subsubsec:04-02-02-01-configuration} der Clients mit Einsatz von Umgebungsvariablen beschrieben. Die Verwaltung erfolgt zum einen über eine \texttt{.env}-Datei, die das spezifische Szenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen.
 
 \paragraph{Volume} Die generierten Dateien eines Clients werden in einem Verzeichnis innerhalb des \gls{container}s abgelegt. Dieses ist durch die Definition eines Volumes mit einem Verzeichnis auf dem \gls{host} verknüpft.
 
@@ -161,36 +170,24 @@ mqtt-subscriber:
 
 \paragraph{Skalierung} Zusätzlich können die Services dynamisch über den Parameter \texttt{----scale} skaliert werden. Mit \texttt{docker compose up ----scale mqtt-publisher=5 mqtt-subscriber=10} fahren beispielsweise fünf Publisher- und zehn Subscriber-\gls{container} hoch.
 
-\paragraph{Images} Die \gls{dockerfile}s zum Erstellen der Client-\gls{image}s folgen einem einheitlichen Schema. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Anschließend werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. Eine bedingte Ausführung am Ende der \gls{dockerfile} ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber:
-
-\begin{codebox}{Dockerfile}{Auszug aus Dockerfile für MQTT Services}
-CMD if [ "$ROLE" = "publisher" ]; then \
-        python -u mqtt/publisher.py; \
-    else \
-        python -u mqtt/subscriber.py; \
-    fi
-\end{codebox} 
-
 \subsection{Testausführung und Parametrisierung}
 
 Die Testausführung wird über eine \texttt{Makefile} gesteuert, die eine einfache Anwendung der \gls{compose} Befehle ermöglicht. Die Definition der Szenarien erfolgt in eigenen \texttt{.env}-Dateien, die bei der Testausführung übergeben werden.
 
 \paragraph{Makefile-basierte Steuerung}
 
-In der Makefile werden einfache Befehle definiert, um die \gls{image}s zu Bauen und einen Testdurchlauf zu starten sowie beenden inklusive Bereinigung der Volumes. Innerhalb des Befehls können die zur Ausführung benötigten Parameter einfach gesetzt werden. Ein typischer Testaufruf könnte folgendermaßen aussehen:
+In der Makefile werden einfache Befehle definiert, um die \gls{image}s zu Bauen und einen Testdurchlauf zu starten sowie beenden inklusive Bereinigung der Volumes. Innerhalb des Befehls können die zur Ausführung benötigten Parameter einfach gesetzt werden. Ein typischer Testaufruf ist in \autoref{lst:04-02-make-command} dargestellt. Dieser Befehl startet einen MQTT-Testdurchlauf mit fünf Publishern sowie zehn Subscribern, die mit den Werten aus Szenario \texttt{0\_baseline} konfiguriert werden.
 
-\begin{codebox}{bash}{Beispielhafter Testaufruf}
+\begin{codebox}[label={lst:04-02-make-command}]{bash}{Beispielhafter Testaufruf}
 make mqtt SCEN=0_baseline PUBS=5 SUBS=10
 \end{codebox}
 
-Dieser Befehl startet einen MQTT-Testdurchlauf mit fünf Publishern sowie zehn Subscribern, die mit den Werten aus Szenario \texttt{0\_baseline} konfiguriert werden.
-
 \paragraph{Szenario-Verwaltung}
 
-Die Testszenarien werden im Verzeichnis \texttt{configs/scenarios/} abgelegt. Das in \autoref{subsec:03-02-04-szenarios} aufgestellte Szenario \texttt{0\_baseline} wird folgendermaßen abgelegt:
+Neben den Parametern des Szenarios werden auch weitere frei konfigurierbare Umgebungsvariablen als einfache Schlüssel-Wert-Paare angelegt. Diese \texttt{.env}-Dateien werden im Verzeichnis \texttt{configs/scenarios/} abgelegt. Die Umsetzung des in\autoref{subsec:03-02-04-szenarios} definierten Szenarios \texttt{0\_baseline} ist in \autoref{lst:04-02-baseline-env} zu sehen.
 
-\begin{codebox}{ini}{\_template.env}
-EXPERIMENT_NAME=0\_baseline
+\begin{codebox}[label={lst:04-02-baseline-env}]{ini}{0\_baseline.env}
+EXPERIMENT_NAME=0_baseline
 
 MESSAGE_SIZE=64
 MESSAGE_COUNT=10000

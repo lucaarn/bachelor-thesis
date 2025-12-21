@@ -97,7 +97,7 @@
 }
 
 % set code boxes
-\newtcblisting{codebox}[3][]{%
+\newtcblisting[auto counter, number within=chapter, list inside=listings]{codebox}[3][]{%
 	listing engine=minted,
 	minted style=colorful,
 	minted language=#2,
@@ -106,12 +106,17 @@
 	colframe=darkgray,
 	listing only,
 	left=5mm,
-	title=\faCode\quad #3,
+	title={\faCode\quad Listing \thetcbcounter: #3},
+	list entry={\protect\numberline{\thetcbcounter}#3},
 	enhanced,
 	overlay={\begin{tcbclipinterior}\fill[lightgray] (frame.south west)
 	rectangle ([xshift=5mm]frame.north west);\end{tcbclipinterior}},
 	#1
 }
+
+\makeatletter
+\providecommand*{\tcb@cnt@codeboxautorefname}{Listing}
+
 
 % style captions
 \newlength\myx
