@@ -5,7 +5,9 @@ Dieses Kapitel beschreibt die konkrete Implementierung der in \autoref{sec:04-01
 
 \subsection{Technologie-Stack und Werkzeuge}
 
-\begin{table}[]
+\autoref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung und der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen.
+
+\begin{table}[H]
   \centering
   \begin{tabulary}{\textwidth}{|L|L|L|}
     \hline
@@ -23,8 +25,6 @@ Dieses Kapitel beschreibt die konkrete Implementierung der in \autoref{sec:04-01
   \label{tab:04-02-artifacts}
 \end{table}
 \todo{Quellen und Verisonen für Docker (Compose)}
-
-\autoref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung und der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen.
 
 Für die Implementierung der Clients werden die Bibliotheken \texttt{aiomqtt} für MQTT und \texttt{nats-py} für NATS verwendet. Beide Bibliotheken basieren auf \texttt{asyncio} und ermöglichen eine nicht-blockierende Verarbeitung eingehender sowie ausgehender Nachrichten. Als Broker kommen die offiziellen Docker \gls{image}s von Eclipse Mosquitto und NATS zum Einsatz.
 
@@ -128,7 +128,7 @@ Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} umgesetzt, die 
 
 Die Orchestrierung der Testumgebung erfolgt per \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. In einer Compose-Datei werden alle benötigten Services definiert. Ein vollständig konfigurierter Client-Service ist in \autoref{lst:04-02-compose} dargestellt. Nachfolgend wird auf alle Konfigurationen eines solchen Clients eingegangen.
 
-\begin{codebox}[float, label={lst:04-02-compose}]{yaml}{MQTT-Publisher Service in docker-compose.yaml}
+\begin{codebox}[label={lst:04-02-compose}]{yaml}{MQTT-Publisher Service in docker-compose.yaml}
 mqtt-subscriber:
   build:
     context: ./src

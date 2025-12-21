@@ -1,7 +1,7 @@
 \section{Systemarchitektur}
 \label{sec:04-01-architecture}
 
-Die prototypische Testumgebung folgt einer containerbasierten Architektur, die eine reproduzierbare und vergleichbare Untersuchung beider \gls{pubsub}-Protokolle ermöglicht. Ziel der Architektur ist es, den Datenaustausch zwischen einem \gls{sdv} und einem \gls{dt} in abstrahierter Form nachzubilden und dabei den Einfluss der eingesetzten Protokolle isoliert zu analysieren. Dieses Kapitel beschreibt den konzeptionellen Aufbau des Systems, die Interaktion der einzelnen Komponenten sowie zentrale Entwurfsentscheidungen. Konkrete Implementierungsdetails werden in \autoref{sec:04-02-implementation} behandelt.
+Die prototypische Testumgebung folgt einer containerbasierten Architektur, die eine reproduzierbare und vergleichbare Untersuchung beider \gls{pubsub}-Protokolle ermöglicht. Ziel der Architektur ist es, den Datenaustausch zwischen einem \gls{sdv} und einem \gls{dt} in abstrahierter Form nachzubilden und dabei den Einfluss der eingesetzten Protokolle isoliert zu analysieren. Dieses Kapitel beschreibt den konzeptionellen Aufbau des Systems, die Interaktion der einzelnen Komponenten sowie zentrale Entwurfsentscheidungen.
 
 \subsection{Überblick}
 \label{subsec:04-01-01-overview}
@@ -52,7 +52,7 @@ Ein weiterer unterstützender Service erfasst während der Laufzeit eines Testdu
 
 Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host} gespeichert. Die \gls{container} exportieren ihre Ergebnisdateien über Docker Volumes aus dem \gls{container}-Dateisystem. Für jeden Testdurchlauf wird ein eigenes Verzeichnis mit einer eindeutigen ID im Format \texttt{YYYYMMDD-HHMMSS} angelegt. Dieses Verzeichnis enthält sowohl die Metadaten des Durchlaufs als auch die von den Publishern, Subscribern und dem Ressourcen-Monitoring erzeugten Messdateien. \autoref{fig:04-01-01-directory-structure-of-measurements} zeigt die resultierende Verzeichnisstruktur exemplarisch.
 
-\begin{figure}
+\begin{figure}[H]
     \begin{tikzpicture}[
             grow via three points={one child at (0.5,-0.7) and
                     two children at (0.5,-0.7) and (0.5,-1.4)},
