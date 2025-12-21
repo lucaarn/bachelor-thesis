@@ -1,12 +1,12 @@
 \section{Systemarchitektur}
 \label{sec:04-01-architecture}
 
-Die prototypische Testumgebung folgt einer containerbasierten Architektur, die eine reproduzierbare und vergleichbare Untersuchung unterschiedlicher \gls{pubsub}-Protokolle ermöglicht. Ziel der Architektur ist es, den Datenaustausch zwischen einem \gls{sdv} und einem \gls{dt} in abstrahierter Form nachzubilden und dabei den Einfluss der eingesetzten Kommunikationsprotokolle isoliert zu analysieren. Dieses Kapitel beschreibt den konzeptionellen Aufbau des Systems, die Interaktion der einzelnen Komponenten sowie zentrale Entwurfsentscheidungen. Konkrete Implementierungsdetails werden in \autoref{sec:04-02-implementation} behandelt.
+Die prototypische Testumgebung folgt einer containerbasierten Architektur, die eine reproduzierbare und vergleichbare Untersuchung beider \gls{pubsub}-Protokolle ermöglicht. Ziel der Architektur ist es, den Datenaustausch zwischen einem \gls{sdv} und einem \gls{dt} in abstrahierter Form nachzubilden und dabei den Einfluss der eingesetzten Protokolle isoliert zu analysieren. Dieses Kapitel beschreibt den konzeptionellen Aufbau des Systems, die Interaktion der einzelnen Komponenten sowie zentrale Entwurfsentscheidungen. Konkrete Implementierungsdetails werden in \autoref{sec:04-02-implementation} behandelt.
 
 \subsection{Überblick}
 \label{subsec:04-01-01-overview}
 
-Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikationsparadigma (vgl. \autoref{subsec:02-03-01-paradigm}) und bildet den Datenaustausch zwischen Publishern, einem zentralen Broker und Subscribern nach. Ziel ist eine isolierte Testumgebung, in der verschiedene Protokolle unter identischen Randbedingungen evaluiert werden können. Der Entwurf der Architektur folgt dabei den nachfolgenden Prinzipien:
+Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikationsparadigma (vgl. \autoref{subsec:02-03-01-paradigm}) und bildet den Datenaustausch zwischen Publishern, einem zentralen Broker und Subscribern nach. Ziel ist eine isolierte Testumgebung, in der verschiedene Protokolle unter identischen Randbedingungen evaluiert werden können. Der Entwurf der Architektur folgt dabei den nachfolgenden Prinzipien.
 
 \paragraph{Reproduzierbarkeit} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Ermöglicht wird dies durch die Verwendung von \gls{container}n und deterministischen Testabläufen.
 
@@ -14,7 +14,7 @@ Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikations
 
 \paragraph{Isolation} Jede Komponente des Systems läuft in einem eigenen \gls{container}, wodurch die gegenseitige Beeinflussung minimiert werden.
 
-\paragraph{Messbarkeit} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese auf dem \gls{host} für die spätere Analyse. Die Metriken umfassen Metadaten für einen vollständigen Testdurchlauf, Messwerte eines einzelnen Clients sowie die Performance jedes \gls{container}s.
+\paragraph{Messbarkeit} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese für die spätere Analyse auf dem \gls{host}. Die Metriken umfassen Metadaten für einen vollständigen Testdurchlauf, Messwerte eines einzelnen Clients sowie die Performance jedes \gls{container}s.
 
 \paragraph{Protokollneutralität} Die Architektur ist so gestaltet, dass sowohl MQTT als auch NATS ohne grob strukturelle Änderungen evaluiert werden können. Die protokollspezifische Logik beschränkt sich auf die Client-Implementierung.
 
