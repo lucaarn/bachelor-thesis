@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 from nats.aio.client import Client as NATS
 
@@ -22,29 +23,58 @@ class NATSSubscriber(BaseSubscriber):
 
         super().__init__(config, logger)
 
+        # NATS-spezifische Konfiguration
+        self.use_jetstream = os.getenv("JETSTREAM", "false").lower() == "true"
+
         # NATS Client
         self.client = NATS()
+        self.jetstream = None
 
     async def connect(self):
         await self.client.connect(
             f"nats://{self.config.broker_host}:{self.config.broker_port}",
             name=self.config.client_id,
         )
-        print("NATS Subscriber verbunden")
+
+        if self.use_jetstream:
+            # JetStream Context
+            self.jetstream = self.client.jetstream()
+
+            # Stream erstellen
+            try:
+                await self.jetstream.add_stream(
+                    name="stream", subjects=[self.config.topic]
+                )
+            except Exception as e:
+                print(f"Fehler: {e}")
+
+        print(f"NATS{' JetStream' if self.use_jetstream else ''} Subscriber verbunden")
 
     async def subscribe(self):
         # Callback Funktion zur Verarbeitung einer Nachricht
         async def _callback(msg):
             await self.handle_payload(msg.data)
+            if self.use_jetstream:
+                # JetStream Acknowledgement
+                await msg.ack()
 
-        await self.client.subscribe(self.config.topic, cb=_callback)
-        print(f"NATS Subject {self.config.topic} abonniert")
+        if self.use_jetstream:
+            assert self.jetstream
+            await self.jetstream.subscribe(
+                self.config.topic, durable=self.config.client_id, cb=_callback
+            )
+        else:
+            await self.client.subscribe(self.config.topic, cb=_callback)
+
+        print(
+            f"NATS{' JetStream' if self.use_jetstream else ''} Subject {self.config.topic} abonniert"
+        )
 
     async def shutdown(self):
         print("NATS Shutdown...")
         await self.client.close()
         self.logger.close()
-        print("NATS Subscriber beendet")
+        print(f"NATS{' JetStream' if self.use_jetstream else ''} Subscriber beendet")
 
 
 if __name__ == "__main__":

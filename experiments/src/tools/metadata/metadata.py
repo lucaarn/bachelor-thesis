@@ -29,7 +29,9 @@ def main():
             }
         )
     elif broker_type == "nats":
-        scenario.update({"subject": os.getenv("NATS_SUBJECT")})
+        scenario.update(
+            {"subject": os.getenv("NATS_SUBJECT"), "jetstream": os.getenv("JETSTREAM")}
+        )
 
     # Gesamte Metadaten
     metadata = {

@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 from nats.aio.client import Client as NATS
 
@@ -22,23 +23,36 @@ class NATSPublisher(BasePublisher):
 
         super().__init__(config, logger, create_message_with_size)
 
+        # NATS-spezifische Konfiguration
+        self.use_jetstream = os.getenv("JETSTREAM", "false").lower() == "true"
+
         # NATS Client
         self.client = NATS()
+        self.jetstream = None
 
     async def connect(self):
         await self.client.connect(
             f"nats://{self.config.broker_host}:{self.config.broker_port}",
             name=self.config.client_id,
         )
-        print("NATS Publisher verbunden")
+
+        if self.use_jetstream:
+            # JetStream Context
+            self.jetstream = self.client.jetstream()
+
+        print(f"NATS{' JetStream' if self.use_jetstream else ''} Publisher verbunden")
 
     async def send_message(self, payload: bytes):
-        await self.client.publish(subject=self.config.topic, payload=payload)
+        if self.use_jetstream:
+            assert self.jetstream
+            await self.jetstream.publish(subject=self.config.topic, payload=payload)
+        else:
+            await self.client.publish(subject=self.config.topic, payload=payload)
 
     async def shutdown(self):
         print("NATS Shutdown...")
         await self.client.close()
-        print("NATS Publisher beendet")
+        print(f"NATS{' JetStream' if self.use_jetstream else ''} Publisher beendet")
 
 
 if __name__ == "__main__":

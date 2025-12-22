@@ -88,7 +88,7 @@ services:
     container_name: nats-broker
     ports:
       - "4222:4222"
-    # command: ["-js"]
+    command: ["-js"]
     depends_on:
       metadata:
         condition: service_completed_successfully
