@@ -90,27 +90,28 @@ Verschlüsselung und Authentifizierung sind essenziell für die Sicherheit der K
 
 \paragraph{Zuverlässigkeit}
 
-Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert das letzte Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream arbeitet mit einem Stream von Nachrichten, wodurch Persistenz und eine Art \gls{qos} gewährleistet werden kann. MQTT unterstützt konkrete \gls{qos}-Level und bietet \texttt{retain} für eine Art Persistenz. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen.
+Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert das letzte Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream arbeitet mit einem Stream von Nachrichten, wodurch Persistenz und eine Art \gls{qos} gewährleistet werden kann. MQTT unterstützt konkrete \gls{qos}-Level und bietet \texttt{retain} für eine Art Persistenz. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen. In \autoref{tab:03-02-szenarios} bezeichnet \glqq Minimum\grqq{} die Verwendung von \gls{qos} 0 sowie \texttt{retain=false} für MQTT und NATS Core. \glqq Maximum\grqq{} ist gleichbedeutend mit \gls{qos} 2 sowie \texttt{retain=true} und NATS JetStream.
 
 \paragraph{Finale Testszenarien}
 
-\autoref{tab:03-02-szenarios} fasst alle in der Arbeit betrachteten \nameref{tab:03-02-szenarios} und deren variierende Parameter zusammen. Zellen, die nicht mit einem Wert gefüllt sind, entsprechen dem Wert des Baseline-Szenarios.
+\autoref{tab:03-02-szenarios} fasst alle in der Arbeit betrachteten \nameref{tab:03-02-szenarios} und deren variierende Parameter zusammen. Zellen, die nicht mit einem Wert gefüllt sind, entsprechen dem Wert des Baseline-Szenarios. Anhand dieser Szenarien lässt sich der Einfluss der Parameter auf die Kommunikation und die quantitativen Metriken isoliert betrachten. Das Szenario \texttt{10\_full} dient einer abschließenden Vergleichbarkeit beider Protokolle hinsichtlich eines echten Szenarios, in dem maximale Sicherheit und Zustellgarantie bei hoher Datenlast erforderlich ist.
 
 \begin{table}[H]
     \centering
     \begin{tabulary}{\textwidth}{|L|L|L|L|L|L|}
         \hline
         \textbf{Szenario} & \textbf{Payload} & \textbf{Frequenz} & \textbf{Pub / Sub} & \textbf{Zuverlässigkeit} & \textbf{Sicherheit} \\ \hline
-        0\_baseline       & 1 kB             & 20 Hz             & 1 / 1              & QoS 0 / Core             & keine               \\ \hline
-        1\_pl\_mid        & 512 kB           & -                 & -                  & -                        & -                   \\ \hline
-        2\_pl\_high       & 16 MB            & -                 & -                  & -                        & -                   \\ \hline
-        3\_pl\_max        & 256 MB           & -                 & -                  & -                        & -                   \\ \hline
-        4\_freq\_high     & -                & 100 Hz            & -                  & -                        & -                   \\ \hline
-        5\_scale\_pub     & -                & -                 & 25 / 1             & -                        & -                   \\ \hline
-        6\_scale\_sub     & -                & -                 & 1 / 25             & -                        & -                   \\ \hline
-        7\_scale\_both    & -                & -                 & 25 / 25            & -                        & -                   \\ \hline
-        8\_reliability    & -                & -                 & -                  & QoS 2 / JetStream        & -                   \\ \hline
-        9\_security       & -                & -                 & -                  & -                        & TLS, Auth           \\ \hline
+        00\_baseline       & 1 kB             & 25 Hz             & 1 / 1              & Minimum                 & keine              \\ \hline
+        01\_pl\_mid        & 512 kB           & -                 & -                  & -                       & -                  \\ \hline
+        02\_pl\_high       & 16 MB            & -                 & -                  & -                       & -                  \\ \hline
+        03\_freq\_mid      & -                & 50 Hz             & -                  & -                       & -                  \\ \hline
+        04\_freq\_high     & -                & 100 Hz            & -                  & -                       & -                  \\ \hline
+        05\_scale\_pub     & -                & -                 & 25 / 1             & -                       & -                  \\ \hline
+        06\_scale\_sub     & -                & -                 & 1 / 25             & -                       & -                  \\ \hline
+        07\_scale\_both    & -                & -                 & 25 / 25            & -                       & -                  \\ \hline
+        08\_reliability    & -                & -                 & -                  & Maximum                 & -                  \\ \hline
+        09\_security       & -                & -                 & -                  & -                       & TLS, Auth          \\ \hline
+        10\_full           & 512 kB           & 100 Hz            & 25 / 25            & Maximum                 & TLS, Auth          \\ \hline
     \end{tabulary}
     \caption{Testszenarien}
     \label{tab:03-02-szenarios}
