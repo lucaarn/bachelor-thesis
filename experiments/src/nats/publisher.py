@@ -49,7 +49,7 @@ class NATSPublisher(BasePublisher):
             await self.jetstream.publish(
                 subject=self.config.topic,
                 payload=payload,
-                headers={"Nats-Msg-Id": uuid4().hex[:8]},
+                headers={"Nats-Msg-Id": uuid4().hex},
             )
         else:
             await self.client.publish(subject=self.config.topic, payload=payload)
