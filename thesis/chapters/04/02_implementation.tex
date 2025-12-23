@@ -122,7 +122,13 @@ Die MQTT-Clients basieren auf der Bibliothek \texttt{aiomqtt}, welche mit einem 
 
 \subsection{NATS-Implementierung}
 
-Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} umgesetzt, die eine native \texttt{asyncio}-basierte Implementierung bereitstellt. Subscriber registrieren sich für ein Subject und übergeben eine Callback-Funktion, die bei Eintreffen einer Nachricht aufgerufen wird. Falls im Szenario NATS JetStream verwendet werden soll, müssen einige weitere Funktionen aufgerufen werden. Dafür legt der erste Subscriber, der sich mit dem Broker verbindet, einen Stream im Broker an. Nachrichten müssen entsprechend vom Publisher in diesen Stream veröffentlicht werden. Der Subscriber abonniert zusätzlich den angelegten Stream. Auch die in \autoref{para:02-04-02-jetstream} beschriebenen nötigen Anpassungen für eine \texttt{exactly once}-Kommunikation wurden implementiert. Die Verarbeitung der Daten erfolgt analog zur MQTT-Implementierung.
+Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} umgesetzt, die eine native \texttt{asyncio}-basierte Implementierung bereitstellt. Subscriber registrieren sich für ein Subject und übergeben eine Callback-Funktion, die bei Eintreffen einer Nachricht aufgerufen wird. Falls im Szenario NATS JetStream verwendet werden soll, müssen einige weitere Funktionen aufgerufen werden. Dafür legt der erste Subscriber, der sich mit dem Broker verbindet, einen Stream im Broker an (s. \autoref{lst:04-02-nats-stream}). Nachrichten müssen entsprechend vom Publisher in diesen Stream veröffentlicht werden. Der Subscriber abonniert zusätzlich den angelegten Stream. Auch die in \autoref{para:02-04-02-jetstream} beschriebenen nötigen Anpassungen für eine \texttt{exactly once}-Kommunikation wurden implementiert. Die Verarbeitung der Daten erfolgt analog zur MQTT-Implementierung.
+
+\begin{codebox}[label={lst:04-02-nats-stream}]{python}{Anlegen eines Streams im NATS-Subscriber}
+await self.jetstream.add_stream(
+  name="stream", subjects=[self.config.topic]
+)
+\end{codebox}
 
 \subsection{Containerisierung}
 
@@ -179,7 +185,7 @@ Die Testausführung wird über eine \texttt{Makefile} gesteuert, die eine einfac
 In der Makefile werden einfache Befehle definiert, um die \gls{image}s zu Bauen und einen Testdurchlauf zu starten sowie beenden inklusive Bereinigung der Volumes. Innerhalb des Befehls können die zur Ausführung benötigten Parameter einfach gesetzt werden. Ein typischer Testaufruf ist in \autoref{lst:04-02-make-command} dargestellt. Dieser Befehl startet einen MQTT-Testdurchlauf mit fünf Publishern sowie zehn Subscribern, die mit den Werten aus Szenario \texttt{0\_baseline} konfiguriert werden.
 
 \begin{codebox}[label={lst:04-02-make-command}]{bash}{Beispielhafter Testaufruf}
-make mqtt SCEN=0_baseline PUBS=5 SUBS=10
+make mqtt SCENARIO=0_baseline PUBS=5 SUBS=10
 \end{codebox}
 
 \paragraph{Szenario-Verwaltung}
