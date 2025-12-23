@@ -50,28 +50,30 @@ Ein weiterer unterstützender Service erfasst während der Laufzeit eines Testdu
 \subsection{Persistierung}
 \label{subsec:04-01-03-persistence}
 
-Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host} gespeichert. Die \gls{container} exportieren ihre Ergebnisdateien über Docker Volumes aus dem \gls{container}-Dateisystem. Für jeden Testdurchlauf wird ein eigenes Verzeichnis mit einer eindeutigen ID im Format \texttt{YYYYMMDD-HHMMSS} angelegt. Dieses Verzeichnis enthält sowohl die Metadaten des Durchlaufs als auch die von den Publishern, Subscribern und dem Ressourcen-Monitoring erzeugten Messdateien. \autoref{fig:04-01-01-directory-structure-of-measurements} zeigt die resultierende Verzeichnisstruktur exemplarisch.
+Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host} gespeichert. Die \gls{container} exportieren ihre Ergebnisdateien über Docker Volumes aus dem \gls{container}-Dateisystem. Die Testdurchläufe werden gruppiert nach verwendetem Protokoll und durchgeführtem Szenario. Für jeden Testdurchlauf wird ein eigenes Verzeichnis mit einer eindeutigen ID angelegt. Dieses Verzeichnis enthält sowohl die Metadaten des Durchlaufs als auch die von den Publishern, Subscribern und dem Ressourcen-Monitoring erzeugten Messdateien. \autoref{fig:04-01-01-directory-structure-of-measurements} zeigt die resultierende Verzeichnisstruktur.
 
 \begin{figure}[H]
-    \begin{tikzpicture}[
-            grow via three points={one child at (0.5,-0.7) and
-                    two children at (0.5,-0.7) and (0.5,-1.4)},
-            edge from parent path={(\tikzparentnode.south) |- (\tikzchildnode.west)}]
+        \begin{tikzpicture}[
+                        grow via three points={one child at (0.5,-0.7) and
+                                        two children at (0.5,-0.7) and (0.5,-1.4)},
+                        edge from parent path={(\tikzparentnode.south) |- (\tikzchildnode.west)}]
 
-        \node [folder] {results}
-        child { node [folder] {{\textless mqtt|nats\textgreater}}
-                child { node [folder] {{\textless RUN\_ID\textgreater}}
-                        child { node {\_metadata.json}}
-                        child { node {publisher\_*.csv}}
-                        child { node {subscriber\_*.csv}}
-                        child { node [folder] {{stats}}
-                            child { node {\textless container\textgreater.csv} }
-                        }
-                    }
-            };
-    \end{tikzpicture}
-    \caption{Verzeichnisstruktur der Messergebnisse}
-    \label{fig:04-01-01-directory-structure-of-measurements}
+                \node [folder] {results}
+                child { node [folder] {{\textless mqtt|nats\textgreater}}
+                                child { node [folder] {{\textless scenario\textgreater}}
+                                                child { node [folder] {{\textless YYYYMMDD-HHMMSS\textgreater}}
+                                                                child { node {\_metadata.json}}
+                                                                child { node {publisher\_\textless hostname\textgreater.csv}}
+                                                                child { node {subscriber\_\textless hostname\textgreater.csv}}
+                                                                child { node [folder] {{stats}}
+                                                                                child { node {\textless container\_name\textgreater.csv} }
+                                                                        }
+                                                        }
+                                        }
+                        };
+        \end{tikzpicture}
+        \caption{Verzeichnisstruktur der Messergebnisse}
+        \label{fig:04-01-01-directory-structure-of-measurements}
 \end{figure}
 
 \subsection{Messgenauigkeit}
