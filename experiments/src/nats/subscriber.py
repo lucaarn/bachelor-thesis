@@ -2,6 +2,7 @@ import asyncio
 import os
 
 from nats.aio.client import Client as NATS
+from nats.aio.msg import Msg
 
 from common.base import BaseSubscriber
 from common.config import SubscriberConfig
@@ -52,11 +53,11 @@ class NATSSubscriber(BaseSubscriber):
 
     async def subscribe(self):
         # Callback Funktion zur Verarbeitung einer Nachricht
-        async def _callback(msg):
+        async def _callback(msg: Msg):
             await self.handle_payload(msg.data)
             if self.use_jetstream:
                 # JetStream Acknowledgement
-                await msg.ack()
+                await msg.ack_sync()
 
         if self.use_jetstream:
             assert self.jetstream
