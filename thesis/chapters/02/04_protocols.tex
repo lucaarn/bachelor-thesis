@@ -76,6 +76,7 @@ NATS verwendet Subjects zur Adressierung von Nachrichten. Analog zu MQTT handelt
 Die Semantik entspricht damit dem Verhalten der MQTT-Wildcards. \cite{403:Fernando.2021}
 
 \paragraph{JetStream}
+\label{para:02-04-02-jetstream}
 
 NATS Core folgt dem Prinzip \textit{at most once} und speichert keine Nachrichten. Mit Version 2.2 wurde JetStream eingeführt. Es handelt sich um eine Erweiterung, die neben der Verarbeitung einzelner Events auch das Speichern kompletter Nachrichtenströme ermöglicht. JetStream unterstützt damit immer eine \textit{at least once}-Zustellung. \cite{403:Fernando.2021} Darüber hinaus ist auch eine \texttt{at most once}-Zustellung durch Konfigurationen seitens Publisher und Subscriber möglich. Auf der veröffentlichenden Seite muss der Header mit einer eindeutigen ID versehen werden, wodurch der Server sicherstellen kann, dass keine Duplikate im Stream auftauchen. Zusätzlich muss der Subscriber statt eines einfach Acknowledgements ein Doppeltes einleiten. Dadurch wird bestätigt, dass die Nachricht nicht erneut vom Server an den Subscriber gesendet wird. \cite{909:JetStreamDeepDive} Da JetStream Nachrichten persistiert und deren Historie verwaltet, ergeben sich höhere Anforderungen an Ressourcen wie Speicherplatz und Rechenleistung. Insbesondere für kleine Edge-Geräte ist JetStream daher nicht geeignet. \cite{901:natsvsmqtt}
 
