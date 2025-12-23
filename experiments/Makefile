@@ -1,7 +1,5 @@
-SCENARIOS_DIR := ./configs/scenarios
 # Variables
-SCEN ?= 0_baseline
-SCENARIO := $(SCENARIOS_DIR)/$(SCEN).env
+SCENARIO ?= 0_baseline
 RUN_ID ?= $(shell date +%Y%m%d-%H%M%S)
 PUBS ?= 1
 SUBS ?= 1
@@ -16,7 +14,7 @@ mqtt:
 	@echo "Using scenario: $(SCENARIO)"
 	@echo "RUN_ID: $(RUN_ID)"
 	@echo "SCALE: $(PUBS) publisher(s), $(SUBS) subscriber(s)"
-	SCENARIO_FILE=$(SCENARIO) RUN_ID=$(RUN_ID) BROKER_TYPE=mqtt PUBLISHERS=$(PUBS) SUBSCRIBERS=$(SUBS) docker compose --profile mqtt up --scale mqtt-publisher=$(PUBS) --scale mqtt-subscriber=$(SUBS)
+	SCENARIO=$(SCENARIO) RUN_ID=$(RUN_ID) BROKER_TYPE=mqtt PUBLISHERS=$(PUBS) SUBSCRIBERS=$(SUBS) docker compose --profile mqtt up --scale mqtt-publisher=$(PUBS) --scale mqtt-subscriber=$(SUBS)
 
 nats:
 	@echo "Running NATS experiment"

@@ -4,14 +4,14 @@ services:
     build: ./src/tools/metadata
     container_name: metadata
     env_file:
-      - ${SCENARIO_FILE:-./configs/scenarios/0_baseline.env}
+      - ./configs/scenarios/${SCENARIO}.env
     environment:
       - RUN_ID=${RUN_ID}
       - BROKER_TYPE=${BROKER_TYPE}
       - PUBLISHERS=${PUBLISHERS}
       - SUBSCRIBERS=${SUBSCRIBERS}
     volumes:
-      - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
+      - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
     restart: "no"
 
   stats:
@@ -21,7 +21,7 @@ services:
     container_name: stats
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
+      - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
     depends_on:
       metadata:
         condition: service_completed_successfully
@@ -51,7 +51,7 @@ services:
       - BROKER_HOST=mqtt-broker
       - BROKER_PORT=1883
     volumes:
-      - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
+      - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
     depends_on:
       metadata:
         condition: service_completed_successfully
@@ -71,7 +71,7 @@ services:
       - BROKER_HOST=mqtt-broker
       - BROKER_PORT=1883
     volumes:
-      - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
+      - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
     depends_on:
       metadata:
         condition: service_completed_successfully
@@ -106,7 +106,7 @@ services:
       - BROKER_HOST=nats-broker
       - BROKER_PORT=4222
     volumes:
-      - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
+      - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
     depends_on:
       nats-broker:
         condition: service_started
@@ -124,7 +124,7 @@ services:
       - BROKER_HOST=nats-broker
       - BROKER_PORT=4222
     volumes:
-      - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
+      - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
     depends_on:
       nats-broker:
         condition: service_started
