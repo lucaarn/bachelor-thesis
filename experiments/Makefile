@@ -1,5 +1,5 @@
 # Variables
-SCENARIO ?= 0_baseline
+SCENARIO ?= 00_baseline
 RUN_ID ?= $(shell date +%Y%m%d-%H%M%S)
 PUBS ?= 1
 SUBS ?= 1
