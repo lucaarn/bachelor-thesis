@@ -13,12 +13,13 @@ def main():
     broker_type = os.getenv("BROKER_TYPE")
     scenario = {
         "experiment_name": os.getenv("EXPERIMENT_NAME"),
-        "publishers": os.getenv("PUBLISHERS"),
-        "subscribers": os.getenv("SUBSCRIBERS"),
         "message_size": os.getenv("MESSAGE_SIZE"),
         "message_count_per_pub": os.getenv("MESSAGE_COUNT"),
         "publish_rate_per_pub": os.getenv("PUBLISH_RATE"),
         "subscriber_timeout": os.getenv("SUBSCRIBER_TIMEOUT"),
+        "publishers": os.getenv("PUBLISHERS"),
+        "subscribers": os.getenv("SUBSCRIBERS"),
+        "security": os.getenv("SECURITY"),
     }
 
     # Szenario (Broker-spezifisch)

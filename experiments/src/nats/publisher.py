@@ -1,5 +1,6 @@
 import asyncio
 import os
+from typing import Any
 from uuid import uuid4
 
 from nats.aio.client import Client as NATS
@@ -32,10 +33,16 @@ class NATSPublisher(BasePublisher):
         self.jetstream = None
 
     async def connect(self):
-        await self.client.connect(
-            f"nats://{self.config.broker_host}:{self.config.broker_port}",
-            name=self.config.client_id,
-        )
+        params: dict[str, Any] = {
+            "servers": f"nats://{self.config.broker_host}:{self.config.broker_port}",
+            "name": self.config.client_id,
+        }
+
+        if self.config.security_enabled:
+            params["user"] = self.config.username
+            params["password"] = self.config.password
+
+        await self.client.connect(**params)
 
         if self.use_jetstream:
             # JetStream Context

@@ -87,7 +87,9 @@ services:
     container_name: nats-broker
     ports:
       - "4222:4222"
-    command: ["-js"]
+    volumes:
+      - ./configs/nats/${NATS_CONFIG_FILE}:/nats-server.conf
+    command: ["-js", "-c", "/nats-server.conf"]
     depends_on:
       metadata:
         condition: service_completed_successfully
