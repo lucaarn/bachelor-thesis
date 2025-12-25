@@ -12,6 +12,10 @@ def _env_int(name: str, default: int) -> int:
     return int(val) if val is not None else default
 
 
+def _env_bool(name: str, default: str) -> bool:
+    return os.getenv(name, default).lower() == "true"
+
+
 def _hostname_default() -> str:
     return os.getenv("HOSTNAME", str(datetime.now().timestamp()))
 
@@ -24,6 +28,9 @@ class BaseConfig:
     topic: str
     message_size: int
     publish_rate: int
+    security_enabled: bool
+    username: str
+    password: str
 
     @classmethod
     def _build_common(
@@ -37,6 +44,9 @@ class BaseConfig:
             "topic": _env_str(topic_env, default_topic),
             "message_size": _env_int("MESSAGE_SIZE", 100),
             "publish_rate": _env_int("PUBLISH_RATE", 10),
+            "security_enabled": _env_bool("SECURITY", "false"),
+            "username": "username",
+            "password": "password",
         }
 
 

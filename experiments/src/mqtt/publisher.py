@@ -32,11 +32,17 @@ class MQTTPublisher(BasePublisher):
         self.client: Optional[Client] = None
 
     async def connect(self):
-        self.client = Client(
-            self.config.broker_host,
-            self.config.broker_port,
-            protocol=ProtocolVersion.V5,
-        )
+        params = {
+            "hostname": self.config.broker_host,
+            "port": self.config.broker_port,
+            "protocol": ProtocolVersion.V5,
+        }
+
+        if self.config.security_enabled:
+            params["username"] = self.config.username
+            params["password"] = self.config.password
+
+        self.client = Client(**params)
         await self.client.__aenter__()
         print("MQTT Publisher verbunden")
 
