@@ -5,6 +5,6 @@ WORKDIR /app
 RUN pip install --no-cache-dir docker==7.1.0
 
 COPY common /app/common
-COPY tools/stats/stats.py .
+COPY tools/monitoring/monitoring.py .
 
-CMD ["python", "-u", "stats.py"]
+CMD ["python", "-u", "monitoring.py"]

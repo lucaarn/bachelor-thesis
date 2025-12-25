@@ -14,11 +14,11 @@ services:
       - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
     restart: "no"
 
-  stats:
+  monitoring:
     build:
       context: ./src
-      dockerfile: ./tools/stats/Dockerfile
-    container_name: stats
+      dockerfile: ./tools/monitoring/Dockerfile
+    container_name: monitoring
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results

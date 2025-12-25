@@ -9,27 +9,20 @@ from docker.models.containers import Container
 from common.helpers import CSVLogger
 
 
-class Stats:
+class Monitoring:
     def __init__(self):
         self.interval = 0.1
         self.client = docker.from_env()
         self.loggers: Dict[str, CSVLogger] = {}
         self.running = True
 
-        self.columns = [
-            "timestamp_ns",
-            "cpu_percent",
-            "memory_mb",
-            "memory_percent",
-            "net_rx_mb",
-            "net_tx_mb",
-        ]
+        self.columns = ["timestamp_ns", "cpu_percent", "memory_mb", "memory_percent"]
 
     def _get_logger(self, container_name: str) -> CSVLogger:
         """Gibt Logger für Container zurück"""
         if container_name not in self.loggers:
             self.loggers[container_name] = CSVLogger(
-                base_dir="/app/results/stats",
+                base_dir="/app/results/resources",
                 filename=container_name,
                 columns=self.columns,
             )
@@ -56,17 +49,10 @@ class Stats:
         mem_usage = stats["memory_stats"]["usage"]
         mem_limit = stats["memory_stats"]["limit"]
 
-        # Network
-        networks = stats.get("networks", {})
-        net_rx = sum(n["rx_bytes"] for n in networks.values())
-        net_tx = sum(n["tx_bytes"] for n in networks.values())
-
         return {
             "cpu_percent": round(cpu_percent, 2),
             "memory_mb": round(mem_usage / (1024 * 1024), 2),
             "memory_percent": round((mem_usage / mem_limit) * 100, 2),
-            "net_rx_mb": round(net_rx / (1024 * 1024), 2),
-            "net_tx_mb": round(net_tx / (1024 * 1024), 2),
         }
 
     async def _collect_container_stats(self, container: Container):
@@ -164,8 +150,7 @@ class Stats:
 
 
 async def main():
-    stats = Stats()
-    await stats.run()
+    await Monitoring().run()
 
 
 if __name__ == "__main__":
