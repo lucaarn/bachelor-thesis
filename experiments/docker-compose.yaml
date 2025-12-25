@@ -8,8 +8,6 @@ services:
     environment:
       - RUN_ID=${RUN_ID}
       - BROKER_TYPE=${BROKER_TYPE}
-      - PUBLISHERS=${PUBLISHERS}
-      - SUBSCRIBERS=${SUBSCRIBERS}
     volumes:
       - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
     restart: "no"

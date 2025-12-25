@@ -13,10 +13,10 @@ build:
 	docker compose --profile mqtt --profile nats build
 
 mqtt:
-	SCENARIO=$(SCENARIO) RUN_ID=$(RUN_ID) BROKER_TYPE=mqtt PUBLISHERS=$(PUBS) SUBSCRIBERS=$(SUBS) docker compose --profile mqtt up --scale mqtt-publisher=$(PUBS) --scale mqtt-subscriber=$(SUBS)
+	SCENARIO=$(SCENARIO) RUN_ID=$(RUN_ID) BROKER_TYPE=mqtt docker compose --profile mqtt up --scale mqtt-publisher=$(PUBS) --scale mqtt-subscriber=$(SUBS)
 
 nats:
-	SCENARIO_FILE=$(SCENARIO) RUN_ID=$(RUN_ID) BROKER_TYPE=nats PUBLISHERS=$(PUBS) SUBSCRIBERS=$(SUBS) docker compose --profile nats up --scale nats-publisher=$(PUBS) --scale nats-subscriber=$(SUBS)
+	SCENARIO=$(SCENARIO) RUN_ID=$(RUN_ID) BROKER_TYPE=nats docker compose --profile nats up --scale nats-publisher=$(PUBS) --scale nats-subscriber=$(SUBS)
 
 down:
 	docker compose --profile mqtt --profile nats down -v
