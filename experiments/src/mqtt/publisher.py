@@ -2,7 +2,7 @@ import asyncio
 import os
 from typing import Optional
 
-from aiomqtt import Client
+from aiomqtt import Client, ProtocolVersion
 
 from common.base import BasePublisher
 from common.config import PublisherConfig
@@ -32,7 +32,11 @@ class MQTTPublisher(BasePublisher):
         self.client: Optional[Client] = None
 
     async def connect(self):
-        self.client = Client(self.config.broker_host, self.config.broker_port)
+        self.client = Client(
+            self.config.broker_host,
+            self.config.broker_port,
+            protocol=ProtocolVersion.V5,
+        )
         await self.client.__aenter__()
         print("MQTT Publisher verbunden")
 

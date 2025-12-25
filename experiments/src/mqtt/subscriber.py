@@ -2,7 +2,7 @@ import asyncio
 import os
 from typing import Optional
 
-from aiomqtt import Client
+from aiomqtt import Client, ProtocolVersion
 
 from common.base import BaseSubscriber
 from common.config import SubscriberConfig
@@ -31,7 +31,11 @@ class MQTTSubscriber(BaseSubscriber):
         self.client: Optional[Client] = None
 
     async def connect(self):
-        self.client = Client(self.config.broker_host, self.config.broker_port)
+        self.client = Client(
+            self.config.broker_host,
+            self.config.broker_port,
+            protocol=ProtocolVersion.V5,
+        )
         self._client_context = self.client.__aenter__()
         await self._client_context
         print("MQTT Subscriber verbunden")
