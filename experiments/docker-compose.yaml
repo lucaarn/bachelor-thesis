@@ -30,6 +30,7 @@ services:
     container_name: mqtt-broker
     ports:
       - "1883:1883"
+      - "8883:8883"
     volumes:
       - ./configs/mqtt/${MQTT_CONFIG_FILE}:/mosquitto/config/mosquitto.conf
       - ./configs/mqtt/certs:/mosquitto/certs
