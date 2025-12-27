@@ -92,6 +92,7 @@ services:
       - "4222:4222"
     volumes:
       - ./configs/nats/${NATS_CONFIG_FILE}:/nats-server.conf
+      - ./configs/mqtt/certs:/certs
     command: ["-js", "-c", "/nats-server.conf"]
     depends_on:
       metadata:
@@ -111,6 +112,7 @@ services:
       - BROKER_PORT=4222
     volumes:
       - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
+      - ./configs/nats/certs:/app/certs
     depends_on:
       nats-broker:
         condition: service_started
@@ -129,6 +131,7 @@ services:
       - BROKER_PORT=4222
     volumes:
       - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
+      - ./configs/nats/certs:/app/certs
     depends_on:
       nats-broker:
         condition: service_started

@@ -39,6 +39,8 @@ class NATSPublisher(BasePublisher):
         }
 
         if self.config.security_enabled:
+            params["tls"] = self.get_tls_context()
+            params["tls_hostname"] = "localhost"
             params["user"] = self.config.username
             params["password"] = self.config.password
 
