@@ -34,10 +34,10 @@ Die Broker werden über die jeweiligen Konfigurationsdateien für die betrachtet
 
 \subsection{Gemeinsame Abstraktionsschicht}
 
-Zur Sicherstellung der Vergleichbarkeit zwischen MQTT und NATS wurde eine gemeinsame, protokollunabhängige Abstraktionsschicht implementiert. Diese kapselt gemeinsame Funktionalitäten und definiert einheitliche Abläufe für Publisher und Subscriber, während protokollspezifische Details in separaten Implementierungen verbleiben.
+Zur Sicherstellung der Vergleichbarkeit zwischen MQTT und NATS wurde für die Clients eine gemeinsame, protokollunabhängige Abstraktionsschicht implementiert. Diese stellt gemeinsame Funktionalitäten bereit und definiert einheitliche Abläufe für Publisher und Subscriber, während protokollspezifische Details in separaten Implementierungen verbleiben.
 
 \paragraph{Konfigurationsverwaltung}
-\label{subsubsec:04-02-02-01-configuration}
+\label{para:04-02-03-01-configuration}
 
 Die Konfiguration der Clients erfolgt ausschließlich über Umgebungsvariablen. Diese ermöglichen eine flexible Parametrisierung ohne Anpassung des Quellcodes und die reproduzierbare Durchführung der Experimente. Die Basiskonfiguration wird in einer gemeinsamen Klasse definiert und wird für die Publisher sowie Subscriber jeweils erweitert. Jeder Client erhält zudem eine eindeutige \texttt{client\_id}, die sich aus seiner Rolle und dem Hostnamen des \gls{container}s zusammensetzt. \autoref{lst:04-02-configuration} zeigt die Umsetzung der Konfigurationsklassen in Python.
 
@@ -64,7 +64,7 @@ class SubscriberConfig(BaseConfig):
 \end{codebox}
 
 \paragraph{Nachrichtengenerierung}
-\label{subsubsec:04-02-02-03-message-generation}
+\label{para:04-02-03-02-message-generation}
 
 Ein zentrales Ziel der Testumgebung ist das Generieren von Nachrichten mit fester Größe, um die in \autoref{subsec:03-02-04-szenarios} definierten \nameref{subsec:03-02-04-szenarios} korrekt abzubilden. Hierzu wird der Payload einer Nachricht dynamisch so erzeugt, dass eine vorgegebene Zielgröße exakt erreicht wird. Die Nachrichten bestehen aus strukturierten Metadaten (Zeitstempel und ID der Nachricht) sowie einem variablen Padding-Anteil. Es wird sichergestellt, dass die Generierung der Nachrichten deterministisch ist, um Reproduzierbarkeit zu gewährleisten.
 
@@ -164,7 +164,9 @@ nats-publisher:
     - nats
 \end{codebox}
 
-\paragraph{Images} Die eigens in Python implementierten Clients werden in einer \gls{dockerfile} verwendet, um daraus die benötigten \gls{image}s zu bauen. Dabei wird pro Protokoll ein \gls{image} verwendet, wobei die \gls{dockerfile}s für MQTT und NATS einem einheitlichen Schema folgen. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Es werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. \autoref{lst:04-02-dockerfile} zeigt die bedingte Ausführung am Ende der \gls{dockerfile}. Dies ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber.
+\paragraph{Images}
+
+Die eigens in Python implementierten Clients werden in einer \gls{dockerfile} verwendet, um daraus die benötigten \gls{image}s zu bauen. Dabei wird pro Protokoll ein \gls{image} verwendet, wobei die \gls{dockerfile}s für MQTT und NATS einem einheitlichen Schema folgen. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Es werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. \autoref{lst:04-02-dockerfile} zeigt die bedingte Ausführung am Ende der \gls{dockerfile}. Dies ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber.
 
 \begin{codebox}[label={lst:04-02-dockerfile}]{Dockerfile}{Auszug aus Dockerfile für MQTT Services}
 CMD if [ "$ROLE" = "publisher" ]; then \
@@ -174,19 +176,29 @@ CMD if [ "$ROLE" = "publisher" ]; then \
     fi
 \end{codebox} 
 
-\paragraph{Umgebungsvariablen} In \autoref{subsubsec:04-02-02-01-configuration} wurde die \nameref{subsubsec:04-02-02-01-configuration} der Clients mit Einsatz von Umgebungsvariablen beschrieben. Die Verwaltung erfolgt zum einen über eine \texttt{.env}-Datei, die das spezifische Szenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen.
+\paragraph{Umgebungsvariablen}
 
-\paragraph{Volumes} Die generierten Dateien eines Clients werden in einem Verzeichnis innerhalb des \gls{container}s abgelegt. Dieses ist durch die Definition eines Volumes mit einem Verzeichnis auf dem \gls{host} verknüpft. Außerdem werden die auf dem \gls{host} generierten Zertifikate für die \acrshort{tls}-Verbindung dem Service bereitgestellt.
+In \autoref{para:04-02-03-01-configuration} wurde die \nameref{para:04-02-03-01-configuration} der Clients mit Einsatz von Umgebungsvariablen beschrieben. Die Verwaltung erfolgt zum einen über eine \texttt{.env}-Datei, die das spezifische Szenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen.
 
-\paragraph{Abhängigkeiten} Es werden Abhängigkeiten zwischen den Services definiert, um das in \autoref{subsec:04-01-05-lifecycle} beschriebene schrittweise Hochfahren der \gls{container} zu gewährleisten. Dabei wurden unterschiedliche Bedingungen gewählt, um beispielsweise auf das erfolgreiche Terminieren des Metadaten-Services zu warten.
+\paragraph{Volumes}
 
-\paragraph{Profile} Ein zentraler Punkt für die isolierte Betrachtung der Protokolle ist die Verwendung von Profilen. Broker und Clients werden dabei entweder MQTT oder NATS zugeordnet und können unter Angabe von \texttt{----profile \textless mqtt|nats\textgreater} einzeln gestartet werden.
+Die generierten Dateien eines Clients werden in einem Verzeichnis innerhalb des \gls{container}s abgelegt. Dieses ist durch die Definition eines Volumes mit einem Verzeichnis auf dem \gls{host} verknüpft. Außerdem werden die auf dem \gls{host} generierten Zertifikate für die \acrshort{tls}-Verbindung dem Service bereitgestellt.
 
-\paragraph{Skalierung} Zusätzlich können die Services dynamisch über den Parameter \texttt{----scale} skaliert werden. Mit \texttt{docker compose up ----scale mqtt-publisher=5 mqtt-subscriber=10} fahren beispielsweise fünf Publisher- und zehn Subscriber-\gls{container} hoch.
+\paragraph{Abhängigkeiten}
+
+Es werden Abhängigkeiten zwischen den Services definiert, um das in \autoref{subsec:04-01-05-lifecycle} beschriebene schrittweise Hochfahren der \gls{container} zu gewährleisten. Dabei wurden unterschiedliche Bedingungen gewählt, um beispielsweise auf das erfolgreiche Terminieren des Metadaten-Services zu warten.
+
+\paragraph{Profile}
+
+Ein zentraler Punkt für die isolierte Betrachtung der Protokolle ist die Verwendung von Profilen. Broker und Clients werden dabei entweder MQTT oder NATS zugeordnet und können unter Angabe von \texttt{----profile \textless mqtt|nats\textgreater} einzeln gestartet werden.
+
+\paragraph{Skalierung}
+
+Zusätzlich können die Services dynamisch über den Parameter \texttt{----scale} skaliert werden. Mit \texttt{docker compose up ----scale mqtt-publisher=5 mqtt-subscriber=10} fahren beispielsweise fünf Publisher- und zehn Subscriber-\gls{container} hoch.
 
 \subsection{Testausführung und Parametrisierung}
 
-Die Testausführung wird über eine \texttt{Makefile} gesteuert, die eine einfache Anwendung der \gls{compose} Befehle ermöglicht. Die Definition der Szenarien erfolgt in eigenen \texttt{.env}-Dateien, die bei der Testausführung übergeben werden.
+Die Testausführung sowie Vor- als auch Nachbereitung wird über eine \texttt{Makefile} gesteuert, die eine einfache Anwendung der \gls{compose} Befehle ermöglicht. Die Definition der Szenarien erfolgt in eigenen \texttt{.env}-Dateien, die bei der Testausführung übergeben werden.
 
 \paragraph{Makefile-basierte Steuerung}
 
@@ -225,7 +237,7 @@ Ein vollständiger Testdurchlauf folgt einer definierten Sequenz:
 
 \begin{enumerate}
   \item \textbf{Build:} Mit \texttt{make build} werden alle Docker \gls{image}s erstellt. Dieser Schritt ist nur notwendig, nachdem Änderungen am Code vorgenommen wurden.
-  \item \textbf{Start:} Der Befehl \texttt{make mqtt} oder \texttt{make nats} inklusive Angabe benötigter Parameter initiiert den Test. \gls{compose} beginnt mit dem Starten der \gls{container}.
+  \item \textbf{Start:} Der Befehl \texttt{make mqtt} oder \texttt{make nats} inklusive Angabe des Szenarios initiiert den Test. \gls{compose} beginnt mit dem Starten der \gls{container}.
   \item \textbf{Metadaten:} Der Service \texttt{metadata} startet als erstes, schreibt die JSON-Datei in das Verzeichnis und terminiert erfolgreich.
   \item \textbf{Ressourcen-Monitoring:} Nachdem die Metadaten persistiert wurden, wird der Service \texttt{monitoring} gestartet, der die Ressourcen aller MQTT- beziehungsweise NATS-\gls{container} überwacht. 
   \item \textbf{Broker:} Der für den Test benötigte Broker wird gestartet und ist bereit Client-\break Verbindungen zu akzeptieren.
