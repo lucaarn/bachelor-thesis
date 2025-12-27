@@ -26,9 +26,7 @@ Dieses Kapitel beschreibt die konkrete Implementierung der in \autoref{sec:04-01
 \end{table}
 \todo{Quellen und Verisonen für Docker (Compose)}
 
-Für die Implementierung der Clients werden die Bibliotheken \texttt{aiomqtt} für MQTT und \texttt{nats-py} für NATS verwendet. Beide Bibliotheken basieren auf \texttt{asyncio} und ermöglichen eine nicht-blockierende Verarbeitung eingehender sowie ausgehender Nachrichten. Als Broker kommen die offiziellen Docker \gls{image}s von Eclipse Mosquitto und NATS zum Einsatz.
-
-Die Orchestrierung der Testumgebung erfolgt mittels \gls{compose}, wodurch alle Komponenten konsistent gestartet, skaliert und wieder entfernt werden können.
+Für die Implementierung der Clients werden die Bibliotheken \texttt{aiomqtt} für MQTT und \texttt{nats-py} für NATS verwendet. Beide Bibliotheken basieren auf \texttt{asyncio} und ermöglichen eine nicht-blockierende Verarbeitung eingehender sowie ausgehender Nachrichten. Als Broker kommen die offiziellen Docker \gls{image}s von Eclipse Mosquitto und NATS zum Einsatz. Die Orchestrierung der Testumgebung erfolgt mittels \gls{compose}, wodurch alle Komponenten konsistent gestartet, skaliert und wieder entfernt werden können.
 
 \subsection{Gemeinsame Abstraktionsschicht}
 
@@ -48,6 +46,9 @@ class BaseConfig:
   topic: str
   message_size: int
   publish_rate: int
+  security_enabled: bool
+  username: str
+  password: str
 
 @dataclass
 class PublisherConfig(BaseConfig):
@@ -79,7 +80,7 @@ def close(self):
 
 \paragraph{Abstrakte Basisklassen}
 
-Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basisklassen, dargestellt in \autoref{fig:04-02-01-abc-base-publisher-subscriber}. Sie definieren für den Client den grundlegenden Ablauf eines Testdurchlaufs, einschließlich Verbindungsaufbau, Nachrichtenverarbeitung und kontrollierter Terminierung. Die protokollspezifischen Implementierungen für MQTT und NATS erweitern diese Basisklassen und implementieren lediglich die jeweils erforderlichen Details des Protokolls. Auf diese Weise bleibt der Ablauf der Experimente unabhängig vom eingesetzten Protokoll identisch.
+Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basisklassen, dargestellt in \autoref{fig:04-02-01-abc-base-publisher-subscriber}. Sie definieren für den Client den grundlegenden Ablauf eines Testdurchlaufs, einschließlich Verbindungsaufbau, Nachrichtenverarbeitung und kontrollierter Terminierung. Darüber hinaus stellt unter anderem eine Hilfsfunktion den Kontext für den Aufbau einer verschlüsselten Verbindung bereit. Die protokollspezifischen Implementierungen für MQTT und NATS erweitern diese Basisklassen und implementieren lediglich die jeweils erforderlichen Details des Protokolls. Auf diese Weise bleibt der Ablauf der Experimente unabhängig vom eingesetzten Protokoll identisch.
 
 \begin{figure}[H]
   \centering
@@ -94,6 +95,7 @@ Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basiskla
         \textit{connect()}                         \\
         \textit{send\_message(payload)}            \\
         \textit{shutdown()}                        \\
+        get\_tls\_context()                        \\
         publish\_loop()                            \\
         run()
       \end{tabular}
@@ -106,13 +108,14 @@ Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basiskla
         \textit{connect()}                          \\
         \textit{subscribe()}                        \\
         \textit{shutdown()}                         \\
+        get\_tls\_context()                         \\
         start\_shutdown\_timer()                    \\
         handle\_payload(raw\_payload)               \\
         run()
       \end{tabular}
     };
   \end{tikzpicture}
-  \caption{Abstract Base Classes \texttt{BasePublisher} und \texttt{BaseSubscriber}}
+  \caption{Abstrakte Klassen \texttt{BasePublisher} und \texttt{BaseSubscriber}}
   \label{fig:04-02-01-abc-base-publisher-subscriber}
 \end{figure}
 
@@ -134,26 +137,27 @@ await self.jetstream.add_stream(
 
 Die Orchestrierung der Testumgebung erfolgt per \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. In einer Compose-Datei werden alle benötigten Services definiert. Ein vollständig konfigurierter Client-Service ist in \autoref{lst:04-02-compose} dargestellt. Nachfolgend wird auf alle Konfigurationen eines solchen Clients eingegangen.
 
-\begin{codebox}[label={lst:04-02-compose}]{yaml}{MQTT-Publisher Service in docker-compose.yaml}
-mqtt-subscriber:
+\begin{codebox}[label={lst:04-02-compose}]{yaml}{NATS-Publisher Service in docker-compose.yaml}
+nats-publisher:
   build:
     context: ./src
-    dockerfile: ./mqtt/Dockerfile
+    dockerfile: ./nats/Dockerfile
   env_file:
-    - ${SCENARIO_FILE:-./configs/scenarios/0_baseline.env}
+    - ${SCENARIO_FILE:-./configs/scenarios/00_baseline.env}
   environment:
-    - ROLE=subscriber
-    - BROKER_HOST=mqtt-broker
-    - BROKER_PORT=1883
+    - ROLE=publisher
+    - BROKER_HOST=nats-broker
+    - BROKER_PORT=4222
   volumes:
-    - ./results/${BROKER_TYPE}/${RUN_ID}:/app/results
+    - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
+    - ./configs/nats/certs:/app/certs
   depends_on:
-    metadata:
-      condition: service_completed_successfully
-    mqtt-broker:
+    nats-broker:
+      condition: service_started
+    nats-subscriber:
       condition: service_started
   profiles:
-    - mqtt
+    - nats
 \end{codebox}
 
 \paragraph{Images} Die eigens in Python implementierten Clients werden in einer \gls{dockerfile} verwendet, um daraus die benötigten \gls{image}s zu bauen. Dabei wird pro Protokoll ein \gls{image} verwendet, wobei die \gls{dockerfile}s für MQTT und NATS einem einheitlichen Schema folgen. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Es werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. \autoref{lst:04-02-dockerfile} zeigt die bedingte Ausführung am Ende der \gls{dockerfile}. Dies ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber.
@@ -168,7 +172,7 @@ CMD if [ "$ROLE" = "publisher" ]; then \
 
 \paragraph{Umgebungsvariablen} In \autoref{subsubsec:04-02-02-01-configuration} wurde die \nameref{subsubsec:04-02-02-01-configuration} der Clients mit Einsatz von Umgebungsvariablen beschrieben. Die Verwaltung erfolgt zum einen über eine \texttt{.env}-Datei, die das spezifische Szenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen.
 
-\paragraph{Volume} Die generierten Dateien eines Clients werden in einem Verzeichnis innerhalb des \gls{container}s abgelegt. Dieses ist durch die Definition eines Volumes mit einem Verzeichnis auf dem \gls{host} verknüpft.
+\paragraph{Volumes} Die generierten Dateien eines Clients werden in einem Verzeichnis innerhalb des \gls{container}s abgelegt. Dieses ist durch die Definition eines Volumes mit einem Verzeichnis auf dem \gls{host} verknüpft. Außerdem werden die auf dem \gls{host} generierten Zertifikate für die \acrshort{tls}-Verbindung dem Service bereitgestellt.
 
 \paragraph{Abhängigkeiten} Es werden Abhängigkeiten zwischen den Services definiert, um das in \autoref{subsec:04-01-05-lifecycle} beschriebene schrittweise Hochfahren der \gls{container} zu gewährleisten. Dabei wurden unterschiedliche Bedingungen gewählt, um beispielsweise auf das erfolgreiche Terminieren des Metadaten-Services zu warten.
 
@@ -182,29 +186,33 @@ Die Testausführung wird über eine \texttt{Makefile} gesteuert, die eine einfac
 
 \paragraph{Makefile-basierte Steuerung}
 
-In der Makefile werden einfache Befehle definiert, um die \gls{image}s zu Bauen und einen Testdurchlauf zu starten sowie beenden inklusive Bereinigung der Volumes. Innerhalb des Befehls können die zur Ausführung benötigten Parameter einfach gesetzt werden. Ein typischer Testaufruf ist in \autoref{lst:04-02-make-command} dargestellt. Dieser Befehl startet einen MQTT-Testdurchlauf mit fünf Publishern sowie zehn Subscribern, die mit den Werten aus Szenario \texttt{0\_baseline} konfiguriert werden.
+In der Makefile werden einfache Befehle definiert, um die \gls{image}s zu Bauen und einen Testdurchlauf zu starten sowie beenden inklusive Bereinigung der Volumes. Innerhalb des Befehls wird das Protokoll und das zu verwendende Szenario angegeben. Ein typischer Testaufruf ist in \autoref{lst:04-02-make-command} dargestellt. Dieser Befehl startet einen MQTT-Testdurchlauf mit der Konfiguration aus Szenario \texttt{0\_baseline}.
 
 \begin{codebox}[label={lst:04-02-make-command}]{bash}{Beispielhafter Testaufruf}
-make mqtt SCENARIO=0_baseline PUBS=5 SUBS=10
+make mqtt SCENARIO=00_baseline
 \end{codebox}
 
 \paragraph{Szenario-Verwaltung}
 
 Neben den Parametern des Szenarios werden auch weitere frei konfigurierbare Umgebungsvariablen als einfache Schlüssel-Wert-Paare angelegt. Diese \texttt{.env}-Dateien werden im Verzeichnis \texttt{configs/scenarios/} abgelegt. Die Umsetzung des in\autoref{subsec:03-02-04-szenarios} definierten Szenarios \texttt{0\_baseline} ist in \autoref{lst:04-02-baseline-env} zu sehen.
 
-\begin{codebox}[label={lst:04-02-baseline-env}]{ini}{0\_baseline.env}
-EXPERIMENT_NAME=0_baseline
+\begin{codebox}[label={lst:04-02-baseline-env}]{ini}{Konfigurationsdatei für Szenario 00\_baseline}
+EXPERIMENT_NAME=baseline
 
-MESSAGE_SIZE=64
+MESSAGE_SIZE=1000
 MESSAGE_COUNT=10000
-PUBLISH_RATE=10
+PUBLISH_RATE=25
 SUBSCRIBER_TIMEOUT=5
+PUBLISHERS=1
+SUBSCRIBERS=1
+SECURITY=false
 
 MQTT_TOPIC=test/baseline
 QOS_LEVEL=0
 RETAIN_MESSAGES=false
 
 NATS_SUBJECT=test.baseline
+JETSTREAM=false
 \end{codebox}
 
 \paragraph{Testablauf}
