@@ -215,7 +215,7 @@ class Analyzer:
                         "protocol": protocol,
                         "scenario": scenario,
                         "run_id": run_id,
-                        "subscriber_file": subscriber_id,
+                        "subscriber_id": subscriber_id,
                         "duration_s": duration_s,
                         "messages_received": messages_count,
                         "throughput_msg_per_s": throughput,
@@ -231,17 +231,13 @@ class Analyzer:
         if df_metrics.empty:
             return pd.DataFrame()
 
-        # Gruppierung ohne run_id
-        group_cols = [
-            col
-            for col in ["protocol", "scenario", "subscriber_id"]
-            if col in df_metrics.columns
-        ]
+        # Gruppierung
+        group_cols = ["protocol", "scenario"]
 
         agg_dict = {}
         for col in metric_cols:
             if col in df_metrics.columns:
-                agg_dict[col] = ["mean", "std", "min", "max"]
+                agg_dict[col] = ["mean", "std", "median", "min", "max"]
 
         aggregated = df_metrics.groupby(group_cols).agg(agg_dict).reset_index()
         aggregated.columns = [
@@ -311,7 +307,13 @@ comparison_data = prepare_comparison_data(analyzer, scenarios)
 
 latency_summary = analyzer.aggregate_across_runs(
     comparison_data["latency"],  # type: ignore
-    metric_cols=["latency_mean", "latency_p95", "latency_p99", "jitter_ms"],
+    metric_cols=[
+        "latency_mean",
+        "latency_median",
+        "latency_p95",
+        "latency_p99",
+        "jitter_ms",
+    ],
 )
 
 print(latency_summary)
