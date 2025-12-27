@@ -1,0 +1,46 @@
+#!/bin/bash
+
+set -e
+
+MQTT_DIR="configs/mqtt/certs"
+NATS_DIR="configs/nats/certs"
+
+# Verzeichnisse erstellen
+mkdir -p "$MQTT_DIR" "$NATS_DIR"
+
+# CA Key und Certificate
+openssl genrsa -out "$MQTT_DIR/ca.key" 4096
+openssl req -new -x509 -days 3650 -key "$MQTT_DIR/ca.key" -out "$MQTT_DIR/ca.crt" \
+    -subj "/C=DE/ST=Lower Saxony/L=Wolfenbuettel/O=PubSub/CN=CA"
+
+# Server Key
+openssl genrsa -out "$MQTT_DIR/server.key" 4096
+
+# Server CSR
+openssl req -new -key "$MQTT_DIR/server.key" -out "$MQTT_DIR/server.csr" \
+    -subj "/C=DE/ST=Lower Saxony/L=Wolfenbuettel/O=PubSub/CN=mqtt-broker"
+
+# Server Certificate
+openssl x509 -req -in "$MQTT_DIR/server.csr" -CA "$MQTT_DIR/ca.crt" \
+    -CAkey "$MQTT_DIR/ca.key" -CAcreateserial -out "$MQTT_DIR/server.crt" -days 3650 \
+    -extfile <(echo "subjectAltName=DNS:mqtt-broker,DNS:localhost,IP:127.0.0.1")
+
+# Kopieren für NATS
+cp "$MQTT_DIR/ca.crt" "$NATS_DIR/"
+cp "$MQTT_DIR/ca.key" "$NATS_DIR/"
+cp "$MQTT_DIR/server.key" "$NATS_DIR/"
+
+# NATS Server Certificate
+openssl req -new -key "$NATS_DIR/server.key" -out "$NATS_DIR/server.csr" \
+    -subj "/C=DE/ST=Lower Saxony/L=Wolfenbuettel/O=PubSub/CN=nats-broker"
+openssl x509 -req -in "$NATS_DIR/server.csr" -CA "$NATS_DIR/ca.crt" \
+    -CAkey "$NATS_DIR/ca.key" -CAcreateserial -out "$NATS_DIR/server.crt" -days 3650 \
+    -extfile <(echo "subjectAltName=DNS:nats-broker,DNS:localhost,IP:127.0.0.1")
+
+# Cleanup
+rm -f "$MQTT_DIR"/*.csr "$MQTT_DIR"/*.srl
+rm -f "$NATS_DIR"/*.csr "$NATS_DIR"/*.srl
+
+# Berechtigungen
+chmod 644 "$MQTT_DIR"/*.crt "$NATS_DIR"/*.crt
+chmod 600 "$MQTT_DIR"/*.key "$NATS_DIR"/*.key
