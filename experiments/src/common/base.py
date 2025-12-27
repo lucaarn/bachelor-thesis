@@ -1,6 +1,7 @@
 import abc
 import asyncio
 import json
+import ssl
 import time
 from typing import Callable, Dict
 
@@ -36,6 +37,11 @@ class BasePublisher(abc.ABC):
     async def shutdown(self):
         """Schließt alle Verbindungen und beendet Client"""
         raise NotImplementedError
+
+    def get_tls_context(self):
+        ctx = ssl.create_default_context(purpose=ssl.Purpose.SERVER_AUTH)
+        ctx.load_verify_locations("/app/certs/ca.crt")
+        return ctx
 
     async def publish_loop(self):
         interval = 1.0 / self.config.publish_rate
@@ -107,6 +113,11 @@ class BaseSubscriber(abc.ABC):
     async def shutdown(self):
         """Schließt alle Verbindungen und beendet Client"""
         raise NotImplementedError
+
+    def get_tls_context(self):
+        ctx = ssl.create_default_context(purpose=ssl.Purpose.SERVER_AUTH)
+        ctx.load_verify_locations("/app/certs/ca.crt")
+        return ctx
 
     async def start_shutdown_timer(self):
         """Shutdown-Timer (zurück)setzen"""

@@ -38,6 +38,7 @@ class MQTTSubscriber(BaseSubscriber):
         }
 
         if self.config.security_enabled:
+            params["tls_context"] = self.get_tls_context()
             params["username"] = self.config.username
             params["password"] = self.config.password
 

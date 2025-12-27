@@ -19,7 +19,7 @@ else
     NATS_CONFIG_FILE := nats-server.conf
 endif
 
-.PHONY: build mqtt nats down
+.PHONY: build mqtt nats down certs
 
 build:
 	docker compose --profile mqtt --profile nats build
@@ -41,3 +41,7 @@ nats:
 
 down:
 	docker compose --profile mqtt --profile nats down -v
+
+certs:
+	@rm -rf configs/mqtt/certs configs/nats/certs
+	@./scripts/generate-certs.sh
