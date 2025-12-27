@@ -28,6 +28,10 @@ Dieses Kapitel beschreibt die konkrete Implementierung der in \autoref{sec:04-01
 
 Für die Implementierung der Clients werden die Bibliotheken \texttt{aiomqtt} für MQTT und \texttt{nats-py} für NATS verwendet. Beide Bibliotheken basieren auf \texttt{asyncio} und ermöglichen eine nicht-blockierende Verarbeitung eingehender sowie ausgehender Nachrichten. Als Broker kommen die offiziellen Docker \gls{image}s von Eclipse Mosquitto und NATS zum Einsatz. Die Orchestrierung der Testumgebung erfolgt mittels \gls{compose}, wodurch alle Komponenten konsistent gestartet, skaliert und wieder entfernt werden können.
 
+\subsection{Broker-Konfiguration}
+
+Die Broker werden über die jeweiligen Konfigurationsdateien für die betrachteten Szenarien angepasst. Dabei werden pro Broker zwei verschiedene Dateien angelegt. Eine minimale Konfigurationsdatei bestimmt lediglich den verwendeten Port und erlaubt eine Verbindung ohne jegliche Sicherheitsmechanismen. Eine weitere \texttt{secure}-Konfigurationsdatei gibt entsprechend die Pfade zu den Zertifikatsdateien für die \acrshort{tls}-Verbindung und die Daten für die Authentifizierung der Clients an.
+
 \subsection{Gemeinsame Abstraktionsschicht}
 
 Zur Sicherstellung der Vergleichbarkeit zwischen MQTT und NATS wurde eine gemeinsame, protokollunabhängige Abstraktionsschicht implementiert. Diese kapselt gemeinsame Funktionalitäten und definiert einheitliche Abläufe für Publisher und Subscriber, während protokollspezifische Details in separaten Implementierungen verbleiben.
@@ -135,9 +139,9 @@ await self.jetstream.add_stream(
 
 \subsection{Containerisierung}
 
-Die Orchestrierung der Testumgebung erfolgt per \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. In einer Compose-Datei werden alle benötigten Services definiert. Ein vollständig konfigurierter Client-Service ist in \autoref{lst:04-02-compose} dargestellt. Nachfolgend wird auf alle Konfigurationen eines solchen Clients eingegangen.
+Die Orchestrierung der Testumgebung erfolgt per \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. In einer Compose-Datei werden alle benötigten Services definiert. In \autoref{lst:04-02-compose} ist ein vollständig konfigurierter Client-Service dargestellt. Nachfolgend wird detailliert auf die Definition eines solchen Services eingegangen.
 
-\begin{codebox}[label={lst:04-02-compose}]{yaml}{NATS-Publisher Service in docker-compose.yaml}
+\begin{codebox}[float,label={lst:04-02-compose}]{yaml}{Service für NATS-Publisher}
 nats-publisher:
   build:
     context: ./src
