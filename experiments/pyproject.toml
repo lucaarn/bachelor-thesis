@@ -8,4 +8,5 @@ dependencies = [
     "docker==7.1.0",
     "nats-py==2.12.0",
     "pandas>=2.3.3",
+    "seaborn>=0.13.2",
 ]
