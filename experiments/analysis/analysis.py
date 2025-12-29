@@ -249,8 +249,8 @@ def prepare_comparison_data(
 
 
 analyzer = Analyzer("results/")
-protocols = ["mqtt", "nats"]
-scenarios = ["00_baseline", "01_pl_mid", "02_pl_high"]
+protocols = ["mqtt"]
+scenarios = ["00_baseline"]
 
 comparison_data = prepare_comparison_data(analyzer, protocols, scenarios)
 for x in comparison_data:
