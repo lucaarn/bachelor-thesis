@@ -47,23 +47,24 @@ class CSVLogger:
         self.file.close()
 
 
-def create_message_with_size(data: Dict, target_size: int) -> bytes:
+def serialize(msg: Dict):
+    """Serialisiert einen Datensatz (Dictionary) zu bytes"""
+    return json.dumps(
+        msg, separators=(",", ":"), sort_keys=True, ensure_ascii=True
+    ).encode("utf-8")
+
+
+def create_message_with_size(data: Dict, target_size: int) -> Dict:
     """Erstellt aus einem Datensatz (Dictionary) eine bytes-Nachricht mit gesetzter Größe (target_size)"""
-
-    def serialize(msg):
-        return json.dumps(
-            msg, separators=(",", ":"), sort_keys=True, ensure_ascii=True
-        ).encode("utf-8")
-
     # Größe der Basisdaten bestimmen
     base = serialize(data)
     base_size = len(base)
     if base_size == target_size:
-        return base
+        return data
     elif base_size > target_size:
         raise ValueError("Zielgröße kleiner als Basisdaten")
 
-    output = dict(data)
+    output = data.copy()
 
     # Overhead mit leerem Key "padding" berechnen
     output["padding"] = ""
@@ -77,4 +78,4 @@ def create_message_with_size(data: Dict, target_size: int) -> bytes:
 
     # Benötigten Overhead ergänzen
     output["padding"] = "x" * remaining
-    return serialize(output)
+    return output

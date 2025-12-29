@@ -6,7 +6,7 @@ import time
 from typing import Callable, Dict
 
 from common.config import PublisherConfig, SubscriberConfig
-from common.helpers import CSVLogger
+from common.helpers import CSVLogger, serialize
 
 
 class BasePublisher(abc.ABC):
@@ -14,7 +14,7 @@ class BasePublisher(abc.ABC):
         self,
         config: PublisherConfig,
         logger: CSVLogger,
-        message_factory: Callable[[Dict, int], bytes],
+        message_factory: Callable[[Dict, int], Dict],
     ):
         self.config = config
         self.logger = logger
@@ -43,36 +43,58 @@ class BasePublisher(abc.ABC):
         ctx.load_verify_locations("/app/certs/ca.crt")
         return ctx
 
+    async def publish_at_time(self, target_time, sequence_no, payload_template):
+        payload = payload_template.copy()
+        message_id = f"{self.config.client_id}_{sequence_no:06}"
+        payload["message_id"] = message_id
+
+        # Bis zum Zielzeitpunkt warten
+        current_time = time.time()
+        sleep_duration = target_time - current_time
+        if sleep_duration > 0:
+            await asyncio.sleep(sleep_duration)
+
+        timestamp = time.time_ns()
+        payload["timestamp"] = timestamp
+
+        await self.send_message(serialize(payload))
+
+        # Metriken in CSV schreiben
+        self.logger.write_row(
+            {
+                "publisher_id": self.config.client_id,
+                "message_id": message_id,
+                "sequence_no": sequence_no,
+                "message_size": self.config.message_size,
+                "publish_ts_ns": timestamp,
+            }
+        )
+
     async def publish_loop(self):
         interval = 1.0 / self.config.publish_rate
+        payload_template = self.message_factory(
+            {
+                "message_id": f"{self.config.client_id}_000000",
+                "timestamp": time.time_ns(),
+            },
+            self.config.message_size,
+        )
+
+        start_time = time.time()
+        tasks = []
 
         for i in range(self.config.message_count):
-            # Inhalt generieren und serialisieren
-            timestamp = time.time_ns()
-            message_id = f"{self.config.client_id}_{i}"
-            message_data = {"message_id": message_id, "timestamp": timestamp}
-            payload = self.message_factory(message_data, self.config.message_size)
+            # Zielzeitpunkt für Nachricht
+            target_time = start_time + (i * interval)
 
-            # Nachricht publishen
-            await self.send_message(payload)
-
-            # Metriken in CSV schreiben
-            self.logger.write_row(
-                {
-                    "publisher_id": self.config.client_id,
-                    "message_id": message_id,
-                    "sequence_no": i,
-                    "message_size": self.config.message_size,
-                    "publish_ts_ns": timestamp,
-                }
+            # Task für Nachricht erstellen
+            task = asyncio.create_task(
+                self.publish_at_time(target_time, i, payload_template)
             )
+            tasks.append(task)
 
-            # Fortschrittsanzeige
-            self.published_count += 1
-            if self.published_count % 100 == 0:
-                print(f"Gesendet: {self.published_count}")
-
-            await asyncio.sleep(interval)
+        # Auf alle Tasks warten
+        await asyncio.gather(*tasks)
 
         # Auf Ankunft aller Nachricht vor Schließen der Verbindung warten
         await asyncio.sleep(2)
