@@ -46,7 +46,7 @@ services:
       context: ./src
       dockerfile: ./mqtt/Dockerfile
     env_file:
-      - ${SCENARIO_FILE:-./configs/scenarios/00_baseline.env}
+      - ./configs/scenarios/${SCENARIO}.env
     environment:
       - ROLE=subscriber
       - BROKER_HOST=mqtt-broker
@@ -67,7 +67,7 @@ services:
       context: ./src
       dockerfile: ./mqtt/Dockerfile
     env_file:
-      - ${SCENARIO_FILE:-./configs/scenarios/00_baseline.env}
+      - ./configs/scenarios/${SCENARIO}.env
     environment:
       - ROLE=publisher
       - BROKER_HOST=mqtt-broker
@@ -106,7 +106,7 @@ services:
       context: ./src
       dockerfile: ./nats/Dockerfile
     env_file:
-      - ${SCENARIO_FILE:-./configs/scenarios/00_baseline.env}
+      - ./configs/scenarios/${SCENARIO}.env
     environment:
       - ROLE=subscriber
       - BROKER_HOST=nats-broker
@@ -125,7 +125,7 @@ services:
       context: ./src
       dockerfile: ./nats/Dockerfile
     env_file:
-      - ${SCENARIO_FILE:-./configs/scenarios/00_baseline.env}
+      - ./configs/scenarios/${SCENARIO}.env
     environment:
       - ROLE=publisher
       - BROKER_HOST=nats-broker
