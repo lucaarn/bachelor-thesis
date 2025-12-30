@@ -17,6 +17,8 @@ services:
       context: ./src
       dockerfile: ./tools/monitoring/Dockerfile
     container_name: monitoring
+    environment:
+      - EXPERIMENT_START=${EXPERIMENT_START}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
@@ -51,6 +53,7 @@ services:
       - ROLE=subscriber
       - BROKER_HOST=mqtt-broker
       - BROKER_PORT=${MQTT_PORT}
+      - EXPERIMENT_START=${EXPERIMENT_START}
     volumes:
       - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
       - ./configs/mqtt/certs:/app/certs
@@ -72,6 +75,7 @@ services:
       - ROLE=publisher
       - BROKER_HOST=mqtt-broker
       - BROKER_PORT=${MQTT_PORT}
+      - EXPERIMENT_START=${EXPERIMENT_START}
     volumes:
       - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
       - ./configs/mqtt/certs:/app/certs
@@ -79,8 +83,6 @@ services:
       metadata:
         condition: service_completed_successfully
       mqtt-broker:
-        condition: service_started
-      mqtt-subscriber:
         condition: service_started
     profiles:
       - mqtt
@@ -111,10 +113,13 @@ services:
       - ROLE=subscriber
       - BROKER_HOST=nats-broker
       - BROKER_PORT=4222
+      - EXPERIMENT_START=${EXPERIMENT_START}
     volumes:
       - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
       - ./configs/nats/certs:/app/certs
     depends_on:
+      metadata:
+        condition: service_completed_successfully
       nats-broker:
         condition: service_started
     profiles:
@@ -130,13 +135,14 @@ services:
       - ROLE=publisher
       - BROKER_HOST=nats-broker
       - BROKER_PORT=4222
+      - EXPERIMENT_START=${EXPERIMENT_START}
     volumes:
       - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
       - ./configs/nats/certs:/app/certs
     depends_on:
+      metadata:
+        condition: service_completed_successfully
       nats-broker:
-        condition: service_started
-      nats-subscriber:
         condition: service_started
     profiles:
       - nats

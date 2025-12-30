@@ -6,7 +6,7 @@ from typing import Dict
 import docker
 from docker.models.containers import Container
 
-from common.helpers import CSVLogger
+from common.helpers import CSVLogger, wait_for_experiment_start
 
 
 class Monitoring:
@@ -141,6 +141,7 @@ class Monitoring:
 
     async def run(self) -> None:
         try:
+            await wait_for_experiment_start()
             await self._monitor_containers()
         except KeyboardInterrupt:
             self.running = False

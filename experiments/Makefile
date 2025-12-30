@@ -18,6 +18,11 @@ else
     MQTT_PORT := 1883
     NATS_CONFIG_FILE := nats-server.conf
 endif
+# Startzeitpunkt berechnen (3s + 0.3s Startup-Zeit pro Instanz)
+CLIENTS := $(shell echo $$(( $(PUBS) > $(SUBS) ? $(PUBS) : $(SUBS) )))
+EXPERIMENT_DELAY := $(shell awk 'BEGIN { printf "%.3f", 3 + 0.3 * $(CLIENTS) }')
+EXPERIMENT_START := $(shell date +%s | awk '{print $$1 + $(EXPERIMENT_DELAY)}')
+EXPERIMENT_START := $(shell date +%s.%3N | awk '{ printf "%.3f", $$1 + $(EXPERIMENT_DELAY) }')
 
 .PHONY: build mqtt nats down certs
 
@@ -30,6 +35,7 @@ mqtt:
 	BROKER_TYPE=mqtt \
 	MQTT_CONFIG_FILE=$(MQTT_CONFIG_FILE) \
 	MQTT_PORT=$(MQTT_PORT) \
+	EXPERIMENT_START=$(EXPERIMENT_START) \
 	docker compose --profile mqtt up --scale mqtt-publisher=$(PUBS) --scale mqtt-subscriber=$(SUBS)
 
 nats:
@@ -37,6 +43,7 @@ nats:
 	RUN_ID=$(RUN_ID) \
 	BROKER_TYPE=nats \
 	NATS_CONFIG_FILE=$(NATS_CONFIG_FILE) \
+	EXPERIMENT_START=$(EXPERIMENT_START) \
 	docker compose --profile nats up --scale nats-publisher=$(PUBS) --scale nats-subscriber=$(SUBS)
 
 down:

@@ -1,6 +1,8 @@
+import asyncio
 import csv
 import json
 import os
+import time
 from pathlib import Path
 from typing import Dict, List
 
@@ -79,3 +81,12 @@ def create_message_with_size(data: Dict, target_size: int) -> Dict:
     # Benötigten Overhead ergänzen
     output["padding"] = "x" * remaining
     return output
+
+
+async def wait_for_experiment_start():
+    start = float(os.getenv("EXPERIMENT_START", "0"))
+    now = time.time()
+    delay = start - now
+    print(f"Waiting {delay}s")
+    if delay > 0:
+        await asyncio.sleep(delay)

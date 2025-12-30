@@ -6,7 +6,7 @@ import time
 from typing import Callable, Dict
 
 from common.config import PublisherConfig, SubscriberConfig
-from common.helpers import CSVLogger, serialize
+from common.helpers import CSVLogger, serialize, wait_for_experiment_start
 
 
 class BasePublisher(abc.ABC):
@@ -102,6 +102,7 @@ class BasePublisher(abc.ABC):
     async def run(self):
         try:
             await self.connect()
+            await wait_for_experiment_start()
             await self.publish_loop()
         finally:
             await self.shutdown()
@@ -192,6 +193,7 @@ class BaseSubscriber(abc.ABC):
         await self.connect()
         await self.subscribe()
 
+        await wait_for_experiment_start()
         await self.start_shutdown_timer()
         await self._shutdown_event.wait()
 
