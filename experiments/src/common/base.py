@@ -43,16 +43,10 @@ class BasePublisher(abc.ABC):
         ctx.load_verify_locations("/app/certs/ca.crt")
         return ctx
 
-    async def publish_at_time(self, target_time, sequence_no, payload_template):
+    async def publish_once(self, sequence_no, payload_template):
         payload = payload_template.copy()
         message_id = f"{self.config.client_id}_{sequence_no:06}"
         payload["message_id"] = message_id
-
-        # Bis zum Zielzeitpunkt warten
-        current_time = time.time()
-        sleep_duration = target_time - current_time
-        if sleep_duration > 0:
-            await asyncio.sleep(sleep_duration)
 
         timestamp = time.time_ns()
         payload["timestamp"] = timestamp
@@ -85,19 +79,18 @@ class BasePublisher(abc.ABC):
 
         for i in range(self.config.message_count):
             # Zielzeitpunkt für Nachricht
-            target_time = start_time + (i * interval)
+            target_time = start_time + i * interval
 
-            # Task für Nachricht erstellen
-            task = asyncio.create_task(
-                self.publish_at_time(target_time, i, payload_template)
-            )
+            # Warten bis Zielzeitpunkt
+            now = time.time()
+            sleep_duration = target_time - now
+            if sleep_duration > 0:
+                await asyncio.sleep(sleep_duration)
+
+            task = asyncio.create_task(self.publish_once(i, payload_template))
             tasks.append(task)
 
-        # Auf alle Tasks warten
         await asyncio.gather(*tasks)
-
-        # Auf Ankunft aller Nachricht vor Schließen der Verbindung warten
-        await asyncio.sleep(2)
 
     async def run(self):
         try:
