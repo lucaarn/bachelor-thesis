@@ -25,6 +25,7 @@
 *.jpeg            filter=lfs diff=lfs merge=lfs -text
 *.png             filter=lfs diff=lfs merge=lfs -text
 *.pptx            filter=lfs diff=lfs merge=lfs -text
+*.csv             filter=lfs diff=lfs merge=lfs -text
 
 # |-------------------------- Any -------------------------|
 *                 text=auto
