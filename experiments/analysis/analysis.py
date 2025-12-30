@@ -256,7 +256,8 @@ scenarios = [
     "02_pl_high",
     "03_freq_mid",
     "04_freq_high",
-    "xx_test",
+    "07_scale_both",
+    "08_reliability",
 ]
 
 comparison_data = prepare_comparison_data(analyzer, protocols, scenarios)
