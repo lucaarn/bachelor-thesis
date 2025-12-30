@@ -256,6 +256,8 @@ scenarios = [
     "02_pl_high",
     "03_freq_mid",
     "04_freq_high",
+    "05_scale_pub",
+    "06_scale_sub",
     "07_scale_both",
     "08_reliability",
 ]
