@@ -85,6 +85,7 @@ class Analyzer:
             df.groupby(["protocol", "scenario"])
             .agg(
                 latency_median=("latency_ms", "median"),
+                latency_std=("latency_ms", "std"),
                 latency_p95=("latency_ms", lambda x: np.percentile(x, 95)),
                 latency_p99=("latency_ms", lambda x: np.percentile(x, 99)),
                 latency_min=("latency_ms", "min"),
