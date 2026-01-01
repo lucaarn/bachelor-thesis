@@ -21,26 +21,28 @@ plt.rcParams.update(
 )
 
 
-def boxplot(df_subscribers: pd.DataFrame, protocols: List[str], scenario: str):
-    df_filtered = df_subscribers[
-        (df_subscribers["protocol"].isin(protocols))
-        & (df_subscribers["scenario"] == scenario)
-    ].copy()
+def boxplot(df_subscribers: pd.DataFrame, protocols: List[str], scenarios: List[str]):
+    for scenario in scenarios:
+        df_filtered = df_subscribers[
+            (df_subscribers["protocol"].isin(protocols))
+            & (df_subscribers["scenario"] == scenario)
+        ].copy()
+        df_filtered["latency_ms"] = df_filtered["latency_ns"] / 1_000_000
 
-    df_filtered["latency_ms"] = df_filtered["latency_ns"] / 1_000_000
+        fig, ax = plt.subplots()
+        sns.boxplot(
+            x="protocol",
+            y="latency_ms",
+            data=df_filtered,
+            palette=palette,
+            whis=(0, 99),  # type: ignore
+            showfliers=False,
+            ax=ax,
+        )
+        ax.set_ylabel("Latenz (ms)")
+        ax.set_xlabel("")
 
-    ax = sns.boxplot(
-        x="protocol",
-        y="latency_ms",
-        data=df_filtered,
-        palette=palette,
-        whis=(0, 99),  # type: ignore
-        showfliers=False,
-    )
-    ax.set_ylabel("Latenz (ms)")
-    ax.set_xlabel("")
-
-    plt.savefig(f"{protocols}_{scenario}_latency_boxplot.pdf")
+        fig.savefig(f"{scenario}_latency_boxplot.pdf")
 
 
 comparison_data = {
@@ -52,4 +54,8 @@ comparison_data = {
     "raw_resources": pd.read_parquet("analysis/dataframes/raw_resources.parquet"),
 }
 
-boxplot(comparison_data["raw_subscribers"], ["mqtt", "nats"], "00_baseline")
+boxplot(
+    comparison_data["raw_subscribers"],
+    ["mqtt", "nats"],
+    ["00_baseline", "01_pl_mid", "02_pl_high"],
+)
