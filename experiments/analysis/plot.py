@@ -1,3 +1,5 @@
+from typing import List
+
 import pandas as pd
 import seaborn as sns
 from matplotlib import pyplot as plt
@@ -5,8 +7,7 @@ from matplotlib import pyplot as plt
 # Styling
 sns.set_style("whitegrid")
 sns.set_context("paper", font_scale=1.2)
-colors = sns.color_palette("colorblind")
-sns.set_palette(colors)
+palette = sns.color_palette("colorblind")
 
 plt.rcParams.update(
     {
@@ -20,34 +21,26 @@ plt.rcParams.update(
 )
 
 
-def save_plot(filename):
-    """Speichert Plot"""
-    if "." not in filename:
-        filename += ".pdf"
-
-    plt.savefig(filename)
-
-
-def violin(df_subscribers: pd.DataFrame, protocol: str, scenario: str):
+def boxplot(df_subscribers: pd.DataFrame, protocols: List[str], scenario: str):
     df_filtered = df_subscribers[
-        (df_subscribers["protocol"] == "mqtt")
-        & (df_subscribers["scenario"] == "00_baseline")
+        (df_subscribers["protocol"].isin(protocols))
+        & (df_subscribers["scenario"] == scenario)
     ].copy()
 
     df_filtered["latency_ms"] = df_filtered["latency_ns"] / 1_000_000
 
-    fig, ax = plt.subplots()
-
-    sns.violinplot(data=df_filtered, y="latency_ms", inner="box", cut=0, ax=ax)
-
+    ax = sns.boxplot(
+        x="protocol",
+        y="latency_ms",
+        data=df_filtered,
+        palette=palette,
+        whis=(0, 99),  # type: ignore
+        showfliers=False,
+    )
     ax.set_ylabel("Latenz (ms)")
     ax.set_xlabel("")
-    ax.set_title("Latenzverteilung - MQTT Baseline")
 
-    ax.set_ylim(bottom=0)
-
-    plt.savefig("mqtt_baseline_latency_violin.pdf", bbox_inches="tight", dpi=300)
-    plt.show()
+    plt.savefig(f"{protocols}_{scenario}_latency_boxplot.pdf")
 
 
 comparison_data = {
@@ -59,4 +52,4 @@ comparison_data = {
     "raw_resources": pd.read_parquet("analysis/dataframes/raw_resources.parquet"),
 }
 
-print(comparison_data)
+boxplot(comparison_data["raw_subscribers"], ["mqtt", "nats"], "00_baseline")
