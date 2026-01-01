@@ -2,6 +2,5 @@ configs/mqtt/certs/
 configs/nats/certs/
 configs/mqtt/passwd
 results/
-!results/.gitkeep
 analysis/dataframes
-!analysis/dataframes/.gitkeep
+!**/.gitkeep
