@@ -1,3 +1,4 @@
 configs/mqtt/certs/
 configs/nats/certs/
 configs/mqtt/passwd
+results/
