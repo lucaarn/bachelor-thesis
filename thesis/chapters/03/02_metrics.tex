@@ -101,14 +101,14 @@ Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert das le
     \begin{tabulary}{\textwidth}{|L|L|L|L|L|L|}
         \hline
         \textbf{Szenario} & \textbf{Payload} & \textbf{Frequenz} & \textbf{Pub / Sub} & \textbf{Zuverlässigkeit} & \textbf{Sicherheit} \\ \hline
-        00\_baseline      & 50 kB            & 25 Hz             & 1 / 1              & Minimum                  & keine               \\ \hline
-        01\_pl\_mid       & 1 MB             & -                 & -                  & -                        & -                   \\ \hline
-        02\_pl\_high      & 15 MB            & -                 & -                  & -                        & -                   \\ \hline
-        03\_freq\_mid     & -                & 200 Hz            & -                  & -                        & -                   \\ \hline
-        04\_freq\_high    & -                & 1 kHz             & -                  & -                        & -                   \\ \hline
-        05\_scale\_pub    & -                & -                 & 25 / 1             & -                        & -                   \\ \hline
-        06\_scale\_sub    & -                & -                 & 1 / 25             & -                        & -                   \\ \hline
-        07\_scale\_both   & -                & -                 & 25 / 25            & -                        & -                   \\ \hline
+        00\_baseline      & 128 Byte         & 200 Hz            & 1 / 1              & Minimum                  & keine               \\ \hline
+        01\_pl\_mid       & 20 kB            & -                 & -                  & -                        & -                   \\ \hline
+        02\_pl\_high      & 1 MB             & -                 & -                  & -                        & -                   \\ \hline
+        03\_freq\_mid     & -                & 2 kHz             & -                  & -                        & -                   \\ \hline
+        04\_freq\_high    & -                & 5 kHz             & -                  & -                        & -                   \\ \hline
+        05\_scale\_pub    & -                & -                 & 10 / 1             & -                        & -                   \\ \hline
+        06\_scale\_sub    & -                & -                 & 1 / 10             & -                        & -                   \\ \hline
+        07\_scale\_both   & -                & -                 & 10 / 10            & -                        & -                   \\ \hline
         08\_reliability   & -                & -                 & -                  & Maximum                  & -                   \\ \hline
         09\_security      & -                & -                 & -                  & -                        & TLS, Auth           \\ \hline
         10\_full          & 1 MB             & 200 Hz            & 10 / 10            & Maximum                  & TLS, Auth           \\ \hline
