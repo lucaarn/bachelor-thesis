@@ -30,10 +30,7 @@ def latency_boxplot(
     df_raw_subscribers: pd.DataFrame, protocols: List[str], scenarios: List[str]
 ):
     for scenario in scenarios:
-        df_filtered = df_raw_subscribers[
-            (df_raw_subscribers["protocol"].isin(protocols))
-            & (df_raw_subscribers["scenario"] == scenario)
-        ].copy()
+        df_filtered = filter_dataframe(df_raw_subscribers, protocols, scenario)
         df_filtered["latency_ms"] = df_filtered["latency_ns"] / 1_000_000
 
         fig, ax = plt.subplots()
@@ -41,7 +38,7 @@ def latency_boxplot(
             x="protocol",
             y="latency_ms",
             data=df_filtered,
-            palette=palette,
+            hue="protocol",
             whis=(0, 99),  # type: ignore
             showfliers=False,
             ax=ax,
@@ -52,6 +49,32 @@ def latency_boxplot(
         fig.savefig(f"{scenario}_latency_boxplot.pdf")
 
 
+def throughput_barplot(
+    df_throughput: pd.DataFrame, protocols: List[str], scenarios: List[str]
+):
+    for scenario in scenarios:
+        df_filtered = filter_dataframe(df_throughput, protocols, scenario)
+        freq = 200
+        if scenario == "03_freq_mid":
+            freq = 2000
+        elif scenario == "04_freq_high":
+            freq = 5000
+
+        fig, ax = plt.subplots()
+        sns.barplot(
+            x="protocol",
+            y="throughput_msg_per_s",
+            data=df_filtered,
+            hue="protocol",
+            ax=ax,
+        )
+        ax.set_xlabel("")
+        ax.set_ylabel("Durchsatz in Nachrichten/s")
+        ax.axhline(y=freq, color="red", linestyle="--", label="Frequenz")
+
+        fig.savefig(f"{scenario}_throughput_barplot.pdf")
+
+
 def resources_barplot(
     df_resources: pd.DataFrame, protocols: List[str], scenarios: List[str]
 ):
@@ -59,7 +82,8 @@ def resources_barplot(
         df_filtered = filter_dataframe(df_resources, protocols, scenario)
 
         fig, ax = plt.subplots()
-        sns.barplot(x="role", y="cpu_median", data=df_filtered, hue="protocol")
+        sns.barplot(x="role", y="cpu_median", data=df_filtered, hue="protocol", ax=ax)
+        ax.set_xlabel("")
         ax.set_ylabel("CPU-Auslastung (Median) in %")
 
         fig.savefig(f"{scenario}_cpu_barplot.pdf")
@@ -78,4 +102,5 @@ protocols = ["mqtt", "nats"]
 scenarios = ["00_baseline", "01_pl_mid", "02_pl_high"]
 
 # latency_boxplot(comparison_data["raw_subscribers"], protocols, scenarios)
-resources_barplot(comparison_data["resources"], protocols, scenarios)
+# resources_barplot(comparison_data["resources"], protocols, scenarios)
+throughput_barplot(comparison_data["throughput"], protocols, scenarios)
