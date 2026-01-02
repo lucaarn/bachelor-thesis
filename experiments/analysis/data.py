@@ -1,3 +1,5 @@
+import gc
+import json
 from pathlib import Path
 from typing import Dict, List
 
@@ -25,12 +27,24 @@ class Analyzer:
         for run_dir in sorted(scenario_path.glob("*")):
             run_id = run_dir.name
 
+            # Metadaten aus JSON laden
+            json_path = run_dir / "_metadata.json"
+            metadata = {}
+            if json_path.exists():
+                with open(json_path, "r", encoding="utf-8") as f:
+                    metadata = json.load(f)
+
+            payload_size = metadata.get("message_size")
+            frequency = metadata.get("publish_rate_per_pub")
+
             # Subscriber CSVs laden
             for sub_file in run_dir.glob("subscriber_*.csv"):
                 df = pd.read_csv(sub_file)
                 df["run_id"] = run_id
                 df["protocol"] = protocol
                 df["scenario"] = scenario
+                df["payload_size"] = payload_size
+                df["frequency"] = frequency
                 all_subscribers.append(df)
 
             # Publisher CSVs laden
@@ -39,6 +53,8 @@ class Analyzer:
                 df["run_id"] = run_id
                 df["protocol"] = protocol
                 df["scenario"] = scenario
+                df["payload_size"] = payload_size
+                df["frequency"] = frequency
                 all_publishers.append(df)
 
             # Resource CSVs laden
@@ -58,6 +74,8 @@ class Analyzer:
                 df["run_id"] = run_id
                 df["protocol"] = protocol
                 df["scenario"] = scenario
+                df["payload_size"] = payload_size
+                df["frequency"] = frequency
 
                 all_resources.append(df)
 
@@ -106,8 +124,13 @@ class Analyzer:
 
         results = []
 
-        for (protocol, scenario), pub_group in df_publishers.groupby(
-            ["protocol", "scenario"]
+        for (
+            protocol,
+            scenario,
+            payload_size,
+            frequency,
+        ), pub_group in df_publishers.groupby(
+            ["protocol", "scenario", "payload_size", "frequency"]
         ):
             sent_messages = set(pub_group["message_id"].unique())
             total_sent = len(sent_messages)
@@ -131,6 +154,8 @@ class Analyzer:
                     "messages_sent": total_sent,
                     "messages_lost": len(lost_messages),
                     "packet_loss_percent": packet_loss_percent,
+                    "payload_size": payload_size,
+                    "frequency": frequency,
                 }
             )
 
@@ -143,8 +168,13 @@ class Analyzer:
 
         results = []
 
-        for (protocol, scenario), group in df_subscribers.groupby(
-            ["protocol", "scenario"]
+        for (
+            protocol,
+            scenario,
+            payload_size,
+            frequency,
+        ), group in df_subscribers.groupby(
+            ["protocol", "scenario", "payload_size", "frequency"]
         ):
             total_messages = len(group)
             total_duration_s = 0.0
@@ -167,6 +197,8 @@ class Analyzer:
                         "throughput_msg_per_s": throughput,
                         "messages_received": total_messages,
                         "total_duration_s": total_duration_s,
+                        "payload_size": payload_size,
+                        "frequency": frequency,
                     }
                 )
 
@@ -211,59 +243,68 @@ class Analyzer:
         }
 
 
-def prepare_comparison_data(
+def store_comparison_data(
     analyzer: Analyzer, protocols: List[str], scenarios: List[str]
-) -> Dict[str, pd.DataFrame]:
-    """Bereitet Vergleichsdaten für mehrere Protokoll & Szenarien vor"""
-    all_latency = []
-    all_packet_loss = []
-    all_throughput = []
-    all_resources = []
-    all_raw_subscribers = []
-    all_raw_resources = []
+) -> None:
+    """Verarbeitet jedes Szenario und speichert Dateien"""
+    Path("analysis/dataframes/metrics").mkdir(parents=True, exist_ok=True)
+    Path("analysis/dataframes/raw").mkdir(parents=True, exist_ok=True)
 
     for scenario in scenarios:
+        scenario_metrics = {
+            "latency": [],
+            "packet_loss": [],
+            "throughput": [],
+            "resources": [],
+        }
+        scenario_raw = {"subscribers": [], "resources": []}
+
         for protocol in protocols:
             results = analyzer.analyze_complete_scenario(protocol, scenario)
 
-            if not results["latency"].empty:
-                all_latency.append(results["latency"])
-            if not results["packet_loss"].empty:
-                all_packet_loss.append(results["packet_loss"])
-            if not results["throughput"].empty:
-                all_throughput.append(results["throughput"])
-            if not results["resources"].empty:
-                all_resources.append(results["resources"])
-            if not results["raw_subscribers"].empty:
-                all_raw_subscribers.append(results["raw_subscribers"])
-            if not results["raw_resources"].empty:
-                all_raw_resources.append(results["raw_resources"])
+            for key in scenario_metrics.keys():
+                if not results[key].empty:
+                    scenario_metrics[key].append(results[key])
 
-    return {
-        "latency": pd.concat(all_latency, ignore_index=True),
-        "packet_loss": pd.concat(all_packet_loss, ignore_index=True),
-        "throughput": pd.concat(all_throughput, ignore_index=True),
-        "resources": pd.concat(all_resources, ignore_index=True),
-        "raw_subscribers": pd.concat(all_raw_subscribers, ignore_index=True),
-        "raw_resources": pd.concat(all_raw_resources, ignore_index=True),
-    }
+            for key in scenario_raw.keys():
+                raw_key = f"raw_{key}"
+                if not results[raw_key].empty:
+                    scenario_raw[key].append(results[raw_key])
+
+        # Metriken für Szenario speichern
+        for metric_name, data_list in scenario_metrics.items():
+            if data_list:
+                df = pd.concat(data_list, ignore_index=True)
+                output_path = (
+                    f"analysis/dataframes/metrics/{metric_name}_{scenario}.parquet"
+                )
+                df.to_parquet(output_path, index=False)
+
+        # Rohdaten für Szenario speichern
+        for data_name, data_list in scenario_raw.items():
+            if data_list:
+                df = pd.concat(data_list, ignore_index=True)
+                output_path = f"analysis/dataframes/raw/{data_name}_{scenario}.parquet"
+                df.to_parquet(output_path, index=False)
+
+        # Speicher freigeben
+        del scenario_metrics, scenario_raw
+        gc.collect()
 
 
-analyzer = Analyzer("results/")
-protocols = ["mqtt", "nats"]
-scenarios = [
-    "00_baseline",
-    "01_pl_mid",
-    "02_pl_high",
-    "03_freq_mid",
-    "04_freq_high",
-    "05_scale_pub",
-    "06_scale_sub",
-    "07_scale_both",
-    "08_reliability",
-]
+if __name__ == "__main__":
+    analyzer = Analyzer("results/")
+    protocols = ["mqtt", "nats"]
+    scenarios = [
+        "00_baseline",
+        "01_pl_mid",
+        "02_pl_high",
+        # "03_freq_mid",
+        # "04_freq_high",
+        # "05_scale_pub",
+        # "06_scale_sub",
+        # "07_scale_both",
+        # "08_reliability",
+    ]
 
-comparison_data = prepare_comparison_data(analyzer, protocols, scenarios)
-for name, df in comparison_data.items():
-    df.to_parquet(f"analysis/dataframes/{name}.parquet", index=False)
-    print(df)
+    store_comparison_data(analyzer, protocols, scenarios)
