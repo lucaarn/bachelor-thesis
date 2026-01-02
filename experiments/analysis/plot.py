@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import List
 
 import pandas as pd
@@ -21,23 +22,55 @@ plt.rcParams.update(
     }
 )
 
-
-def filter_dataframe(df: pd.DataFrame, scenario: List[str]):
-    df_filtered = df[df["scenario"].isin(scenario)].copy()
-    df_filtered["protocol"] = df_filtered["protocol"].str.upper()
-    return df_filtered
+output_dir = "analysis/plots"
 
 
-def latency_boxplot(df_raw_subscribers: pd.DataFrame, scenarios: List[str]):
+def load_metrics(metric_name: str, scenarios: List[str]) -> pd.DataFrame:
+    """Lädt Metriken nur für gegebene Szenarien"""
+    dataframes = []
     for scenario in scenarios:
-        df_filtered = filter_dataframe(df_raw_subscribers, [scenario])
-        df_filtered["latency_ms"] = df_filtered["latency_ns"] / 1_000_000
+        file_path = Path(
+            f"analysis/dataframes/metrics/{metric_name}_{scenario}.parquet"
+        )
+        if file_path.exists():
+            dataframes.append(pd.read_parquet(file_path))
+
+    if dataframes:
+        return pd.concat(dataframes, ignore_index=True)
+    return pd.DataFrame()
+
+
+def load_raw_data(data_type: str, scenario: str) -> pd.DataFrame:
+    """Lädt Rohdaten für ein Szenario"""
+    file_path = Path(f"analysis/dataframes/raw/{data_type}_{scenario}.parquet")
+    if file_path.exists():
+        return pd.read_parquet(file_path)
+    return pd.DataFrame()
+
+
+def format_dataframe(df: pd.DataFrame):
+    """Formatiert Protokoll-Namen zu Großbuchstaben"""
+    df = df.copy()
+    df["protocol"] = df["protocol"].str.upper()
+    return df
+
+
+def latency_boxplot(scenarios: List[str]):
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
+
+    for scenario in scenarios:
+        df = load_raw_data("subscribers", scenario)
+        if df.empty:
+            continue
+
+        df = format_dataframe(df)
+        df["latency_ms"] = df["latency_ns"] / 1_000_000
 
         fig, ax = plt.subplots()
         sns.boxplot(
             x="protocol",
             y="latency_ms",
-            data=df_filtered,
+            data=df,
             hue="protocol",
             whis=(0, 99),  # type: ignore
             showfliers=False,
@@ -46,31 +79,45 @@ def latency_boxplot(df_raw_subscribers: pd.DataFrame, scenarios: List[str]):
         ax.set_xlabel("")
         ax.set_ylabel("Latenz in ms")
 
-        fig.savefig(f"{scenario}_latency_boxplot.pdf")
+        output_path = Path(output_dir) / f"{scenario}_latency_boxplot.pdf"
+        fig.savefig(output_path)
+        plt.close(fig)
 
 
-def latency_scenarios_lineplot(df_latency: pd.DataFrame, scenarios: List[str]):
-    df_filtered = filter_dataframe(df_latency, scenarios)
+def latency_scenarios_lineplot(scenarios: List[str]):
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
+
+    df = load_metrics("latency", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
 
     fig, ax = plt.subplots()
-    sns.lineplot(
-        x="scenario", y="latency_median", data=df_filtered, hue="protocol", ax=ax
-    )
+    sns.lineplot(x="scenario", y="latency_median", data=df, hue="protocol", ax=ax)
     ax.set_xlabel("Szenario")
     ax.set_ylabel("Latenz (Median) in ms")
     ax.legend(title="Protokoll")
 
-    fig.savefig(f"{scenarios}_latency_lineplot.pdf")
+    scenarios_str = "_".join(scenarios)
+    output_path = Path(output_dir) / f"{scenarios_str}_latency_lineplot.pdf"
+    fig.savefig(output_path)
+    plt.close(fig)
 
 
-def throughput_barplot(df_throughput: pd.DataFrame, scenarios: List[str]):
+def throughput_barplot(scenarios: List[str]):
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
+
+    df = load_metrics("throughput", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
+
     for scenario in scenarios:
-        df_filtered = filter_dataframe(df_throughput, [scenario])
-        freq = 200
-        if scenario == "03_freq_mid":
-            freq = 2000
-        elif scenario == "04_freq_high":
-            freq = 5000
+        df_filtered = df[df["scenario"] == scenario]
+        if df_filtered.empty:
+            continue
 
         fig, ax = plt.subplots()
         sns.barplot(
@@ -82,15 +129,29 @@ def throughput_barplot(df_throughput: pd.DataFrame, scenarios: List[str]):
         )
         ax.set_xlabel("")
         ax.set_ylabel("Durchsatz in Nachrichten/s")
-        ax.axhline(y=freq, color="red", linestyle="--", label="Frequenz")
+        ax.axhline(
+            y=df_filtered["frequency"][0], color="red", linestyle="--", label="Frequenz"
+        )
 
-        fig.savefig(f"{scenario}_throughput_barplot.pdf")
+        output_path = Path(output_dir) / f"{scenario}_throughput_barplot.pdf"
+        fig.savefig(output_path)
+        plt.close(fig)
 
 
-def resources_cpu_barplot(df_resources: pd.DataFrame, scenarios: List[str]):
+def resources_cpu_barplot(scenarios: List[str]):
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
+
+    df = load_metrics("resources", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
+    df["role"] = df["role"].str.capitalize()
+
     for scenario in scenarios:
-        df_filtered = filter_dataframe(df_resources, [scenario])
-        df_filtered["role"] = df_filtered["role"].str.capitalize()
+        df_filtered = df[df["scenario"] == scenario]
+        if df_filtered.empty:
+            continue
 
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
         sns.barplot(x="role", y="cpu_median", data=df_filtered, hue="protocol", ax=ax1)
@@ -105,13 +166,25 @@ def resources_cpu_barplot(df_resources: pd.DataFrame, scenarios: List[str]):
         ax2.set_ylabel("RAM-Auslastung (Median) in %")
         ax2.legend(title="Protokoll")
 
-        fig.savefig(f"{scenario}_cpu_barplot.pdf")
+        output_path = Path(output_dir) / f"{scenario}_resources_barplot.pdf"
+        plt.close(fig)
+        fig.savefig(output_path)
 
 
-def resources_ram_barplot(df_resources: pd.DataFrame, scenarios: List[str]):
+def resources_ram_barplot(scenarios: List[str]):
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
+
+    df = load_metrics("resources", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
+    df["role"] = df["role"].str.capitalize()
+
     for scenario in scenarios:
-        df_filtered = filter_dataframe(df_resources, [scenario])
-        df_filtered["role"] = df_filtered["role"].str.capitalize()
+        df_filtered = df[df["scenario"] == scenario]
+        if df_filtered.empty:
+            continue
 
         fig, ax = plt.subplots()
         sns.barplot(
@@ -121,25 +194,14 @@ def resources_ram_barplot(df_resources: pd.DataFrame, scenarios: List[str]):
         ax.set_ylabel("RAM-Auslastung (Median) in %")
         ax.legend(title="Protokoll")
 
-        fig.savefig(f"{scenario}_ram_barplot.pdf")
+        output_path = Path(output_dir) / f"{scenario}_resources_ram_barplot.pdf"
+        fig.savefig(output_path)
+        plt.close(fig)
 
 
-comparison_data = {
-    "latency": pd.read_parquet("analysis/dataframes/latency.parquet"),
-    # "packet_loss": pd.read_parquet("analysis/dataframes/packet_loss.parquet"),
-    # "throughput": pd.read_parquet("analysis/dataframes/throughput.parquet"),
-    # "resources": pd.read_parquet("analysis/dataframes/resources.parquet"),
-    # "raw_subscribers": pd.read_parquet("analysis/dataframes/raw_subscribers.parquet"),
-    # "raw_resources": pd.read_parquet("analysis/dataframes/raw_resources.parquet"),
-}
-
-# print(comparison_data["latency"])
-
-scenarios = ["00_baseline", "01_pl_mid", "02_pl_high"]
-
-latency_scenarios_lineplot(comparison_data["latency"], scenarios)
-
-# latency_boxplot(comparison_data["raw_subscribers"], scenarios)
-# throughput_barplot(comparison_data["throughput"], scenarios)
-# resources_cpu_barplot(comparison_data["resources"], scenarios)
-# resources_ram_barplot(comparison_data["resources"], scenarios)
+if __name__ == "__main__":
+    latency_boxplot(["00_baseline"])
+    latency_scenarios_lineplot(["00_baseline", "01_pl_mid", "02_pl_high"])
+    throughput_barplot(["00_baseline"])
+    resources_cpu_barplot(["00_baseline"])
+    resources_ram_barplot(["00_baseline"])
