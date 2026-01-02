@@ -34,8 +34,8 @@ class Analyzer:
                 with open(json_path, "r", encoding="utf-8") as f:
                     metadata = json.load(f)
 
-            payload_size = metadata.get("message_size")
-            frequency = metadata.get("publish_rate_per_pub")
+            payload_size = metadata["scenario"]["message_size"]
+            frequency = metadata["scenario"]["publish_rate_per_pub"]
 
             # Subscriber CSVs laden
             for sub_file in run_dir.glob("subscriber_*.csv"):
@@ -100,7 +100,7 @@ class Analyzer:
         df["latency_ms"] = df["latency_ns"] / 1_000_000
 
         metrics = (
-            df.groupby(["protocol", "scenario"])
+            df.groupby(["protocol", "scenario", "payload_size", "frequency"])
             .agg(
                 latency_median=("latency_ms", "median"),
                 latency_std=("latency_ms", "std"),
@@ -210,7 +210,9 @@ class Analyzer:
             return pd.DataFrame()
 
         metrics = (
-            df_resources.groupby(["protocol", "scenario", "role"])
+            df_resources.groupby(
+                ["protocol", "scenario", "role", "payload_size", "frequency"]
+            )
             .agg(
                 cpu_median=("cpu_percent", "median"),
                 cpu_p95=("cpu_percent", lambda x: np.percentile(x, 95)),
@@ -297,8 +299,8 @@ if __name__ == "__main__":
     protocols = ["mqtt", "nats"]
     scenarios = [
         "00_baseline",
-        "01_pl_mid",
-        "02_pl_high",
+        # "01_pl_mid",
+        # "02_pl_high",
         # "03_freq_mid",
         # "04_freq_high",
         # "05_scale_pub",
