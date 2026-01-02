@@ -21,7 +21,6 @@ endif
 # Startzeitpunkt berechnen (3s + 0.3s Startup-Zeit pro Instanz)
 CLIENTS := $(shell echo $$(( $(PUBS) > $(SUBS) ? $(PUBS) : $(SUBS) )))
 EXPERIMENT_DELAY := $(shell awk 'BEGIN { printf "%.3f", 3 + 0.3 * $(CLIENTS) }')
-EXPERIMENT_START := $(shell date +%s | awk '{print $$1 + $(EXPERIMENT_DELAY)}')
 EXPERIMENT_START := $(shell date +%s.%3N | awk '{ printf "%.3f", $$1 + $(EXPERIMENT_DELAY) }')
 
 .PHONY: build mqtt nats down certs
