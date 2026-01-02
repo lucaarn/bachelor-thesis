@@ -22,15 +22,15 @@ plt.rcParams.update(
 )
 
 
-def filter_dataframe(df: pd.DataFrame, scenario: str):
-    df_filtered = df[df["scenario"] == scenario].copy()
+def filter_dataframe(df: pd.DataFrame, scenario: List[str]):
+    df_filtered = df[df["scenario"].isin(scenario)].copy()
     df_filtered["protocol"] = df_filtered["protocol"].str.upper()
     return df_filtered
 
 
 def latency_boxplot(df_raw_subscribers: pd.DataFrame, scenarios: List[str]):
     for scenario in scenarios:
-        df_filtered = filter_dataframe(df_raw_subscribers, scenario)
+        df_filtered = filter_dataframe(df_raw_subscribers, [scenario])
         df_filtered["latency_ms"] = df_filtered["latency_ns"] / 1_000_000
 
         fig, ax = plt.subplots()
@@ -49,9 +49,23 @@ def latency_boxplot(df_raw_subscribers: pd.DataFrame, scenarios: List[str]):
         fig.savefig(f"{scenario}_latency_boxplot.pdf")
 
 
+def latency_scenarios_lineplot(df_latency: pd.DataFrame, scenarios: List[str]):
+    df_filtered = filter_dataframe(df_latency, scenarios)
+
+    fig, ax = plt.subplots()
+    sns.lineplot(
+        x="scenario", y="latency_median", data=df_filtered, hue="protocol", ax=ax
+    )
+    ax.set_xlabel("Szenario")
+    ax.set_ylabel("Latenz (Median) in ms")
+    ax.legend(title="Protokoll")
+
+    fig.savefig(f"{scenarios}_latency_lineplot.pdf")
+
+
 def throughput_barplot(df_throughput: pd.DataFrame, scenarios: List[str]):
     for scenario in scenarios:
-        df_filtered = filter_dataframe(df_throughput, scenario)
+        df_filtered = filter_dataframe(df_throughput, [scenario])
         freq = 200
         if scenario == "03_freq_mid":
             freq = 2000
@@ -75,21 +89,28 @@ def throughput_barplot(df_throughput: pd.DataFrame, scenarios: List[str]):
 
 def resources_cpu_barplot(df_resources: pd.DataFrame, scenarios: List[str]):
     for scenario in scenarios:
-        df_filtered = filter_dataframe(df_resources, scenario)
+        df_filtered = filter_dataframe(df_resources, [scenario])
         df_filtered["role"] = df_filtered["role"].str.capitalize()
 
-        fig, ax = plt.subplots()
-        sns.barplot(x="role", y="cpu_median", data=df_filtered, hue="protocol", ax=ax)
-        ax.set_xlabel("")
-        ax.set_ylabel("CPU-Auslastung (Median) in %")
-        ax.legend(title="Protokoll")
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+        sns.barplot(x="role", y="cpu_median", data=df_filtered, hue="protocol", ax=ax1)
+        ax1.set_xlabel("")
+        ax1.set_ylabel("CPU-Auslastung (Median) in %")
+        ax1.legend(title="Protokoll")
+
+        sns.barplot(
+            x="role", y="memory_median", data=df_filtered, hue="protocol", ax=ax2
+        )
+        ax2.set_xlabel("")
+        ax2.set_ylabel("RAM-Auslastung (Median) in %")
+        ax2.legend(title="Protokoll")
 
         fig.savefig(f"{scenario}_cpu_barplot.pdf")
 
 
 def resources_ram_barplot(df_resources: pd.DataFrame, scenarios: List[str]):
     for scenario in scenarios:
-        df_filtered = filter_dataframe(df_resources, scenario)
+        df_filtered = filter_dataframe(df_resources, [scenario])
         df_filtered["role"] = df_filtered["role"].str.capitalize()
 
         fig, ax = plt.subplots()
@@ -105,20 +126,20 @@ def resources_ram_barplot(df_resources: pd.DataFrame, scenarios: List[str]):
 
 comparison_data = {
     "latency": pd.read_parquet("analysis/dataframes/latency.parquet"),
-    "packet_loss": pd.read_parquet("analysis/dataframes/packet_loss.parquet"),
-    "throughput": pd.read_parquet("analysis/dataframes/throughput.parquet"),
-    "resources": pd.read_parquet("analysis/dataframes/resources.parquet"),
-    "raw_subscribers": pd.read_parquet("analysis/dataframes/raw_subscribers.parquet"),
-    "raw_resources": pd.read_parquet("analysis/dataframes/raw_resources.parquet"),
+    # "packet_loss": pd.read_parquet("analysis/dataframes/packet_loss.parquet"),
+    # "throughput": pd.read_parquet("analysis/dataframes/throughput.parquet"),
+    # "resources": pd.read_parquet("analysis/dataframes/resources.parquet"),
+    # "raw_subscribers": pd.read_parquet("analysis/dataframes/raw_subscribers.parquet"),
+    # "raw_resources": pd.read_parquet("analysis/dataframes/raw_resources.parquet"),
 }
 
-scenarios = [
-    "00_baseline",
-    # "01_pl_mid",
-    # "02_pl_high"
-]
+# print(comparison_data["latency"])
 
-latency_boxplot(comparison_data["raw_subscribers"], scenarios)
-throughput_barplot(comparison_data["throughput"], scenarios)
-resources_cpu_barplot(comparison_data["resources"], scenarios)
-resources_ram_barplot(comparison_data["resources"], scenarios)
+scenarios = ["00_baseline", "01_pl_mid", "02_pl_high"]
+
+latency_scenarios_lineplot(comparison_data["latency"], scenarios)
+
+# latency_boxplot(comparison_data["raw_subscribers"], scenarios)
+# throughput_barplot(comparison_data["throughput"], scenarios)
+# resources_cpu_barplot(comparison_data["resources"], scenarios)
+# resources_ram_barplot(comparison_data["resources"], scenarios)

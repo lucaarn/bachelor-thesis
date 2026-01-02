@@ -266,3 +266,4 @@ scenarios = [
 comparison_data = prepare_comparison_data(analyzer, protocols, scenarios)
 for name, df in comparison_data.items():
     df.to_parquet(f"analysis/dataframes/{name}.parquet", index=False)
+    print(df)
