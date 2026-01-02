@@ -299,8 +299,8 @@ if __name__ == "__main__":
     protocols = ["mqtt", "nats"]
     scenarios = [
         "00_baseline",
-        # "01_pl_mid",
-        # "02_pl_high",
+        "01_pl_mid",
+        "02_pl_high",
         # "03_freq_mid",
         # "04_freq_high",
         # "05_scale_pub",

@@ -52,6 +52,8 @@ def format_dataframe(df: pd.DataFrame):
     """Formatiert Protokoll-Namen zu Großbuchstaben"""
     df = df.copy()
     df["protocol"] = df["protocol"].str.upper()
+    df["payload_size"] = pd.to_numeric(df["payload_size"])
+    df["frequency"] = pd.to_numeric(df["frequency"])
     return df
 
 
@@ -94,9 +96,12 @@ def latency_scenarios_lineplot(scenarios: List[str]):
     df = format_dataframe(df)
 
     fig, ax = plt.subplots()
-    sns.lineplot(x="scenario", y="latency_median", data=df, hue="protocol", ax=ax)
-    ax.set_xlabel("Szenario")
+    sns.lineplot(x="payload_size", y="latency_median", data=df, hue="protocol", ax=ax)
+    ax.set_xlabel("Payload-Größe in Byte")
     ax.set_ylabel("Latenz (Median) in ms")
+    # ax.ticklabel_format(style="plain")
+    ax.set_xlim(df["payload_size"].min(), df["payload_size"].max())
+    ax.set_xscale("log")
     ax.legend(title="Protokoll")
 
     scenarios_str = "_".join(scenarios)
@@ -200,8 +205,8 @@ def resources_ram_barplot(scenarios: List[str]):
 
 
 if __name__ == "__main__":
-    latency_boxplot(["00_baseline"])
+    # latency_boxplot(["00_baseline"])
     latency_scenarios_lineplot(["00_baseline", "01_pl_mid", "02_pl_high"])
-    throughput_barplot(["00_baseline"])
-    resources_cpu_barplot(["00_baseline"])
-    resources_ram_barplot(["00_baseline"])
+    # throughput_barplot(["00_baseline"])
+    # resources_cpu_barplot(["00_baseline"])
+    # resources_ram_barplot(["00_baseline"])
