@@ -12,19 +12,18 @@ Dieses Kapitel beschreibt die konkrete Implementierung der in \autoref{sec:04-01
   \begin{tabulary}{\textwidth}{|L|L|L|}
     \hline
     \textbf{}                   & \textbf{Artefakt} & \textbf{Version} \\ \hline
-    \textbf{Programmiersprache} & Python \cite{501:python}               & 3.14             \\ \hline
-    \textbf{Python-Pakete}      & aiomqtt \cite{502:aiomqtt}             & 2.4.0            \\
-    \textbf{}                   & nats-py \cite{503:nats-py}             & 2.12.0           \\
-    \textbf{}                   & docker \cite{506:docker-py}            & 7.1.0            \\ \hline
-    \textbf{Broker}             & eclipse-mosquitto \cite{504:mosquitto} & 2.0.22           \\
-    \textbf{}                   & nats-server \cite{505:nats-server}     & 2.12.0           \\ \hline
-    \textbf{Container}          & Docker                                 &                  \\
-    \textbf{}                   & \gls{compose}                          &                  \\ \hline
+    \textbf{Programmiersprache} & Python \cite{501:python}                & 3.14             \\ \hline
+    \textbf{Python-Pakete}      & aiomqtt \cite{502:aiomqtt}              & 2.4.0            \\
+    \textbf{}                   & nats-py \cite{503:nats-py}              & 2.12.0           \\
+    \textbf{}                   & docker \cite{506:docker-py}             & 7.1.0            \\ \hline
+    \textbf{Broker}             & eclipse-mosquitto \cite{504:mosquitto}  & 2.0.22           \\
+    \textbf{}                   & nats-server \cite{505:nats-server}      & 2.12.0           \\ \hline
+    \textbf{Container}          & Docker \cite{508:docker}                & 29.1.3           \\
+    \textbf{}                   & \gls{compose} \cite{509:docker-compose} & 5.0.0            \\ \hline
   \end{tabulary}
   \caption{Artefakte der Testumgebung}
   \label{tab:04-02-artifacts}
 \end{table}
-\todo{Quellen und Verisonen für Docker (Compose)}
 
 Für die Implementierung der Clients werden die Bibliotheken \texttt{aiomqtt} für MQTT und \texttt{nats-py} für NATS verwendet. Beide Bibliotheken basieren auf \texttt{asyncio} und ermöglichen eine nicht-blockierende Verarbeitung eingehender sowie ausgehender Nachrichten. Als Broker kommen die offiziellen Docker \gls{image}s von Eclipse Mosquitto und NATS zum Einsatz. Die Orchestrierung der Testumgebung erfolgt mittels \gls{compose}, wodurch alle Komponenten konsistent gestartet, skaliert und wieder entfernt werden können.
 
@@ -147,18 +146,19 @@ nats-publisher:
     context: ./src
     dockerfile: ./nats/Dockerfile
   env_file:
-    - ${SCENARIO_FILE:-./configs/scenarios/00_baseline.env}
+    - ./configs/scenarios/${SCENARIO}.env
   environment:
     - ROLE=publisher
     - BROKER_HOST=nats-broker
     - BROKER_PORT=4222
+    - EXPERIMENT_START=${EXPERIMENT_START}
   volumes:
     - ./results/${BROKER_TYPE}/${SCENARIO}/${RUN_ID}:/app/results
     - ./configs/nats/certs:/app/certs
   depends_on:
+    metadata:
+      condition: service_completed_successfully
     nats-broker:
-      condition: service_started
-    nats-subscriber:
       condition: service_started
   profiles:
     - nats
@@ -186,7 +186,7 @@ Die generierten Dateien eines Clients werden in einem Verzeichnis innerhalb des 
 
 \paragraph{Abhängigkeiten}
 
-Es werden Abhängigkeiten zwischen den Services definiert, um das in \autoref{subsec:04-01-05-lifecycle} beschriebene schrittweise Hochfahren der \gls{container} zu gewährleisten. Dabei wurden unterschiedliche Bedingungen gewählt, um beispielsweise auf das erfolgreiche Terminieren des Metadaten-Services zu warten.\todo{Start-Mechanismus angepasst}
+Es werden Abhängigkeiten zwischen den Services definiert, um das in \autoref{subsec:04-01-05-lifecycle} beschriebene schrittweise Hochfahren der \gls{container} zu gewährleisten. Dabei wurden unterschiedliche Bedingungen gewählt, um beispielsweise auf das erfolgreiche Terminieren des Metadaten-Services und Starten des Brokers zu warten.
 
 \paragraph{Profile}
 
@@ -210,14 +210,14 @@ make mqtt SCENARIO=00_baseline
 
 \paragraph{Szenario-Verwaltung}
 
-Neben den Parametern des Szenarios werden auch weitere frei konfigurierbare Umgebungsvariablen als einfache Schlüssel-Wert-Paare angelegt. Diese \texttt{.env}-Dateien werden im Verzeichnis \texttt{configs/scenarios/} abgelegt. Die Umsetzung des in\autoref{subsec:03-02-04-szenarios} definierten Szenarios \texttt{0\_baseline} ist in \autoref{lst:04-02-baseline-env} zu sehen.
+Neben den in \autoref{lst:04-02-compose} unter \texttt{environment} zu sehenden fixen Umgebungsvaribalen werden die Parameter des Szenarios in eigenen Dateien definiert. Diese \texttt{.env}-Dateien werden im Verzeichnis \texttt{configs/scenarios/} abgelegt. Die Umsetzung des in \autoref{subsec:03-02-04-szenarios} definierten Szenarios \texttt{00\_baseline} ist in \autoref{lst:04-02-baseline-env} zu sehen.
 
-\begin{codebox}[label={lst:04-02-baseline-env}]{ini}{Konfigurationsdatei für Szenario 00\_baseline}
+\begin{codebox}[label={lst:04-02-baseline-env}]{ini}{Konfigurationsdatei für Szenario \texttt{00\_baseline}}
 EXPERIMENT_NAME=baseline
 
-MESSAGE_SIZE=1000
-MESSAGE_COUNT=10000
-PUBLISH_RATE=25
+MESSAGE_SIZE=128
+MESSAGE_COUNT=60000
+PUBLISH_RATE=200
 SUBSCRIBER_TIMEOUT=5
 PUBLISHERS=1
 SUBSCRIBERS=1
@@ -237,12 +237,11 @@ Ein vollständiger Testdurchlauf folgt einer definierten Sequenz:
 
 \begin{enumerate}
   \item \textbf{Build:} Mit \texttt{make build} werden alle Docker \gls{image}s erstellt. Dieser Schritt ist nur notwendig, nachdem Änderungen am Code vorgenommen wurden.
-  \item \textbf{Start:} Der Befehl \texttt{make mqtt} oder \texttt{make nats} inklusive Angabe des Szenarios initiiert den Test. \gls{compose} beginnt mit dem Starten der \gls{container}.
+  \item \textbf{Start:} Der Befehl \texttt{make mqtt} oder \texttt{make nats} inklusive Angabe des Szenarios initiiert den Test. Außerdem wird der Startzeitpunkt des Experiments aus der Anzahl der teilnehmenden Clients errechnet. \gls{compose} beginnt mit dem Starten der \gls{container}.
   \item \textbf{Metadaten:} Der Service \texttt{metadata} startet als erstes, schreibt die JSON-Datei in das Verzeichnis und terminiert erfolgreich.
-  \item \textbf{Ressourcen-Monitoring:} Nachdem die Metadaten persistiert wurden, wird der Service \texttt{monitoring} gestartet, der die Ressourcen aller MQTT- beziehungsweise NATS-\gls{container} überwacht. 
+  \item \textbf{Ressourcen-Monitoring:} Nachdem die Metadaten persistiert wurden, wird der Service \texttt{monitoring} gestartet, der die Ressourcen aller MQTT- beziehungsweise NATS-\gls{container} überwacht. Das Skript wartet mit der Aufzeichnung bis zum übergebenen Startzeitpunkt.
   \item \textbf{Broker:} Der für den Test benötigte Broker wird gestartet und ist bereit Client-\break Verbindungen zu akzeptieren.
-  \item \textbf{Subscriber:} Die Subscriber-\gls{container} starten, verbinden sich mit dem Broker und registrieren sich für das konfigurierte Topic.
-  \item \textbf{Publisher:} Anschließend starten die Publisher-\gls{container}, verbinden sich mit dem Broker und senden die Testnachrichten an das definierte Topic.
+  \item \textbf{Clients:} Die Publisher- sowie Subscriber-\gls{container} starten und verbinden sich mit dem Broker. Die Subscriber abonnieren das konfigurierte Topic. Die Publisher warten bis zum übergebenen Startzeitpunkt und senden anschließend die Testnachrichten an das definierte Topic.
   \item \textbf{Terminierung:} Nachdem alle Nachrichten ausgetauscht wurden, terminieren zuerst die Publisher und anschließend die Subscriber, ausgelöst durch den Timeout.
   \item \textbf{Beenden:} Mit \texttt{make down} werden alle \gls{container} und Volumes entfernt.
 \end{enumerate}
