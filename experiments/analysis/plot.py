@@ -112,6 +112,29 @@ def latency_scenarios_lineplot(scenarios: List[str]):
     plt.close(fig)
 
 
+def jitter_scenarios_lineplot(scenarios: List[str]):
+    df = load_metrics("latency", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
+
+    fig, ax = plt.subplots()
+    sns.lineplot(
+        x="payload_size", y="latency_std", data=df, marker="o", hue="protocol", ax=ax
+    )
+    ax.set_xlabel("Payload-Größe in Byte")
+    ax.set_ylabel("Jitter in ms")
+    ax.set_xlim(df["payload_size"].min(), df["payload_size"].max())
+    ax.set_xscale("log")
+    ax.legend(title="Protokoll")
+
+    scenarios_str = "_".join(scenarios)
+    output_path = Path(output_dir) / f"{scenarios_str}_jitter_lineplot.pdf"
+    fig.savefig(output_path)
+    plt.close(fig)
+
+
 def throughput_barplot(scenarios: List[str]):
     df = load_metrics("throughput", scenarios)
     if df.empty:
@@ -227,12 +250,11 @@ def resources_scenarios_lineplot(scenarios: List[str], roles: List[str]):
 
 if __name__ == "__main__":
     Path(output_dir).mkdir(parents=True, exist_ok=True)
+    payload_comparison = ["00_baseline", "01_pl_mid", "02_pl_high"]
 
     # latency_boxplot(["00_baseline"])
     # latency_scenarios_lineplot(["00_baseline", "01_pl_mid", "02_pl_high"])
     # throughput_barplot(["00_baseline", "01_pl_mid", "02_pl_high"])
     # resources_barplot(["00_baseline", "01_pl_mid", "02_pl_high"])
-    resources_scenarios_lineplot(
-        ["00_baseline", "01_pl_mid", "02_pl_high"],
-        ["publisher", "subscriber", "broker"],
-    )
+    # resources_scenarios_lineplot(["00_baseline", "01_pl_mid", 02_pl_high"], ["publisher", "subscriber", "broker"])
+    jitter_scenarios_lineplot(payload_comparison)
