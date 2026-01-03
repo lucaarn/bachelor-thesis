@@ -200,6 +200,56 @@ def resources_barplot(scenarios: List[str]):
         fig.savefig(output_path)
 
 
+def resources_cpu_barplot(scenarios: List[str]):
+    df = load_metrics("resources", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
+    df["role"] = df["role"].str.capitalize()
+
+    for scenario in scenarios:
+        df_filtered = df[df["scenario"] == scenario]
+        if df_filtered.empty:
+            continue
+
+        fig, ax = plt.subplots()
+        sns.barplot(x="role", y="cpu_median", data=df_filtered, hue="protocol", ax=ax)
+        ax.set_xlabel("")
+        ax.set_ylabel("CPU-Auslastung (Median) in %")
+        ax.legend(title="Protokoll")
+
+        output_path = Path(output_dir) / f"{scenario}_resources_cpu_barplot.pdf"
+        plt.close(fig)
+        fig.savefig(output_path)
+
+
+def resources_ram_barplot(scenarios: List[str]):
+    df = load_metrics("resources", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
+    df["role"] = df["role"].str.capitalize()
+
+    for scenario in scenarios:
+        df_filtered = df[df["scenario"] == scenario]
+        if df_filtered.empty:
+            continue
+
+        fig, ax = plt.subplots()
+        sns.barplot(
+            x="role", y="memory_median", data=df_filtered, hue="protocol", ax=ax
+        )
+        ax.set_xlabel("")
+        ax.set_ylabel("RAM-Auslastung (Median) in %")
+        ax.legend(title="Protokoll")
+
+        output_path = Path(output_dir) / f"{scenario}_resources_ram_barplot.pdf"
+        plt.close(fig)
+        fig.savefig(output_path)
+
+
 def resources_scenarios_lineplot(scenarios: List[str], roles: List[str]):
     df = load_metrics("resources", scenarios)
     if df.empty:
@@ -255,6 +305,7 @@ if __name__ == "__main__":
     # latency_boxplot(["00_baseline"])
     # latency_scenarios_lineplot(["00_baseline", "01_pl_mid", "02_pl_high"])
     # throughput_barplot(["00_baseline", "01_pl_mid", "02_pl_high"])
-    # resources_barplot(["00_baseline", "01_pl_mid", "02_pl_high"])
+    resources_cpu_barplot(payload_comparison)
+    resources_ram_barplot(payload_comparison)
     # resources_scenarios_lineplot(["00_baseline", "01_pl_mid", 02_pl_high"], ["publisher", "subscriber", "broker"])
-    jitter_scenarios_lineplot(payload_comparison)
+    # jitter_scenarios_lineplot(payload_comparison)

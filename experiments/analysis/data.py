@@ -298,14 +298,14 @@ if __name__ == "__main__":
     analyzer = Analyzer("results/")
     protocols = ["mqtt", "nats"]
     scenarios = [
-        "00_baseline",
-        "01_pl_mid",
-        "02_pl_high",
+        # "00_baseline",
+        # "01_pl_mid",
+        # "02_pl_high",
         # "03_freq_mid",
         # "04_freq_high",
         # "05_scale_pub",
         # "06_scale_sub",
-        # "07_scale_both",
+        "07_scale_both",
         # "08_reliability",
     ]
 
