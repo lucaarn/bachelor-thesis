@@ -49,7 +49,7 @@ def load_raw_data(data_type: str, scenario: str) -> pd.DataFrame:
 
 
 def format_dataframe(df: pd.DataFrame):
-    """Formatiert Protokoll-Namen zu Großbuchstaben"""
+    """Formatiert Protokoll-Namen zu Großbuchstaben, wandelt Payload-Größe und Frequenz in numerische Werte um"""
     df = df.copy()
     df["protocol"] = df["protocol"].str.upper()
     df["payload_size"] = pd.to_numeric(df["payload_size"])
@@ -325,11 +325,14 @@ if __name__ == "__main__":
     roles = ["publisher", "subscriber", "broker"]
     payload_comparison = ["00_baseline", "01_pl_mid", "02_pl_high"]
 
+    # Single Scenario
     # latency_boxplot(payload_comparison)
-    # latency_scenarios_lineplot(["00_baseline", "01_pl_mid", "02_pl_high"])
-    # jitter_scenarios_lineplot(payload_comparison)
     # throughput_barplot(["00_baseline", "01_pl_mid", "02_pl_high"])
-    # resources_cpu_barplot(payload_comparison)
-    # resources_ram_barplot(payload_comparison)
+    resources_cpu_barplot(payload_comparison)
+    resources_ram_barplot(payload_comparison)
+
+    # Multiple Scenarios
+    # latency_scenarios_lineplot(payload_comparison)
+    # jitter_scenarios_lineplot(payload_comparison)
     resources_cpu_scenarios_lineplot(payload_comparison, roles)
     resources_ram_scenarios_lineplot(payload_comparison, roles)
