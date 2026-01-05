@@ -57,6 +57,17 @@ def format_dataframe(df: pd.DataFrame):
     return df
 
 
+def generate_x_label(x):
+    if x == "payload_size":
+        return "Payload-Größe in Byte"
+    elif x == "frequency":
+        return "Nachrichtenfrequenz in Hz"
+    elif x == "scenario":
+        return "Szenario"
+    else:
+        return ""
+
+
 def latency_boxplot(scenarios: List[str]):
     for scenario in scenarios:
         df = load_raw_data("subscribers", scenario)
@@ -84,7 +95,7 @@ def latency_boxplot(scenarios: List[str]):
         plt.close(fig)
 
 
-def latency_scenarios_lineplot(scenarios: List[str]):
+def latency_scenarios_lineplot(scenarios: List[str], x, log=True):
     df = load_metrics("latency", scenarios)
     if df.empty:
         return
@@ -93,18 +104,19 @@ def latency_scenarios_lineplot(scenarios: List[str]):
 
     fig, ax = plt.subplots()
     sns.lineplot(
-        x="payload_size",
+        x=x,
         y="latency_median",
         data=df,
         marker="o",
         hue="protocol",
         ax=ax,
     )
-    ax.set_xlabel("Payload-Größe in Byte")
+    ax.set_xlabel(generate_x_label(x))
     ax.set_ylabel("Latenz (Median) in ms")
-    ax.set_xlim(df["payload_size"].min(), df["payload_size"].max())
+    ax.set_xlim(df[x].min(), df[x].max())
     ax.set_ylim(0)
-    ax.set_xscale("log")
+    if log:
+        ax.set_xscale("log")
     ax.legend(title="Protokoll")
 
     scenarios_str = "_".join(scenarios)
@@ -113,7 +125,7 @@ def latency_scenarios_lineplot(scenarios: List[str]):
     plt.close(fig)
 
 
-def jitter_scenarios_lineplot(scenarios: List[str]):
+def latency_scenarios_barplot(scenarios: List[str], x):
     df = load_metrics("latency", scenarios)
     if df.empty:
         return
@@ -121,18 +133,69 @@ def jitter_scenarios_lineplot(scenarios: List[str]):
     df = format_dataframe(df)
 
     fig, ax = plt.subplots()
-    sns.lineplot(
-        x="payload_size", y="latency_std", data=df, marker="o", hue="protocol", ax=ax
+    sns.barplot(
+        x=x,
+        y="latency_median",
+        data=df,
+        hue="protocol",
+        ax=ax,
     )
-    ax.set_xlabel("Payload-Größe in Byte")
-    ax.set_ylabel("Jitter in ms")
-    ax.set_xlim(df["payload_size"].min(), df["payload_size"].max())
+    ax.set_xlabel(generate_x_label(x))
+    ax.set_ylabel("Latenz (Median) in ms")
     ax.set_ylim(0)
-    ax.set_xscale("log")
+    ax.legend(title="Protokoll")
+
+    scenarios_str = "_".join(scenarios)
+    output_path = Path(output_dir) / f"{scenarios_str}_latency_barplot.pdf"
+    fig.savefig(output_path)
+    plt.close(fig)
+
+
+def jitter_scenarios_lineplot(scenarios: List[str], x, log=True):
+    df = load_metrics("latency", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
+
+    fig, ax = plt.subplots()
+    sns.lineplot(x=x, y="latency_std", data=df, marker="o", hue="protocol", ax=ax)
+    ax.set_xlabel(generate_x_label(x))
+    ax.set_ylabel("Jitter in ms")
+    ax.set_xlim(df[x].min(), df[x].max())
+    ax.set_ylim(0)
+    if log:
+        ax.set_xscale("log")
     ax.legend(title="Protokoll")
 
     scenarios_str = "_".join(scenarios)
     output_path = Path(output_dir) / f"{scenarios_str}_jitter_lineplot.pdf"
+    fig.savefig(output_path)
+    plt.close(fig)
+
+
+def jitter_scenarios_barplot(scenarios: List[str], x):
+    df = load_metrics("latency", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
+
+    fig, ax = plt.subplots()
+    sns.barplot(
+        x=x,
+        y="latency_std",
+        data=df,
+        hue="protocol",
+        ax=ax,
+    )
+    ax.set_xlabel(generate_x_label(x))
+    ax.set_ylabel("Jitter in ms")
+    ax.set_ylim(0)
+    ax.legend(title="Protokoll")
+
+    scenarios_str = "_".join(scenarios)
+    output_path = Path(output_dir) / f"{scenarios_str}_jitter_barplot.pdf"
     fig.savefig(output_path)
     plt.close(fig)
 
@@ -252,7 +315,9 @@ def resources_ram_barplot(scenarios: List[str]):
         fig.savefig(output_path)
 
 
-def resources_cpu_scenarios_lineplot(scenarios: List[str], roles: List[str]):
+def resources_cpu_scenarios_lineplot(
+    scenarios: List[str], roles: List[str], x, log=True
+):
     df = load_metrics("resources", scenarios)
     if df.empty:
         return
@@ -265,17 +330,18 @@ def resources_cpu_scenarios_lineplot(scenarios: List[str], roles: List[str]):
 
         fig, ax = plt.subplots()
         sns.lineplot(
-            x="payload_size",
+            x=x,
             y="cpu_median",
             data=df_filtered,
             marker="o",
             hue="protocol",
             ax=ax,
         )
-        ax.set_xlabel("Payload-Größe in Byte")
+        ax.set_xlabel(generate_x_label(x))
         ax.set_ylabel("CPU-Auslastung (Median) in %")
-        ax.set_xlim(df["payload_size"].min(), df["payload_size"].max())
-        ax.set_xscale("log")
+        ax.set_xlim(df[x].min(), df[x].max())
+        if log:
+            ax.set_xscale("log")
         ax.legend(title="Protokoll")
 
         scenarios_str = "_".join(scenarios)
@@ -286,7 +352,40 @@ def resources_cpu_scenarios_lineplot(scenarios: List[str], roles: List[str]):
         plt.close(fig)
 
 
-def resources_ram_scenarios_lineplot(scenarios: List[str], roles: List[str]):
+def resources_cpu_scenarios_barplot(scenarios: List[str], roles: List[str], x):
+    df = load_metrics("resources", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
+
+    for role in roles:
+        df_filtered = df[df["role"] == role].copy()
+        df_filtered["role"] = df_filtered["role"].str.capitalize()
+
+        fig, ax = plt.subplots()
+        sns.barplot(
+            x=x,
+            y="cpu_median",
+            data=df_filtered,
+            hue="protocol",
+            ax=ax,
+        )
+        ax.set_xlabel(generate_x_label(x))
+        ax.set_ylabel("CPU-Auslastung (Median) in %")
+        ax.legend(title="Protokoll")
+
+        scenarios_str = "_".join(scenarios)
+        output_path = (
+            Path(output_dir) / f"{scenarios_str}_{role}_resources_cpu_barplot.pdf"
+        )
+        fig.savefig(output_path)
+        plt.close(fig)
+
+
+def resources_ram_scenarios_lineplot(
+    scenarios: List[str], roles: List[str], x, log=True
+):
     df = load_metrics("resources", scenarios)
     if df.empty:
         return
@@ -299,17 +398,18 @@ def resources_ram_scenarios_lineplot(scenarios: List[str], roles: List[str]):
 
         fig, ax = plt.subplots()
         sns.lineplot(
-            x="payload_size",
+            x=x,
             y="memory_median",
             data=df_filtered,
             marker="o",
             hue="protocol",
             ax=ax,
         )
-        ax.set_xlabel("Payload-Größe in Byte")
+        ax.set_xlabel(generate_x_label(x))
         ax.set_ylabel("RAM-Auslastung (Median) in %")
-        ax.set_xlim(df["payload_size"].min(), df["payload_size"].max())
-        ax.set_xscale("log")
+        ax.set_xlim(df[x].min(), df[x].max())
+        if log:
+            ax.set_xscale("log")
         ax.legend(title="Protokoll")
 
         scenarios_str = "_".join(scenarios)
@@ -320,19 +420,59 @@ def resources_ram_scenarios_lineplot(scenarios: List[str], roles: List[str]):
         plt.close(fig)
 
 
+def resources_ram_scenarios_barplot(scenarios: List[str], roles: List[str], x):
+    df = load_metrics("resources", scenarios)
+    if df.empty:
+        return
+
+    df = format_dataframe(df)
+
+    for role in roles:
+        df_filtered = df[df["role"] == role].copy()
+        df_filtered["role"] = df_filtered["role"].str.capitalize()
+
+        fig, ax = plt.subplots()
+        sns.barplot(
+            x=x,
+            y="memory_median",
+            data=df_filtered,
+            hue="protocol",
+            ax=ax,
+        )
+        ax.set_xlabel(generate_x_label(x))
+        ax.set_ylabel("RAM-Auslastung (Median) in %")
+        ax.legend(title="Protokoll")
+
+        scenarios_str = "_".join(scenarios)
+        output_path = (
+            Path(output_dir) / f"{scenarios_str}_{role}_resources_ram_barplot.pdf"
+        )
+        fig.savefig(output_path)
+        plt.close(fig)
+
+
 if __name__ == "__main__":
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     roles = ["publisher", "subscriber", "broker"]
     payload_comparison = ["00_baseline", "01_pl_mid", "02_pl_high"]
+    frequency_comparison = ["00_baseline", "03_freq_mid", "04_freq_high"]
+    scale_comparison = ["00_baseline", "05_scale_pub", "06_scale_sub", "07_scale_both"]
+    x_payload = "payload_size"
+    x_frequency = "frequency"
+    x_scenario = "scenario"
 
     # Single Scenario
-    # latency_boxplot(payload_comparison)
-    # throughput_barplot(["00_baseline", "01_pl_mid", "02_pl_high"])
-    resources_cpu_barplot(payload_comparison)
-    resources_ram_barplot(payload_comparison)
+    # latency_boxplot(["04_freq_high"])
+    # throughput_barplot(["00_baseline"])
+    # resources_cpu_barplot(["02_pl_high"])
+    # resources_ram_barplot(["02_pl_high"])
 
     # Multiple Scenarios
-    # latency_scenarios_lineplot(payload_comparison)
-    # jitter_scenarios_lineplot(payload_comparison)
-    resources_cpu_scenarios_lineplot(payload_comparison, roles)
-    resources_ram_scenarios_lineplot(payload_comparison, roles)
+    # latency_scenarios_lineplot(frequency_comparison, x_frequency, False)
+    # latency_scenarios_barplot(scale_comparison, x_scenario)
+    # jitter_scenarios_lineplot(frequency_comparison, x_frequency, False)
+    # jitter_scenarios_barplot(scale_comparison, x_scenario)
+    # resources_cpu_scenarios_lineplot(frequency_comparison, roles, x_frequency, False)
+    # resources_ram_scenarios_lineplot(frequency_comparison, roles, x_frequency, False)
+    resources_cpu_scenarios_barplot(scale_comparison, roles, x_scenario)
+    resources_ram_scenarios_barplot(scale_comparison, roles, x_scenario)
