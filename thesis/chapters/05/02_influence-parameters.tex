@@ -68,7 +68,54 @@ Die CPU-Auslastung der Publisher ist in \autoref{fig:05-02-payload-resources-pub
     \end{minipage}
 \end{figure}
 
+Für die betrachteten Szenarien ist ebenfalls kein Einfluss auf den \gls{durchsatz} erkennbar. Auch der \gls{paketverlust} beträgt durchgehend \SI{0}{\%}.
+
 \subsection{Nachrichtenfrequenz}
+
+In \autoref{fig:05-02-frequency-latency} ist die Relation zwischen der Nachrichtenfrequenz und der \gls{latenz} dargestellt. Zu sehen ist, dass die \gls{latenz} der Kommunikation über MQTT bei \SI{2}{\kilo\hertz} höher ausfällt als üblich. Betrachtet man die Werte für \SI{5}{\kilo\hertz}, so ist kein signifikanter Anstieg der \gls{latenz} ersichtlich. Auf die NATS-Kommunikation hat die Frequenz der Nachrichten keinerlei Einfluss. Demgegenüber ist in \autoref{fig:05-02-frequency-jitter} der \gls{jitter} in Abhängigkeit von der Frequenz aufgetragen. Während der \gls{jitter} bei der NATS-Kommunikation von rund \SI{0,119}{\ms} im Baseline-Szenario auf etwa \SI{0,406}{\ms} bei einer Frequenz von \SI{5}{\kilo\hertz} ansteigt, liegt bei MQTT ein \gls{jitter} von etwa \SI{20,5}{\ms} vor. Die Nachrichtenfrequenz hat somit besonders starke Auswirkungen auf die Stabilität der Kommunikation über MQTT.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-frequency-latency.pdf}
+        \caption{Einfluss der Frequenz auf die Latenz}
+        \label{fig:05-02-frequency-latency}
+    \end{minipage}
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-frequency-jitter.pdf}
+        \caption{Einfluss der Frequenz auf den Jitter}
+        \label{fig:05-02-frequency-jitter}
+    \end{minipage}
+\end{figure}
+
+Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-frequency-resources-broker-cpu} dargestellt. Eine direkte Auswirkung der Frequenz auf den Ressourcenbedarf ist erkennbar. Dabei ist die Performance des NATS-Brokers über alle Szenarien hinweg schlechter als die von Mosquitto. Die RAM-Auslastung verhält sich ähnlich wie in den Payload-Szenarien: Die höhere Frequenz hat auf Mosquitto nahezu keine Auswirkung und beim NATS-Server tritt lediglich eine kleine Varianz auf.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{05-02-frequency-resources-broker-cpu.pdf}
+    \caption{Einfluss der Frequenz auf die CPU-Auslastung des Brokers}
+    \label{fig:05-02-frequency-resources-broker-cpu}
+\end{figure}
+
+Die CPU-Auslastung der Clients ist in \autoref{fig:05-02-frequency-resources-publisher-cpu} und \autoref{fig:05-02-frequency-resources-subscriber-cpu} abgebildet. Auch hier korreliert die Nachrichtenfrequenz ohne große Abweichungen direkt mit dem Ressourcenbedarf. Das Bild, dass die NATS-Clients performanter sind, zeichnet sich unter hohen Frequenzen umso mehr ab. Bei einer Frequenz von \SI{5}{\kilo\hertz} ist die CPU-Auslastung sowohl des Publishers als auch des Subscribers um über \SI{65}{\%} geringer. 
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-frequency-resources-publisher-cpu.pdf}
+        \caption{Einfluss der Frequenz auf die CPU-Auslastung des Publishers}
+        \label{fig:05-02-frequency-resources-publisher-cpu}
+    \end{minipage}
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-frequency-resources-subscriber-cpu.pdf}
+        \caption{Einfluss der Frequenz auf die CPU-Auslastung des Subscribers}
+        \label{fig:05-02-frequency-resources-subscriber-cpu}
+    \end{minipage}
+\end{figure}
 
 \subsection{Skalierung der Anzahl Clients}
 
