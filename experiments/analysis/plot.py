@@ -474,5 +474,5 @@ if __name__ == "__main__":
     # jitter_scenarios_barplot(scale_comparison, x_scenario)
     # resources_cpu_scenarios_lineplot(frequency_comparison, roles, x_frequency, False)
     # resources_ram_scenarios_lineplot(frequency_comparison, roles, x_frequency, False)
-    resources_cpu_scenarios_barplot(scale_comparison, roles, x_scenario)
-    resources_ram_scenarios_barplot(scale_comparison, roles, x_scenario)
+    # resources_cpu_scenarios_barplot(scale_comparison, roles, x_scenario)
+    # resources_ram_scenarios_barplot(scale_comparison, roles, x_scenario)
