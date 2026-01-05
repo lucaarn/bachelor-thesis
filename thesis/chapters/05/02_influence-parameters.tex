@@ -5,11 +5,67 @@ Nachdem zuvor das Baseline-Szenario als Referenzpunkt betrachtet wurde, folgt an
 
 \subsection{Payload-Größe}
 
-\begin{figure}
+\autoref{fig:05-02-payload-latency} stellt den Einfluss der Payload-Größe auf die \gls{latenz} der Kommunikation dar. Aufgeführt sind die Ergebnisse der Szenarien mit Payload-Größen von \SI{128}{\byte}, \SI{20}{\kilo\byte} und \SI{1}{\mega\byte}. Es ist zu sehen, dass auch ein Payload von \SI{20}{\kilo\byte} auf beide Protokolle noch keine große Auswirkung hat. Bei einem Payload von \SI{1}{\mega\byte} ist \gls{latenz} allerdings um ein Vielfaches höher. Darüber hinaus zeichnet sich der Trend ab, dass die \gls{latenz} bei MQTT tendenziell stärker ansteigt als bei NATS.
+
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{05-02-payload-latency.pdf}
-    \caption{Einfluss der Größe des Payloads auf die Latenz}
+    \caption{Einfluss des Payloads auf die Latenz}
     \label{fig:05-02-payload-latency}
+\end{figure}
+
+Neben des Einflusses auf die \gls{latenz} ist in \autoref{fig:05-02-payload-jitter} zusätzlich der Verlauf des \gls{jitter}s dargestellt. Es ist deutlich zu erkennen, dass der im Baseline-Szenario aufgetretene hohe \gls{jitter} mit steigender Payload-Größe bis \SI{20}{\kilo\byte} abnimmt. Wie auch bei der \gls{latenz} sind bei NATS bis \SI{20}{\kilo\byte} keine signifikanten Veränderungen erkennbar. Der \gls{jitter} beider Protokolle folgt für große Payloads dem Trend der \gls{latenz}. In \autoref{fig:05-02-payload-high-latency} ist die Latenzverteilung bei einem Payload von \SI{1}{\mega\byte} zu sehen. Die Median-\gls{latenz} von NATS ist etwa \SI{15,5}{\%} und der \gls{jitter} \SI{30,2}{\%} geringer als bei der Kommunikation über MQTT.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[B]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-payload-jitter.pdf}
+        \caption{Einfluss des Payloads auf den Jitter}
+        \label{fig:05-02-payload-jitter}
+    \end{minipage}
+    \begin{minipage}[B]{0.5\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-payload-high-latency.pdf}
+        \caption{Latenzverteilung im Szenario \texttt{02\_pl\_high}}
+        \label{fig:05-02-payload-high-latency}
+    \end{minipage}
+\end{figure}
+
+\autoref{fig:05-02-payload-resources-broker-cpu} zeigt den Einfluss des Payloads auf die CPU-Auslastung des Broker-\gls{container}s. Während der NATS-Broker im Baseline-Szenario und auch bei einer Payload-Größe von \SI{20}{\kilo\byte} etwas CPU intensiver war, liegt Mosquitto bei einem Payload von \SI{1}{\mega\byte} weit oberhalb des NATS-Brokers. Der Payload hat, wie in \autoref{fig:05-02-payload-resources-broker-ram} erkennbar, keinerlei Einfluss auf die RAM-Auslastung von Mosquitto. Der NATS-Broker liegt dahingehend stetig darüber, allerdings weiterhin ohne signifikante Auslastung.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-payload-resources-broker-cpu.pdf}
+        \caption{Einfluss des Payloads auf die CPU-Auslastung des Brokers}
+        \label{fig:05-02-payload-resources-broker-cpu}
+    \end{minipage}
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-payload-resources-broker-ram.pdf}
+        \caption{Einfluss des Payloads auf die RAM-Auslastung des Brokers}
+        \label{fig:05-02-payload-resources-broker-ram}
+    \end{minipage}
+\end{figure}
+
+Die CPU-Auslastung der Publisher ist in \autoref{fig:05-02-payload-resources-publisher-cpu} dargestellt. Es ist klar erkennbar, dass die Auslastung mit steigender Payload-Größe stark zunimmt. Darüber hinaus sind keine großen Unterschiede zwischen NATS und MQTT erkennbar. Beide \gls{container} hatten im Median bei einer Payload-Größe von \SI{1}{\mega\byte} eine Auslastung von etwa \SI{55}{\%}. Die Subscriber hingegen sind nicht so stark von dem steigenden Payload betroffen (s. \autoref{fig:05-02-payload-resources-subscriber-cpu}). Während der NATS-Publisher sich MQTT eher angenähert hat, liegt beim MQTT-Subscriber bei einem Payload von \SI{1}{\mega\byte} eine \SI{26,3}{\%} höhere Last an. Hinsichtlich der RAM-Auslastung sind für Publisher und Subscriber keine signifikanten Änderungen feststellbar.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-payload-resources-publisher-cpu.pdf}
+        \caption{Einfluss des Payloads auf die CPU-Auslastung des Publishers}
+        \label{fig:05-02-payload-resources-publisher-cpu}
+    \end{minipage}
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-payload-resources-subscriber-cpu.pdf}
+        \caption{Einfluss des Payloads auf die CPU-Auslastung des Subscribers}
+        \label{fig:05-02-payload-resources-subscriber-cpu}
+    \end{minipage}
 \end{figure}
 
 \subsection{Nachrichtenfrequenz}
