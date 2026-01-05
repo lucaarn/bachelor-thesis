@@ -117,7 +117,27 @@ Die CPU-Auslastung der Clients ist in \autoref{fig:05-02-frequency-resources-pub
     \end{minipage}
 \end{figure}
 
+Wie auch bei den vorigen Szenarien, bewirkte eine Nachrichtenfrequenz bis \SI{5}{\kilo\hertz} keine nennenswerten Abweichungen hinsichtlich des Durchsatzes. Ebenfalls wurde in allen Durchführungen ein \gls{paketverlust} von \SI{0}{\%} erzielt.
+
 \subsection{Skalierung der Anzahl Clients}
+
+\autoref{fig:05-02-scale-latency} und \autoref{fig:05-02-scale-jitter} zeigen die Median-\gls{latenz} und den \gls{jitter} in Abhängigkeit vom Szenario. Während MQTT im Allgemeinen eine höhere \gls{latenz} und \gls{jitter} aufweist, beeinflusst die Client-Skalierung die MQTT-Kommunikation zusätzlich noch stärker. Gerade der Einfluss auf die \gls{latenz} in Abhängigkeit der Anzahl Publisher ist deutlich erkennbar. Neben der \gls{latenz} steigt ebenso der \gls{jitter} an. Die verschiedenen Szenarien haben nahezu keine Auswirkungen auf die Kommunikation über NATS.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-scale-latency.pdf}
+        \caption{Einfluss der Client-Skalierung auf die Latenz}
+        \label{fig:05-02-scale-latency}
+    \end{minipage}
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-scale-jitter.pdf}
+        \caption{Einfluss der Client-Skalierung auf den Jitter}
+        \label{fig:05-02-scale-jitter}
+    \end{minipage}
+\end{figure}
 
 \subsection{Zuverlässigkeit}
 
