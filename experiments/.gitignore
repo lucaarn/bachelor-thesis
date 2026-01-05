@@ -3,4 +3,5 @@ configs/nats/certs/
 configs/mqtt/passwd
 results/
 analysis/dataframes
+analysis/plots
 !**/.gitkeep
