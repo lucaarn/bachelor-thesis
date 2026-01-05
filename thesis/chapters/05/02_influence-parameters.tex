@@ -121,7 +121,7 @@ Wie auch bei den vorigen Szenarien, bewirkte eine Nachrichtenfrequenz bis \SI{5}
 
 \subsection{Skalierung der Anzahl Clients}
 
-\autoref{fig:05-02-scale-latency} und \autoref{fig:05-02-scale-jitter} zeigen die Median-\gls{latenz} und den \gls{jitter} in Abhängigkeit vom Szenario. Während MQTT im Allgemeinen eine höhere \gls{latenz} und \gls{jitter} aufweist, beeinflusst die Client-Skalierung die MQTT-Kommunikation zusätzlich noch stärker. Gerade der Einfluss auf die \gls{latenz} in Abhängigkeit der Anzahl Publisher ist deutlich erkennbar. Neben der \gls{latenz} steigt ebenso der \gls{jitter} an. Die verschiedenen Szenarien haben nahezu keine Auswirkungen auf die Kommunikation über NATS.
+\autoref{fig:05-02-scale-latency} und \autoref{fig:05-02-scale-jitter} zeigen die Median-\gls{latenz} und den \gls{jitter} in Abhängigkeit vom Szenario. Während MQTT im Allgemeinen eine höhere \gls{latenz} und \gls{jitter} aufweist, beeinflusst die Client-Skalierung die MQTT-Kommunikation zusätzlich noch stärker. Gerade der Einfluss auf die \gls{latenz} in Abhängigkeit der Anzahl Publisher ist deutlich erkennbar. Beteiligen sich sowohl mehrere Publisher als auch Subscriber an der Kommunikation ist ebenfalls ein stärkerer Anstieg der \gls{latenz} erkennbar. Neben der \gls{latenz} steigt ebenso der \gls{jitter} in diesen beiden Szenarien an. Die Szenarien haben nahezu keine Auswirkungen auf die Kommunikation über NATS. Lediglich der \gls{jitter} steigt bei der Verwendung von zehn Publisher und zehn Subscribern signifikanter an von \SI{0,119}{\ms} auf \SI{0,312}{\ms}.
 
 \begin{figure}[H]
     \centering
