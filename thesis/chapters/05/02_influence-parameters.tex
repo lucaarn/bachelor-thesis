@@ -68,7 +68,9 @@ Die Ergebnisse zeigen, dass große Payloads zu einem deutlich erkennbaren Anstie
 
 \subsection{Nachrichtenfrequenz}
 
-\autoref{fig:05-02-frequency-latency} zeigt den Zusammenhang zwischen Nachrichtenfrequenz und \gls{latenz}. Während sich die \gls{latenz} der MQTT-Kommunikation bei \SI{2}{\kilo\hertz} und \SI{5}{\kilo\hertz} deutlich erhöht, bleibt die Median-\gls{latenz} von NATS über alle betrachteten Frequenzen hinweg vergleichsweise stabil. Bei \SI{5}{\kilo\hertz} liegt die Median-\gls{latenz} von NATS etwa \SI{78,7}{\%} unter der von MQTT. In \autoref{fig:05-02-frequency-jitter} ist der \gls{jitter} in Abhängigkeit von der Frequenz aufgetragen. Während der \gls{jitter} bei der NATS-Kommunikation von rund \SI{0,119}{\ms} im Baseline-Szenario auf etwa \SI{0,406}{\ms} bei einer Frequenz von \SI{5}{\kilo\hertz} ansteigt, liegt bei MQTT ein \gls{jitter} von etwa \SI{20,5}{\ms} vor. Die Nachrichtenfrequenz hat somit besonders starke Auswirkungen auf die Stabilität der Kommunikation über MQTT.
+\autoref{fig:05-02-frequency-latency} zeigt den Zusammenhang zwischen Nachrichtenfrequenz und \gls{latenz}. Während sich die \gls{latenz} der MQTT-Kommunikation bei \SI{2}{\kilo\hertz} und \SI{5}{\kilo\hertz} deutlich erhöht, bleibt die Median-\gls{latenz} von NATS über alle betrachteten Frequenzen hinweg vergleichsweise stabil. Bei \SI{5}{\kilo\hertz} liegt die Median-\gls{latenz} von NATS etwa \SI{78,7}{\%} unter der von MQTT.
+
+Der Einfluss der Nachrichtenfrequenz auf den \gls{jitter} ist in \autoref{fig:05-02-frequency-jitter} dargestellt. Während der \gls{jitter} bei NATS von etwa \SI{0,119}{\ms} im Baseline-Szenario auf rund \SI{0,406}{\ms} bei \SI{5}{\kilo\hertz} ansteigt, erreicht der \gls{jitter} bei MQTT Werte von etwa \SI{20,5}{\ms}. Damit wirkt sich eine hohe Nachrichtenfrequenz insbesondere auf die Stabilität der MQTT-Kommunikation aus.
 
 \begin{figure}[H]
     \centering
@@ -86,7 +88,7 @@ Die Ergebnisse zeigen, dass große Payloads zu einem deutlich erkennbaren Anstie
     \end{minipage}
 \end{figure}
 
-Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-frequency-resources-broker-cpu} dargestellt. Eine direkte Auswirkung der Frequenz auf den Ressourcenbedarf ist erkennbar. Dabei ist die Performance des NATS-Brokers über alle Szenarien hinweg schlechter als die von Mosquitto. Bei einer Frequenz von \SI{5}{\kilo\hertz} ist die Auslastung von Mosquitto um etwa \SI{31,1}{\%} geringer.
+Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-frequency-resources-broker-cpu} dargestellt. Mit steigender Nachrichtenfrequenz nimmt die Auslastung bei beiden Protokollen zu. Über alle betrachteten Frequenzen hinweg weist der NATS-Broker eine höhere CPU-Auslastung auf als Mosquitto. Bei einer Frequenz von \SI{5}{\kilo\hertz} liegt die Auslastung des MQTT-Brokers etwa \SI{31,1}{\%} unter der des NATS-Brokers.
 
 \begin{figure}[H]
     \centering
@@ -95,7 +97,7 @@ Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-frequency-resources-brok
     \label{fig:05-02-frequency-resources-broker-cpu}
 \end{figure}
 
-Die CPU-Auslastung der Clients ist in \autoref{fig:05-02-frequency-resources-publisher-cpu} und \autoref{fig:05-02-frequency-resources-subscriber-cpu} abgebildet. Auch hier korreliert die Nachrichtenfrequenz direkt mit dem Ressourcenbedarf. Das Bild, dass die NATS-Clients performanter sind, zeichnet sich unter hohen Frequenzen umso mehr ab. Bei einer Frequenz von \SI{5}{\kilo\hertz} ist die CPU-Auslastung sowohl des Publishers als auch des Subscribers um über \SI{65}{\%} geringer. 
+Die CPU-Auslastung der Clients ist in \autoref{fig:05-02-frequency-resources-publisher-cpu} und \autoref{fig:05-02-frequency-resources-subscriber-cpu} dargestellt. Mit steigender Frequenz steigt der Ressourcenbedarf sowohl bei Publishern als auch bei Subscribern deutlich an. Dabei weisen die NATS-Clients durchgehend eine geringere CPU-Auslastung auf. Bei \SI{5}{\kilo\hertz} liegt die Auslastung sowohl des Publishers als auch des Subscribers bei NATS um jeweils mehr als \SI{65}{\%} unter der der MQTT-Clients.
 
 \begin{figure}[H]
     \centering
@@ -113,7 +115,11 @@ Die CPU-Auslastung der Clients ist in \autoref{fig:05-02-frequency-resources-pub
     \end{minipage}
 \end{figure}
 
-Wie auch bei den vorigen Szenarien, bewirkte eine Nachrichtenfrequenz bis \SI{5}{\kilo\hertz} keine nennenswerten Abweichungen hinsichtlich des Durchsatzes. Ebenfalls wurde in allen Testdurchführungen ein \gls{paketverlust} von \SI{0}{\%} erzielt.
+Auch bei hohen Nachrichtenfrequenzen wird der konfigurierte Durchsatz erreicht. In keinem der betrachteten Szenarien tritt Paketverlust auf.
+
+\paragraph{Zusammenfassung}
+
+Eine steigende Nachrichtenfrequenz führt insbesondere bei MQTT zu einem starken Anstieg des \gls{jitter}s. Gleichzeitig nimmt der Ressourcenbedarf bei beiden Protokollen zu, wobei die NATS-Clients bei höheren Frequenzen wesentlich geringere CPU-Auslastungen aufweisen.
 
 \subsection{Skalierung der Anzahl Clients}
 
