@@ -1,11 +1,11 @@
 \section{Baseline-Vergleich der Protokolle}
 \label{sec:05-01-baseline}
 
-Das Baseline-Szenario dient der Vergleichbarkeit der Protokolle mit minimalen Anforderungen an die Kommunikation. Entsprechend fallen absolute Werte hinsichtlich der quantitativen Metriken sehr gering aus. Trotz dessen bieten diese Ergebnisse bereits eine gute relative Vergleichbarkeit der Protokolle MQTT und NATS. Nachfolgend wird jede gemessene Metrik einzeln betrachtet und verglichen.
+Das Baseline-Szenario dient als Referenzpunkt für den Vergleich der beiden Protokolle unter minimalen Anforderungen an die Kommunikation. Aufgrund der geringen Payload-Größe, niedrigen Nachrichtenfrequenz und einfachen Topologie fallen die absoluten Werte der quantitativen Metriken insgesamt sehr niedrig aus. Dennoch erlaubt dieses Szenario bereits eine fundierte relative Gegenüberstellung von MQTT und NATS. Im Folgenden werden die gemessenen Metriken getrennt betrachtet.
 
 \paragraph{\gls{latenz}}
 
-\autoref{fig:05-01-latency} zeigt die Verteilung der \gls{latenz} beider Protokolle. Es wird ersichtlich, dass bereits bei geringem Payload und verhältnismäßig kleiner Frequenz erkennbare Unterschiede auftreten. Die Median-\gls{latenz} der Kommunikation über NATS ist mit etwa \SI{0,250}{\ms} um \SI{26,3}{\%} kleiner als bei MQTT. Der Plot stellt außerdem die Varianz der \gls{latenz} dar, die ebenfalls bei MQTT größer ausfällt. Konkret beträgt der \gls{jitter}, als Standardabweichung der \gls{latenz}, bei MQTT etwa \SI{0,874}{\ms} und bei NATS lediglich \SI{0,119}{\ms}.
+\autoref{fig:05-01-latency} zeigt die Verteilung der gemessenen \gls{latenz}en für beide Protokolle. Bereits im Baseline-Szenario sind Unterschiede erkennbar. Die Median-\gls{latenz} der Kommunikation über NATS liegt bei etwa \SI{0,250}{\ms} und ist damit rund \SI{26,3}{\%} geringer als bei MQTT. Darüber hinaus weist MQTT eine größere Streuung der \gls{latenz}werte auf. Dies zeigt sich insbesondere im \gls{jitter}, der als Standardabweichung der \gls{latenz} bei MQTT etwa \SI{0,874}{\ms} beträgt, während er bei NATS bei rund \SI{0,119}{\ms} liegt.
 
 \begin{figure}[H]
     \centering
@@ -16,15 +16,17 @@ Das Baseline-Szenario dient der Vergleichbarkeit der Protokolle mit minimalen An
 
 \paragraph{\gls{durchsatz}}
 
-Der \gls{durchsatz} der Kommunikation wurde in Nachrichten pro Sekunde gemessen. Die minimalen Anforderungen an die Kommunikation des Baseline-Szenarios haben zu keinerlei Einbuße beim \gls{durchsatz} geführt. Der \gls{durchsatz} beider Protokolle ist nahezu identisch zu der Frequenz von \SI{200}{\Hz}.
+Der \gls{durchsatz} wurde in Nachrichten pro Sekunde gemessen. Aufgrund der geringen Anforderungen des Baseline-Szenarios erreichen beide Protokolle die vorgegebene Frequenz ohne Einschränkungen. Der gemessene \gls{durchsatz} entspricht bei MQTT und NATS jeweils der Konfiguration von \SI{200}{\Hz}.
 
 \paragraph{\gls{paketverlust}}
 
-Neben dem \gls{durchsatz} hat das Szenario auch keine Auswirkung auf den \gls{paketverlust}. Für beide Protokolle lag während aller Durchläufe des Baseline-Szenarios ein \gls{paketverlust} von \SI{0}{\%} vor. Alle vom Publisher gesendeten Pakete wurden vom Subscriber empfangen.
+Im Baseline-Szenario tritt bei beiden Protokollen kein \gls{paketverlust} auf. Über alle Durchläufe hinweg wurden alle vom Publisher gesendeten Nachrichten erfolgreich vom Subscriber empfangen.
 
 \paragraph{Ressourcenbedarf}
 
-In \autoref{fig:05-01-resources-cpu} und \autoref{fig:05-01-resources-ram} ist die CPU- sowie RAM-Auslastung aller Teilnehmer dargestellt. Zu sehen ist, dass die Broker-Performance bei MQTT, konkret mit Mosquitto, besser als die des NATS-Brokers ist. Dagegen ist die Performance der NATS-Clients tendenziell besser als die der MQTT-Clients. Im Median ist die CPU-Auslastung von Mosquitto etwa \SI{50,6}{\%} geringer als vom NATS-Broker. Die RAM-Auslastung etwa \SI{93,3}{\%}. Die Performance der Subscriber ist hinsichtlich CPU und RAM ziemlich ähnlich, wobei NATS leicht besser abschneidet. Die RAM-Auslastung beider Publisher ist im Median exakt identisch. Allerdings ist die CPU-Auslastung des NATS-Publishers etwa \SI{50,1}{\%} geringer als die des MQTT-Publishers. Zu beachten ist, dass teilweise eindeutige relative Unterschiede ersichtlich werden, alle Metriken allerdings weit unterhalb einer moderaten Auslastung liegen.
+Die CPU- und RAM-Auslastung der beteiligten Komponenten ist in \autoref{fig:05-01-resources-cpu} und \autoref{fig:05-01-resources-ram} dargestellt. Dabei zeigt sich, dass der MQTT-Broker (Mosquitto) eine geringere Ressourcenauslastung aufweist als der NATS-Broker. Im Median liegt die CPU-Auslastung von Mosquitto etwa \SI{50,6}{\%} unter der des NATS-Brokers, die RAM-Auslastung sogar um etwa \SI{93,3}{\%} niedriger.
+
+Demgegenüber weisen die NATS-Clients tendenziell eine geringere Auslastung auf als die MQTT-Clients. Die CPU-Auslastung des NATS-Publishers liegt im Median etwa \SI{50,1}{\%} unter der des MQTT-Publishers, während die RAM-Auslastung beider Publisher identisch ist. Die Subscriber beider Protokolle zeigen insgesamt eine vergleichbare Ressourcennutzung mit leicht geringeren Werten für NATS. Insgesamt liegen sämtliche Auslastungswerte deutlich unterhalb einer moderaten Systemlast.
 
 \begin{figure}[H]
     \centering
@@ -42,4 +44,4 @@ In \autoref{fig:05-01-resources-cpu} und \autoref{fig:05-01-resources-ram} ist d
     \end{minipage}
 \end{figure}
 
-Das Baseline-Szenario zeigt bereits einen kleinen Trend auf, der sich vor allem durch die Leichtgewichtigkeit von NATS begründen lässt. Bereits bei kleinen Datenmengen ist ein geringere \gls{latenz} und ein wesentlich geringerer \gls{jitter} erkennbar. Lediglich die Broker-Performance von MQTT liegt deutlich über der von NATSx.
+Das Baseline-Szenario zeigt bereits Unterschiede im Kommunikationsverhalten der beiden Protokolle. NATS weist eine geringere Latenz sowie eine deutlich geringere Streuung der Messwerte auf, während MQTT insbesondere beim Broker geringere Ressourcenanforderungen zeigt.
