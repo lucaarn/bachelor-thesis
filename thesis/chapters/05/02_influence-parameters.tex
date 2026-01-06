@@ -180,20 +180,22 @@ Die Skalierung der Anzahl an Publishern und Subscribern wirkt sich besonders bei
 
 In diesem Abschnitt wird der Einfluss von Zuverlässigkeitsmechanismen auf die Kommunikation betrachtet. Bei MQTT wird \gls{qos}~2 in Kombination mit \texttt{retain} verwendet, während bei NATS JetStream eingesetzt wird. Wie in \autoref{fig:05-02-reliability-latency} dargestellt, steigt die Latenz bei MQTT im Vergleich zum Baseline-Szenario um etwa \SI{82,3}{\%}. Bei Verwendung von NATS JetStream erhöht sich die Latenz um etwa \SI{34}{\%}.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{05-02-reliability-latency.pdf}
-    \caption{Einfluss der Zuverlässigkeit auf die Latenz}
-    \label{fig:05-02-reliability-latency}
-\end{figure}
-
 Der Einfluss auf die CPU-Auslastung der Broker ist in \autoref{fig:05-02-reliability-resources-broker-cpu} dargestellt. Während die Auslastung des MQTT-Brokers nur moderat ansteigt, erhöht sich die CPU-Auslastung des NATS-Brokers bei Verwendung von JetStream um etwa \SI{157}{\%}. Die Auslastung des MQTT-Brokers liegt etwa \SI{63,3}{\%} unter der des NATS-Brokers. Das betrachtete Szenario zeigt ähnliche Auswirkungen auf die CPU-Auslastung der Clients.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{05-02-reliability-resources-broker-cpu.pdf}
-    \caption{Einfluss der Zuverlässigkeit auf die CPU-Auslastung des Brokers}
-    \label{fig:05-02-reliability-resources-broker-cpu}
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-reliability-latency.pdf}
+        \caption{Einfluss der Zuverlässigkeit auf die Latenz}
+        \label{fig:05-02-reliability-latency}
+    \end{minipage}
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-reliability-resources-broker-cpu.pdf}
+        \caption{Einfluss der Zuverlässigkeit auf die CPU-Auslastung des Brokers}
+        \label{fig:05-02-reliability-resources-broker-cpu}
+    \end{minipage}
 \end{figure}
 
 Der konfigurierte \gls{durchsatz} wird weiterhin erreicht. Es tritt kein \gls{paketverlust} auf.
