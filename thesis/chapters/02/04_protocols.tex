@@ -10,7 +10,7 @@ MQTT wurde 1999 von IBM und dem damaligen Unternehmen Arcom Control Systems entw
 
 \paragraph{Architektur}
 
-MQTT folgt einem Broker-basierten Kommunikationsmodell, bestehend aus Publishern, Subscribern und einem zentralen Broker (vgl. \autoref{subsec:02-03-01-paradigm}). Es handelt sich um ein binäres Protokoll über \acrshort{tcp}/\acrshort{ip} mit einem festen Header von 2 Byte und einer maximalen Payload-Größe von 256 MB. Jede MQTT-Nachricht umfasst neben dem Payload unter anderem das zugehörige Topic sowie das konfigurierte \gls{qos}-Level. \cite{012:Mishra.2020}
+MQTT folgt einem Broker-basierten Kommunikationsmodell, bestehend aus Publishern, Subscribern und einem zentralen Broker (vgl. \autoref{subsec:02-03-01-paradigm}). Es handelt sich um ein binäres Protokoll über \acrshort{tcp}/\acrshort{ip} mit einem festen Header von \SI{2}{\byte} und einer maximalen Payload-Größe von \SI{256}{\mega\byte}. Jede MQTT-Nachricht umfasst neben dem Payload unter anderem das zugehörige Topic sowie das konfigurierte \gls{qos}-Level. \cite{012:Mishra.2020}
 
 \paragraph{Topic-Struktur}
 
@@ -44,7 +44,7 @@ NATS wurde ursprünglich als Nachrichtenbus für die Cloud-Foundry-Plattform ent
 
 \paragraph{Architektur}
 
-Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes \gls{pubsub}-System und setzt auf \acrshort{tcp} als Transportprotokoll. Im Gegensatz zu MQTT ist NATS jedoch ein Klartext-Protokoll, das auch mit einfachen Clients wie Telnet nutzbar ist. \cite{403:Fernando.2021} Die standardmäßige maximale Payload-Größe beträgt 1 MB und kann bei Bedarf im Broker konfiguriert werden \cite{404:Quevedo.2018}. NATS ermöglicht die Bildung von Clustern, in denen mehrere Server vollständig miteinander vernetzt sind. Jeder Server repliziert eingehende Nachrichten an einen weiteren Server. Dadurch können Clients bei Ausfällen ohne Datenverlust zu anderen Knoten wechseln. \cite{403:Fernando.2021}
+Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes \gls{pubsub}-System und setzt auf \acrshort{tcp} als Transportprotokoll. Im Gegensatz zu MQTT ist NATS jedoch ein Klartext-Protokoll, das auch mit einfachen Clients wie Telnet nutzbar ist. \cite{403:Fernando.2021} Die standardmäßige maximale Payload-Größe beträgt \SI{1}{\mega\byte} und kann bei Bedarf im Broker konfiguriert werden \cite{404:Quevedo.2018}. NATS ermöglicht die Bildung von Clustern, in denen mehrere Server vollständig miteinander vernetzt sind. Jeder Server repliziert eingehende Nachrichten an einen weiteren Server. Dadurch können Clients bei Ausfällen ohne Datenverlust zu anderen Knoten wechseln. \cite{403:Fernando.2021}
 
 \begin{figure}[H]
     \centering
