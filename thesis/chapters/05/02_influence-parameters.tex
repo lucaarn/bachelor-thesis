@@ -59,7 +59,7 @@ Die CPU-Auslastung des Publishers ist in \autoref{fig:05-02-payload-resources-pu
     \end{minipage}
 \end{figure}
 
-Für alle betrachteten Payload-Größen wird der konfigurierte Durchsatz erreicht. Ebenso tritt in keinem der Szenarien ein Paketverlust auf.
+Für alle betrachteten Payload-Größen wird der konfigurierte \gls{durchsatz} erreicht. Ebenso tritt in keinem der Szenarien ein \gls{paketverlust} auf.
 
 \paragraph{Zusammenfassung}
 
@@ -115,7 +115,7 @@ Die CPU-Auslastung der Clients ist in \autoref{fig:05-02-frequency-resources-pub
     \end{minipage}
 \end{figure}
 
-Auch bei hohen Nachrichtenfrequenzen wird der konfigurierte Durchsatz erreicht. In keinem der betrachteten Szenarien tritt Paketverlust auf.
+Auch bei hohen Nachrichtenfrequenzen wird der konfigurierte \gls{durchsatz} erreicht. In keinem der betrachteten Szenarien tritt \gls{paketverlust} auf.
 
 \paragraph{Zusammenfassung}
 
@@ -123,7 +123,7 @@ Eine steigende Nachrichtenfrequenz führt insbesondere bei MQTT zu einem starken
 
 \subsection{Skalierung der Anzahl Clients}
 
-\autoref{fig:05-02-scale-latency} und \autoref{fig:05-02-scale-jitter} zeigen die Median-\gls{latenz} und den \gls{jitter} in Abhängigkeit vom Szenario. Während MQTT im Allgemeinen eine höhere \gls{latenz} und \gls{jitter} aufweist, beeinflusst die Anzahl Clients die Kommunikation zusätzlich noch stärker. Gerade der Einfluss auf die \gls{latenz} in Abhängigkeit der Anzahl Publisher ist deutlich erkennbar. Beteiligen sich sowohl mehrere Publisher als auch Subscriber an der Kommunikation ist ein weiterer starker Anstieg der \gls{latenz} erkennbar. Neben der \gls{latenz} steigt ebenso der \gls{jitter} in diesen beiden Szenarien an. Die Szenarien haben nahezu keine Auswirkungen auf die Kommunikation über NATS. Lediglich der \gls{jitter} steigt bei der Verwendung von zehn Publisher und zehn Subscribern signifikanter an von \SI{0,119}{\ms} auf \SI{0,312}{\ms}. Im Szenario \texttt{07\_scale\_both} ist die Median-\gls{latenz} bei NATS im Gegensatz zu MQTT um etwa \SI{87,3}{\%} und der \gls{jitter} um \SI{80,3}{\%} geringer.
+\autoref{fig:05-02-scale-latency} und \autoref{fig:05-02-scale-jitter} zeigen die Median-\gls{latenz} und den \gls{jitter} in Abhängigkeit von der Anzahl der beteiligten Publisher und Subscriber. Während MQTT bereits bei einer steigenden Anzahl von Publishern einen deutlichen Anstieg der \gls{latenz} aufweist, verstärkt sich dieser Effekt bei gleichzeitiger Skalierung von Publishern und Subscribern weiter. Parallel dazu steigt auch der \gls{jitter} deutlich an. Die NATS-Kommunikation zeigt über alle Szenarien hinweg deutlich stabilere Werte. Lediglich im Szenario mit zehn Publishern und zehn Subscribern steigt der \gls{jitter} merklich von \SI{0,119}{\ms} auf \SI{0,312}{\ms}. In diesem Szenario ist die Median-\gls{latenz} bei NATS etwa \SI{87,3}{\%} und der \gls{jitter} etwa \SI{80,3}{\%} geringer als bei MQTT.
 
 \begin{figure}[H]
     \centering
@@ -141,7 +141,7 @@ Eine steigende Nachrichtenfrequenz führt insbesondere bei MQTT zu einem starken
     \end{minipage}
 \end{figure}
 
-Ähnlich zum Baseline-Szenario liegt auch in den \texttt{scale}-Szenarien die CPU-Auslastung des NATS-Brokers stets über der von Mosquitto (s. \autoref{fig:05-02-scale-resources-broker-cpu}). Wie in den Szenarien mit höherer Frequenz erkennbar hat das vermehrte eintreffen von Nachrichten direkten Einfluss auf die CPU-Auslastung. Die höhere Anzahl an Client-Verbindungen beeinflusst die Auslastung zusätzlich stark. So steigt die Median-Auslastung bei MQTT um \SI{345}{\%} und bei NATS um etwa \SI{328}{\%} an. Das Szenario \texttt{06\_scale\_sub} zeigt, dass die Anzahl Subscriber ebenfalls minimale Auswirkung auf die CPU-Auslastung hat. Im Szenario mit je zehn Publishern und Subscribern ist die Median-Auslastung von Mosquitto etwa \SI{60,7}{\%} geringer als die des NATS-Brokers.
+Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-scale-resources-broker-cpu} dargestellt. Mit steigender Anzahl an Publishern und Subscribern nimmt die Auslastung bei beiden Protokollen zu. Während im Szenario \texttt{06\_scale\_sub} nur geringe Veränderungen auftreten, steigt die Median-Auslastung im Szenario \texttt{07\_scale\_both} bei MQTT um etwa \SI{345}{\%} und bei NATS um etwa \SI{328}{\%}. Im Szenario mit jeweils zehn Publishern sowie zehn Subscribern liegt die Auslastung des MQTT-Brokers etwa \SI{60,7}{\%} unter der des NATS-Brokers.
 
 \begin{figure}[H]
     \centering
@@ -150,7 +150,9 @@ Eine steigende Nachrichtenfrequenz führt insbesondere bei MQTT zu einem starken
     \label{fig:05-02-scale-resources-broker-cpu}
 \end{figure}
 
-Im Gegensatz zur Broker-Last liegt die CPU-Auslastung der MQTT-Clients stets über den NATS-Clients. In \autoref{fig:05-02-scale-resources-publisher-cpu} ist erkennbar, dass eine höhere Anzahl Publisher minimal erkennbare Auswirkungen auf die Auslastung der veröffentlichenden Clients hat. Dies gilt sowohl für MQTT als auch NATS. Eine größere Anzahl Subscriber hat keine relevante Auswirkung auf die Performance. Im Szenario mit zehn Publishern sowie zehn Subscribern liegt ebenfalls eine minimal höhere Last im Vergleich zum Szenario \texttt{05\_scale\_pub} an. Über alle betrachteten Szenarien hinweg ist die CPU-Auslastung der NATS-Publisher etwa \SI{50}{\%} geringer als die der MQTT-Publisher. 
+Die CPU-Auslastung der Publisher und Subscriber ist in \autoref{fig:05-02-scale-resources-publisher-cpu} und \autoref{fig:05-02-scale-resources-subscriber-cpu} dargestellt. Eine steigende Anzahl von Publishern führt zu einem minimalen Anstieg der Publisher-Auslastung bei beiden Protokollen. Die Anzahl der Subscriber hat nahezu keinen Einfluss auf die Publisher. Über alle betrachteten Szenarien hinweg liegt die CPU-Auslastung der NATS-Publisher etwa \SI{50}{\%} unter der der MQTT-Publisher.
+
+Die Last der Subscriber ist insbesondere abhängig von der Nachrichtenfrequenz. Entsprechend ist bei der Verwendung von zehn Publishern ein starker Anstieg der Auslastung für sowohl MQTT als auch NATS erkennbar. Wie auch bei den Publishern hat eine insgesamt höhere Anzahl an Client-Verbindungen zusätzliche Auswirkung auf die Auslastung.
 
 \begin{figure}[H]
     \centering
@@ -168,7 +170,11 @@ Im Gegensatz zur Broker-Last liegt die CPU-Auslastung der MQTT-Clients stets üb
     \end{minipage}
 \end{figure}
 
-Die CPU-Auslastung der Subscriber ist in \autoref{fig:05-02-scale-resources-subscriber-cpu} dargestellt. Die Last ist insbesondere abhängig von der Nachrichtenfrequenz. Somit ist mit dem Szenario \texttt{05\_scale\_pub} ein starker Anstieg der Last für sowohl MQTT als auch NATS zu verzeichnen. Wie auch bei den Publishern hat eine insgesamt höhere Anzahl an Client-Verbindungen zusätzliche Auswirkung auf die Auslastung. Auch diese Szenarien hatten keinen Einfluss auf den \gls{durchsatz} und den \gls{paketverlust}.
+In allen Skalierungsszenarien wird der konfigurierte \gls{durchsatz} erreicht. Ein \gls{paketverlust} tritt nicht auf.
+
+\paragraph{Zusammenfassung}
+
+Die Skalierung der Anzahl an Publishern und Subscribern wirkt sich besonders bei MQTT stark auf die \gls{latenz} aus. Die Szenarien zeigen ähnliche Auswirkungen auf den \gls{jitter}, wobei NATS im Allgemeinen wesentlich geringere absolute Werte aufweist. Hinsichtlich des Ressourcenbedarfs skalieren Mosquitto und die NATS-Publisher eher besser.
 
 \subsection{Zuverlässigkeit}
 
