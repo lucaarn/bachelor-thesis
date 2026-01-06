@@ -139,6 +139,35 @@ Wie auch bei den vorigen Szenarien, bewirkte eine Nachrichtenfrequenz bis \SI{5}
     \end{minipage}
 \end{figure}
 
+Ähnlich zum Baseline-Szenario liegt auch in den \texttt{scale}-Szenarien die CPU-Auslastung des NATS-Brokers stets über der von Mosquitto (s. \autoref{fig:05-02-scale-resources-broker-cpu}). Wie in den Szenarien mit höherer Frequenz erkennbar hat das vermehrte eintreffen von Nachrichten direkten Einfluss auf die CPU-Auslastung. Die Verbindung mehrerer Clients erhöht die Auslastung zusätzlich stark. So steigt die Median-Auslastung bei MQTT um \SI{345}{\%} und bei NATS um etwa \SI{328}{\%} an. Das Szenario \texttt{06\_scale\_sub} bestätigt, dass sich die Anzahl verbundener Clients auf die CPU-Auslastung auswirkt, ein erhöhter Nachrichtendurchsatz am Broker aber genauso relevant ist. Im Szenario mit je zehn Publishern und Subscribern ist die Median-Auslastung von Mosquitto etwa \SI{60,7}{\%} geringer als die des NATS-Brokers.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{05-02-scale-resources-broker-cpu.pdf}
+    \caption{Einfluss der Client-Skalierung auf die CPU-Auslastung des Brokers}
+    \label{fig:05-02-scale-resources-broker-cpu}
+\end{figure}
+
+Im Gegensatz zur Broker-Last liegt die CPU-Auslastung der MQTT-Clients stets über den NATS-Clients. In \autoref{fig:05-02-scale-resources-publisher-cpu} ist erkennbar, dass eine erhöhte Anzahl Publisher minimal erkennbare Auswirkungen auf die Auslastung der Publisher hat, sowohl für MQTT als auch NATS. Eine größere Anzahl Subscriber hat keine relevante Auswirkung auf die Performance. Im Szenario mit zehn Publishern sowie zehn Subscribern liegt ebenfalls eine minimal höhere Last im Vergleich zum Szenario \texttt{05\_scale\_pub} an. Über alle betrachteten Szenarien hinweg ist die CPU-Auslastung der NATS-Publisher etwa \SI{50}{\%} geringer als die der MQTT-Publisher. 
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-scale-resources-publisher-cpu.pdf}
+        \caption{Einfluss der Client-Skalierung auf die CPU-Auslastung der Publisher}
+        \label{fig:05-02-scale-resources-publisher-cpu}
+    \end{minipage}
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-scale-resources-subscriber-cpu.pdf}
+        \caption{Einfluss der Client-Skalierung auf die CPU-Auslastung der Subscriber}
+        \label{fig:05-02-scale-resources-subscriber-cpu}
+    \end{minipage}
+\end{figure}
+
+Die CPU-Auslastung der Subscriber ist in \autoref{fig:05-02-scale-resources-subscriber-cpu} dargestellt. Die Last ist insbesondere abhängig von der Nachrichtenfrequenz. Somit ist mit dem Szenario \texttt{05\_scale\_pub} ein starker Anstieg der Last für sowohl MQTT als auch NATS zu verzeichnen. Wie auch bei den Publishern hat eine insgesamt höhere Anzahl an Client-Verbindungen zusätzliche Auswirkung auf die Auslastung.
+
 \subsection{Zuverlässigkeit}
 
 \subsection{Sicherheit}
