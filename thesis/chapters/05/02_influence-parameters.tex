@@ -1,11 +1,11 @@
 \section{Einfluss einzelner Parameter}
 \label{sec:05-02-influence-parameters}
 
-Nachdem zuvor das Baseline-Szenario als Referenzpunkt betrachtet wurde, folgt anschließend die Auswertung der in \autoref{subsec:03-02-04-szenarios} aufgestellten Szenarien, die jeweils einen Parameter variieren. Dadurch ist eine isolierte Betrachtung des Einflusses auf die quantitativen Metriken möglich.
+Aufbauend auf dem Baseline-Szenario werden im Folgenden die in \autoref{subsec:03-02-04-szenarios} definierten Szenarien ausgewertet, in denen jeweils ein einzelner Parameter variiert wird. Dadurch ist eine isolierte Betrachtung des Einflusses dieser Parameter auf die quantitativen Metriken möglich.
 
 \subsection{Payload-Größe}
 
-\autoref{fig:05-02-payload-latency} stellt den Einfluss der Payload-Größe auf die \gls{latenz} der Kommunikation dar. Aufgeführt sind die Ergebnisse der Szenarien mit Payload-Größen von \SI{128}{\byte}, \SI{20}{\kilo\byte} und \SI{1}{\mega\byte}. Es ist zu sehen, dass ein Payload von \SI{20}{\kilo\byte} auf beide Protokolle noch keine große Auswirkung hat. Bei einem Payload von \SI{1}{\mega\byte} ist \gls{latenz} allerdings um ein Vielfaches höher. Darüber hinaus zeichnet sich der Trend ab, dass die \gls{latenz} bei MQTT tendenziell stärker ansteigt als bei NATS.
+\autoref{fig:05-02-payload-latency} zeigt den Einfluss der Payload-Größe auf die \gls{latenz}. Betrachtet werden Payload-Größen von \SI{128}{\byte}, \SI{20}{\kilo\byte} und \SI{1}{\mega\byte}. Während ein Payload von \SI{20}{\kilo\byte} nur geringe Auswirkungen auf beide Protokolle hat, führt ein Payload von \SI{1}{\mega\byte} zu einem deutlichen Anstieg der \gls{latenz}. Dabei steigt die \gls{latenz} bei MQTT stärker an als bei NATS.
 
 \begin{figure}[H]
     \centering
@@ -14,7 +14,7 @@ Nachdem zuvor das Baseline-Szenario als Referenzpunkt betrachtet wurde, folgt an
     \label{fig:05-02-payload-latency}
 \end{figure}
 
-Neben des Einflusses auf die \gls{latenz} ist in \autoref{fig:05-02-payload-jitter} der Verlauf des \gls{jitter}s dargestellt. Es ist deutlich zu erkennen, dass der im Baseline-Szenario aufgetretene hohe \gls{jitter} mit steigender Payload-Größe bis \SI{20}{\kilo\byte} abnimmt. Wie auch bei der \gls{latenz} sind bei NATS bis \SI{20}{\kilo\byte} keine signifikanten Veränderungen erkennbar. Der \gls{jitter} beider Protokolle folgt für große Payloads dem Trend der \gls{latenz}. In \autoref{fig:05-02-payload-high-latency} ist die Latenzverteilung bei einem Payload von \SI{1}{\mega\byte} zu sehen. Die Median-\gls{latenz} von NATS ist etwa \SI{15,5}{\%} und der \gls{jitter} \SI{30,2}{\%} geringer als bei der Kommunikation über MQTT.
+Der Verlauf des \gls{jitter}s ist in \autoref{fig:05-02-payload-jitter} dargestellt. Es ist erkennbar, dass der im Baseline-Szenario vergleichsweise hohe Jitter bei MQTT mit steigender Payload-Größe bis \SI{20}{\kilo\byte} abnimmt. Bei NATS sind keine signifikanten Veränderungen zu beobachten. Bei einem Payload von \SI{1}{\mega\byte} steigt der \gls{jitter} bei beiden Protokollen geringfügig an. In \autoref{fig:05-02-payload-high-latency} ist die zugehörige \gls{latenz}verteilung dargestellt. Die Median-\gls{latenz} von NATS liegt in diesem Szenario etwa \SI{15,5}{\%} unter der von MQTT, der \gls{jitter} etwa \SI{30,2}{\%} niedriger.
 
 \begin{figure}[H]
     \centering
@@ -32,7 +32,7 @@ Neben des Einflusses auf die \gls{latenz} ist in \autoref{fig:05-02-payload-jitt
     \end{minipage}
 \end{figure}
 
-\autoref{fig:05-02-payload-resources-broker-cpu} zeigt den Einfluss des Payloads auf die CPU-Auslastung des Broker-\gls{container}s. Während der NATS-Broker im Baseline-Szenario und auch bei einer Payload-Größe von \SI{20}{\kilo\byte} etwas CPU intensiver war, liegt Mosquitto bei einem Payload von \SI{1}{\mega\byte} erkennbar oberhalb des NATS-Brokers. Die Auslastung des NATS-Brokers ist bei einem hohen Payload etwa \SI{21,8}{\%} geringer.
+Der Einfluss der Payload-Größe auf den Ressourcenbedarf des Brokers ist in \autoref{fig:05-02-payload-resources-broker-cpu} dargestellt. Während der NATS-Broker im Baseline-Szenario und bei einem Payload von \SI{20}{\kilo\byte} eine höhere CPU-Auslastung aufweist, liegt die Auslastung des MQTT-Brokers bei einem Payload von \SI{1}{\mega\byte} deutlich über der des NATS-Brokers. In diesem Szenario ist die CPU-Auslastung des NATS-Brokers etwa \SI{21,8}{\%} geringer.
 
 \begin{figure}[H]
     \centering
@@ -41,7 +41,7 @@ Neben des Einflusses auf die \gls{latenz} ist in \autoref{fig:05-02-payload-jitt
     \label{fig:05-02-payload-resources-broker-cpu}
 \end{figure}
 
-Die CPU-Auslastung des Publishers ist in \autoref{fig:05-02-payload-resources-publisher-cpu} dargestellt. Es ist klar erkennbar, dass die Auslastung mit steigender Payload-Größe stark zunimmt. Darüber hinaus sind keine großen Unterschiede zwischen NATS und MQTT erkennbar. Beide \gls{container} hatten im Median bei einer Payload-Größe von \SI{1}{\mega\byte} eine Auslastung von etwa \SI{55}{\%}. Die Subscriber hingegen sind nicht so stark von dem steigenden Payload betroffen (s. \autoref{fig:05-02-payload-resources-subscriber-cpu}). Während der NATS-Publisher sich MQTT eher angenähert hat, liegt beim MQTT-Subscriber bei einem Payload von \SI{1}{\mega\byte} eine \SI{26,3}{\%} höhere Last an. Hinsichtlich der RAM-Auslastung sind für Publisher und Subscriber keine signifikanten Änderungen feststellbar.
+Die CPU-Auslastung des Publishers ist in \autoref{fig:05-02-payload-resources-publisher-cpu} dargestellt. Mit steigender Payload-Größe nimmt die Auslastung bei beiden Protokollen deutlich zu. Bei einem Payload von \SI{1}{\mega\byte} liegt die Median-Auslastung sowohl bei MQTT als auch bei NATS bei etwa \SI{55}{\%}. Der Subscriber ist weniger stark von dem steigenden Payload betroffen (vgl. \autoref{fig:05-02-payload-resources-subscriber-cpu}). Während sich die Auslastung des NATS-Publishers dem von MQTT annähert, liegt die CPU-Auslastung der MQTT-Subscriber bei einem Payload von \SI{1}{\mega\byte} etwa um \SI{26,3}{\%} höher. Hinsichtlich der RAM-Auslastung sind für Publisher und Subscriber keine signifikanten Veränderungen feststellbar.
 
 \begin{figure}[H]
     \centering
@@ -59,11 +59,16 @@ Die CPU-Auslastung des Publishers ist in \autoref{fig:05-02-payload-resources-pu
     \end{minipage}
 \end{figure}
 
-Für die betrachteten Szenarien ist ebenfalls kein Einfluss auf den \gls{durchsatz} erkennbar. Auch der \gls{paketverlust} beträgt durchgehend \SI{0}{\%}.
+Für alle betrachteten Payload-Größen wird der konfigurierte Durchsatz erreicht. Ebenso tritt in keinem der Szenarien ein Paketverlust auf.
+
+\paragraph{Zusammenfassung}
+
+Die Ergebnisse zeigen, dass große Payloads zu einem deutlich erkennbaren Anstieg von \gls{latenz} und Ressourcenbedarf führen. Moderate Payload-Größen haben hingegen nur geringe Auswirkungen auf die betrachteten Metriken. Insgesamt ist der Anstieg der \gls{latenz} bei MQTT stärker ausgeprägt als bei NATS.
+
 
 \subsection{Nachrichtenfrequenz}
 
-In \autoref{fig:05-02-frequency-latency} ist die Relation zwischen der Nachrichtenfrequenz und der \gls{latenz} dargestellt. Zu sehen ist, dass die \gls{latenz} der Kommunikation über MQTT bei \SI{2}{\kilo\hertz} um etwa \SI{716}{\%} und bei \SI{5}{\kilo\hertz} lediglich rund \SI{228}{\%} höher ausfällt als im Baseline-Szenario. Auf die NATS-Kommunikation hat die Frequenz der Nachrichten nahezu keinerlei Einfluss. Bei \SI{5}{\kilo\hertz} ist die Median-\gls{latenz} der NATS-Kommunikation um etwa \SI{78,7}{\%} geringer. Demgegenüber ist in \autoref{fig:05-02-frequency-jitter} der \gls{jitter} in Abhängigkeit von der Frequenz aufgetragen. Während der \gls{jitter} bei der NATS-Kommunikation von rund \SI{0,119}{\ms} im Baseline-Szenario auf etwa \SI{0,406}{\ms} bei einer Frequenz von \SI{5}{\kilo\hertz} ansteigt, liegt bei MQTT ein \gls{jitter} von etwa \SI{20,5}{\ms} vor. Die Nachrichtenfrequenz hat somit besonders starke Auswirkungen auf die Stabilität der Kommunikation über MQTT.
+\autoref{fig:05-02-frequency-latency} zeigt den Zusammenhang zwischen Nachrichtenfrequenz und \gls{latenz}. Während sich die \gls{latenz} der MQTT-Kommunikation bei \SI{2}{\kilo\hertz} und \SI{5}{\kilo\hertz} deutlich erhöht, bleibt die Median-\gls{latenz} von NATS über alle betrachteten Frequenzen hinweg vergleichsweise stabil. Bei \SI{5}{\kilo\hertz} liegt die Median-\gls{latenz} von NATS etwa \SI{78,7}{\%} unter der von MQTT. In \autoref{fig:05-02-frequency-jitter} ist der \gls{jitter} in Abhängigkeit von der Frequenz aufgetragen. Während der \gls{jitter} bei der NATS-Kommunikation von rund \SI{0,119}{\ms} im Baseline-Szenario auf etwa \SI{0,406}{\ms} bei einer Frequenz von \SI{5}{\kilo\hertz} ansteigt, liegt bei MQTT ein \gls{jitter} von etwa \SI{20,5}{\ms} vor. Die Nachrichtenfrequenz hat somit besonders starke Auswirkungen auf die Stabilität der Kommunikation über MQTT.
 
 \begin{figure}[H]
     \centering
