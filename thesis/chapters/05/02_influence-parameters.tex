@@ -157,8 +157,28 @@ Im Gegensatz zur Broker-Last liegt die CPU-Auslastung der MQTT-Clients stets üb
     \end{minipage}
 \end{figure}
 
-Die CPU-Auslastung der Subscriber ist in \autoref{fig:05-02-scale-resources-subscriber-cpu} dargestellt. Die Last ist insbesondere abhängig von der Nachrichtenfrequenz. Somit ist mit dem Szenario \texttt{05\_scale\_pub} ein starker Anstieg der Last für sowohl MQTT als auch NATS zu verzeichnen. Wie auch bei den Publishern hat eine insgesamt höhere Anzahl an Client-Verbindungen zusätzliche Auswirkung auf die Auslastung.
+Die CPU-Auslastung der Subscriber ist in \autoref{fig:05-02-scale-resources-subscriber-cpu} dargestellt. Die Last ist insbesondere abhängig von der Nachrichtenfrequenz. Somit ist mit dem Szenario \texttt{05\_scale\_pub} ein starker Anstieg der Last für sowohl MQTT als auch NATS zu verzeichnen. Wie auch bei den Publishern hat eine insgesamt höhere Anzahl an Client-Verbindungen zusätzliche Auswirkung auf die Auslastung. Auch diese Szenarien hatten keinen Einfluss auf den \gls{durchsatz} und den \gls{paketverlust}.
 
 \subsection{Zuverlässigkeit}
+
+Nachfolgend wird die Auswirkung von Zuverlässigkeitsmechanismen auf die Kommunikation untersucht. Bei MQTT wurde \gls{qos} 2 und \texttt{retain} verwendet. Bei NATS basierte die Kommunikation auf Streams. In \autoref{fig:05-02-reliability-latency} ist zu sehen, dass die \gls{latenz} bei MQTT um etwa \SI{82,3}{\%} höher als im Baseline-Szenario. Bei der Verwendung von NATS JetStream steigt die \gls{latenz} lediglich um \SI{34}{\%}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{05-02-reliability-latency.pdf}
+    \caption{Einfluss der Zuverlässigkeit auf die Latenz}
+    \label{fig:05-02-reliability-latency}
+\end{figure}
+
+Besonders relevant ist der Einfluss auf die CPU-Auslastung des Brokers, dargestellt in \autoref{fig:05-02-reliability-resources-broker-cpu}. Gerade bei der Verwendung von NATS JetStream ist ein größerer Anstieg um etwa \SI{157}{\%} zu verzeichnen. Mosquitto weist auch einen leichten Anstieg der Auslastung auf, ist allerdings um \SI{63,3}{\%} geringer als die des NATS-Brokers.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{05-02-reliability-resources-broker-cpu.pdf}
+    \caption{Einfluss der Zuverlässigkeit auf die CPU-Auslastung des Brokers}
+    \label{fig:05-02-reliability-resources-broker-cpu}
+\end{figure}
+
+Die Verwendung von Zuverlässigkeitsmechanismen hat einen ähnlichen Einfluss auf die CPU-Auslastung der Clients. Auch hier konnte keine Auswirkung auf den \gls{durchsatz} festgestellt werden. Ebenfalls wurde ein \gls{paketverlust} von \SI{0}{\%} erreicht, welcher auch durch die Verwendung von \gls{qos} 2 und NATS JetStream gewährleistet wird.
 
 \subsection{Sicherheit}
