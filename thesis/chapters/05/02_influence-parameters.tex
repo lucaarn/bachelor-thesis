@@ -10,7 +10,7 @@ Aufbauend auf dem Baseline-Szenario werden im Folgenden die in \autoref{subsec:0
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{05-02-payload-latency.pdf}
-    \caption{Einfluss des Payloads auf die Latenz}
+    \caption{Latenz in Abhängigkeit der Payload-Größe}
     \label{fig:05-02-payload-latency}
 \end{figure}
 
@@ -21,7 +21,7 @@ Der Verlauf des \gls{jitter}s ist in \autoref{fig:05-02-payload-jitter} dargeste
     \begin{minipage}[B]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-payload-jitter.pdf}
-        \caption{Einfluss des Payloads auf den Jitter}
+        \caption{Jitter in Abhängigkeit der Payload-Größe}
         \label{fig:05-02-payload-jitter}
     \end{minipage}
     \begin{minipage}[B]{0.5\textwidth}
@@ -37,7 +37,7 @@ Der Einfluss der Payload-Größe auf den Ressourcenbedarf des Brokers ist in \au
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{05-02-payload-resources-broker-cpu.pdf}
-    \caption{Einfluss des Payloads auf die CPU-Auslastung des Brokers}
+    \caption{CPU-Auslastung des Brokers in Abhängigkeit der Payload-Größe}
     \label{fig:05-02-payload-resources-broker-cpu}
 \end{figure}
 
@@ -48,13 +48,13 @@ Die CPU-Auslastung des Publishers ist in \autoref{fig:05-02-payload-resources-pu
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-payload-resources-publisher-cpu.pdf}
-        \caption{Einfluss des Payloads auf die CPU-Auslastung des Publishers}
+        \caption{CPU-Auslastung des Publishers in Abhängigkeit der Payload-Größe}
         \label{fig:05-02-payload-resources-publisher-cpu}
     \end{minipage}
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-payload-resources-subscriber-cpu.pdf}
-        \caption{Einfluss des Payloads auf die CPU-Auslastung des Subscribers}
+        \caption{CPU-Auslastung des Subscribers in Abhängigkeit der Payload-Größe}
         \label{fig:05-02-payload-resources-subscriber-cpu}
     \end{minipage}
 \end{figure}
@@ -77,13 +77,13 @@ Der Einfluss der Nachrichtenfrequenz auf den \gls{jitter} ist in \autoref{fig:05
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-frequency-latency.pdf}
-        \caption{Einfluss der Frequenz auf die Latenz}
+        \caption{Latenz in Abhängigkeit der Nachrichtenfrequenz}
         \label{fig:05-02-frequency-latency}
     \end{minipage}
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-frequency-jitter.pdf}
-        \caption{Einfluss der Frequenz auf den Jitter}
+        \caption{Jitter in Abhängigkeit der Nachrichtenfrequenz}
         \label{fig:05-02-frequency-jitter}
     \end{minipage}
 \end{figure}
@@ -93,7 +93,7 @@ Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-frequency-resources-brok
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{05-02-frequency-resources-broker-cpu.pdf}
-    \caption{Einfluss der Frequenz auf die CPU-Auslastung des Brokers}
+    \caption{CPU-Auslastung des Brokers in Abhängigkeit der Nachrichtenfrequenz}
     \label{fig:05-02-frequency-resources-broker-cpu}
 \end{figure}
 
@@ -104,13 +104,13 @@ Die CPU-Auslastung der Clients ist in \autoref{fig:05-02-frequency-resources-pub
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-frequency-resources-publisher-cpu.pdf}
-        \caption{Einfluss der Frequenz auf die CPU-Auslastung des Publishers}
+        \caption{CPU-Auslastung des Publishers in Abhängigkeit der Nachrichtenfrequenz}
         \label{fig:05-02-frequency-resources-publisher-cpu}
     \end{minipage}
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-frequency-resources-subscriber-cpu.pdf}
-        \caption{Einfluss der Frequenz auf die CPU-Auslastung des Subscribers}
+        \caption{CPU-Auslastung des Subscribers in Abhängigkeit der Nachrichtenfrequenz}
         \label{fig:05-02-frequency-resources-subscriber-cpu}
     \end{minipage}
 \end{figure}
@@ -130,13 +130,13 @@ Eine steigende Nachrichtenfrequenz führt insbesondere bei MQTT zu einem starken
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-scale-latency.pdf}
-        \caption{Einfluss der Client-Skalierung auf die Latenz}
+        \caption{Latenz in Abhängigkeit der Anzahl Clients}
         \label{fig:05-02-scale-latency}
     \end{minipage}
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-scale-jitter.pdf}
-        \caption{Einfluss der Client-Skalierung auf den Jitter}
+        \caption{Jitter in Abhängigkeit der Anzahl Clients}
         \label{fig:05-02-scale-jitter}
     \end{minipage}
 \end{figure}
@@ -146,7 +146,7 @@ Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-scale-resources-broker-c
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{05-02-scale-resources-broker-cpu.pdf}
-    \caption{Einfluss der Client-Skalierung auf die CPU-Auslastung des Brokers}
+    \caption{CPU-Auslastung des Brokers in Abhängigkeit der Anzahl Clients}
     \label{fig:05-02-scale-resources-broker-cpu}
 \end{figure}
 
@@ -159,13 +159,13 @@ Die Last der Subscriber ist insbesondere abhängig von der Nachrichtenfrequenz. 
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-scale-resources-publisher-cpu.pdf}
-        \caption{Einfluss der Client-Skalierung auf die CPU-Auslastung der Publisher}
+        \caption{CPU-Auslastung der Publisher in Abhängigkeit der Anzahl Clients}
         \label{fig:05-02-scale-resources-publisher-cpu}
     \end{minipage}
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-scale-resources-subscriber-cpu.pdf}
-        \caption{Einfluss der Client-Skalierung auf die CPU-Auslastung der Subscriber}
+        \caption{CPU-Auslastung der Subscriber in Abhängigkeit der Anzahl Clients}
         \label{fig:05-02-scale-resources-subscriber-cpu}
     \end{minipage}
 \end{figure}
@@ -187,13 +187,13 @@ Der Einfluss auf die CPU-Auslastung der Broker ist in \autoref{fig:05-02-reliabi
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-reliability-latency.pdf}
-        \caption{Einfluss der Zuverlässigkeit auf die Latenz}
+        \caption{Latenz bei Verwendung von Sicherheitsmechanismen}
         \label{fig:05-02-reliability-latency}
     \end{minipage}
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-reliability-resources-broker-cpu.pdf}
-        \caption{Einfluss der Zuverlässigkeit auf die CPU-Auslastung des Brokers}
+        \caption{CPU-Auslastung des Brokers bei Verwendung von Sicherheitsmechanismen}
         \label{fig:05-02-reliability-resources-broker-cpu}
     \end{minipage}
 \end{figure}
