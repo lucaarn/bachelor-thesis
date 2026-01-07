@@ -1,2 +1,22 @@
 \section{Interpretation der Ergebnisse}
 \label{sec:06-01-interpretation}
+
+Nachfolgend werden die in \autoref{ch:05-results} präsentierten Ergebnisse interpretiert und technisch eingeordnet. Ziel ist es, die beobachteten Unterschiede zwischen den betrachteten \gls{pubsub}-Protokollen auf Basis zugrunde liegender Ursachen zu erläutern. Im Fokus stehen dabei die Zusammenhänge zwischen den in \autoref{subsec:03-02-02-parameters} definierten Parametern und den quantitativen Metriken (vgl. \autoref{subsec:03-02-01-quantitive}). Eine abschließende Bewertung und Einordnung der Ergebnisse erfolgt anschließend in \autoref{sec:06-02-evaluation}.
+
+\subsection{Latenzverhalten}
+
+Die \gls{latenz} ist ein zentraler Faktor für die Aktualität der im \gls{dt} verfügbaren Daten. Über alle betrachteten Szenarien hinweg zeigt sich, dass die Median-\gls{latenz} von NATS durchgängig unter der von MQTT liegt. Dieser Unterschied ist bereits im Baseline-Szenario erkennbar und verstärkt sich mit steigender Last.
+
+Zurückzuführen lässt sich dies auf die unterschiedliche Architektur der Protokolle. Das Konzept von NATS ist ein leichtgewichtiges und ereignisgetriebenes System mit minimalen Protokollinformationen. Dadurch reduziert sich die Verarbeitungszeit pro Nachricht sowohl im Broker als auch auf Client-Seite. MQTT setzt hingegen auf einen stärker generalisierten Ansatz mit zusätzlicher Protokolllogik. Daraus ergibt sich ein allgemein höherer Verarbeitungsaufwand.
+
+Für sehr große Payloads steigt die \gls{latenz} bei beiden Protokollen deutlich an. Insbesondere bei einem Payload von \SI{1}{\mega\byte} wirken sich Serialisierungen und Speicherzugriffe stark auf die Gesamtlatenz aus. Der stärkere \gls{latenz}anstieg bei MQTT deutet darauf hin, dass der zusätzliche Protokoll-Overhead bei großen Nachrichten stärker ins Gewicht fällt.
+
+Neben der Payload-Größe hat auch die Nachrichtenfrequenz erkennbare Auswirkungen auf die \gls{latenz}. Während die \gls{latenz} bei der Kommunikation über NATS auch bei hohen Frequenzen sehr stabil bleibt, zeigt MQTT einen deutlichen Anstieg der Median- sowie Perzentilwerte. Daraus lässt sich ableiten, dass bei MQTT bei hoher Nachrichtenfrequenz vermehrt nicht mehr unmittelbar verarbeitet werden können.
+
+\subsection{Zeitliche Stabilität}
+
+Neben der absoluten \gls{latenz} ist der \gls{jitter}, als zeitliche Stabilität der Kommunikation, ebenfalls wichtig. Es sind deutliche Unterschiede zwischen MQTT und NATS zu erkennen. Gerade einzelne Szenarien zeigen einen sehr starken Einfluss auf den \gls{jitter}.
+
+Bereits bei geringer Last im Baseline-Szenario weist MQTT eine größere Streuung der \gls{latenz}werte auf als NATS. Die Beobachtung verstärkt sich bei steigender Nachrichtenfrequenz und bei einer höheren Anzahl Clients. Insbesondere die sehr hohen p99- und Maximalwerte der \gls{latenz} bei MQTT deuten auf sporadische Verzögerungen hin, die auf nicht-deterministische Verarbeitungszeiten im Broker zurückzuführen sind.
+
+NATS zeigt über alle Szenarien hinweg eine deutlich geringere Streuung der \gls{latenz}werte. Auch unter hoher Last bleibt der \gls{jitter} vergleichsweise niedrig, auch wenn bei extremen Szenarien ebenfalls ein Anstieg zu beobachten ist. Die Ergebnisse lassen darauf schließen, dass die interne Architektur von NATS eine gleichmäßigere Verarbeitung von Nachrichten ermöglicht und kurzfristige Verarbeitungsspitzen besser abfedert.
