@@ -41,6 +41,7 @@ class BasePublisher(abc.ABC):
     def get_tls_context(self):
         ctx = ssl.create_default_context(purpose=ssl.Purpose.SERVER_AUTH)
         ctx.load_verify_locations("/app/certs/ca.crt")
+        print("Certificates loaded")
         return ctx
 
     async def publish_once(self, sequence_no, payload_template):
@@ -133,6 +134,7 @@ class BaseSubscriber(abc.ABC):
     def get_tls_context(self):
         ctx = ssl.create_default_context(purpose=ssl.Purpose.SERVER_AUTH)
         ctx.load_verify_locations("/app/certs/ca.crt")
+        print("Certificates loaded")
         return ctx
 
     async def start_shutdown_timer(self):
