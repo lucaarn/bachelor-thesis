@@ -453,11 +453,14 @@ def resources_ram_scenarios_barplot(scenarios: List[str], roles: List[str], x):
 
 if __name__ == "__main__":
     Path(output_dir).mkdir(parents=True, exist_ok=True)
+
     roles = ["publisher", "subscriber", "broker"]
+
     payload_comparison = ["00_baseline", "01_pl_mid", "02_pl_high"]
     frequency_comparison = ["00_baseline", "03_freq_mid", "04_freq_high"]
     scale_comparison = ["00_baseline", "05_scale_pub", "06_scale_sub", "07_scale_both"]
     reliability_comparison = ["00_baseline", "08_reliability"]
+    security_comparison = ["00_baseline", "09_security"]
     full_comparison = [
         "00_baseline",
         "01_pl_mid",
@@ -471,6 +474,7 @@ if __name__ == "__main__":
         "09_security",
         "10_full",
     ]
+
     x_payload = "payload_size"
     x_frequency = "frequency"
     x_scenario = "scenario"
@@ -483,13 +487,10 @@ if __name__ == "__main__":
 
     # Multiple Scenarios
     # latency_scenarios_lineplot(frequency_comparison, x_frequency, False)
-    # latency_scenarios_barplot(reliability_comparison, x_scenario)
+    latency_scenarios_barplot(security_comparison, x_scenario)
     # jitter_scenarios_lineplot(frequency_comparison, x_frequency, False)
-    # jitter_scenarios_barplot(reliability_comparison, x_scenario)
+    jitter_scenarios_barplot(security_comparison, x_scenario)
     # resources_cpu_scenarios_lineplot(frequency_comparison, roles, x_frequency, False)
     # resources_ram_scenarios_lineplot(frequency_comparison, roles, x_frequency, False)
-    # resources_cpu_scenarios_barplot(reliability_comparison, roles, x_scenario)
-    # resources_ram_scenarios_barplot(full_comparison, roles, x_scenario)
-
-print(load_metrics("latency", full_comparison))
-print(load_metrics("resources", full_comparison))
+    resources_cpu_scenarios_barplot(security_comparison, roles, x_scenario)
+    resources_ram_scenarios_barplot(security_comparison, roles, x_scenario)

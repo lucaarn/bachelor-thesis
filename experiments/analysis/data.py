@@ -305,8 +305,9 @@ if __name__ == "__main__":
         # "04_freq_high",
         # "05_scale_pub",
         # "06_scale_sub",
-        "07_scale_both",
+        # "07_scale_both",
         # "08_reliability",
+        "09_security"
     ]
 
     store_comparison_data(analyzer, protocols, scenarios)
