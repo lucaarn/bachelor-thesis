@@ -7,7 +7,7 @@ from matplotlib import pyplot as plt
 
 # Styling
 sns.set_style("whitegrid")
-sns.set_context("paper", font_scale=1.2)
+sns.set_context("paper", font_scale=1.7)
 palette = sns.color_palette("colorblind")
 sns.set_palette(palette)
 
@@ -487,10 +487,12 @@ if __name__ == "__main__":
 
     # Multiple Scenarios
     # latency_scenarios_lineplot(frequency_comparison, x_frequency, False)
-    latency_scenarios_barplot(security_comparison, x_scenario)
+    # latency_scenarios_barplot(security_comparison, x_scenario)
     # jitter_scenarios_lineplot(frequency_comparison, x_frequency, False)
-    jitter_scenarios_barplot(security_comparison, x_scenario)
+    jitter_scenarios_barplot(reliability_comparison, x_scenario)
     # resources_cpu_scenarios_lineplot(frequency_comparison, roles, x_frequency, False)
     # resources_ram_scenarios_lineplot(frequency_comparison, roles, x_frequency, False)
-    resources_cpu_scenarios_barplot(security_comparison, roles, x_scenario)
-    resources_ram_scenarios_barplot(security_comparison, roles, x_scenario)
+    # resources_cpu_scenarios_barplot(security_comparison, roles, x_scenario)
+    # resources_ram_scenarios_barplot(reliability_comparison, roles, x_scenario)
+
+print(load_metrics("resources", reliability_comparison))
