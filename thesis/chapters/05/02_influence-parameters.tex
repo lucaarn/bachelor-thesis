@@ -41,14 +41,14 @@ Der Einfluss der Payload-Größe auf den Ressourcenbedarf des Brokers ist in \au
     \label{fig:05-02-payload-resources-broker-cpu}
 \end{figure}
 
-Die CPU-Auslastung des Publishers ist in \autoref{fig:05-02-payload-resources-publisher-cpu} dargestellt. Mit steigender Payload-Größe nimmt die Auslastung bei beiden Protokollen deutlich zu. Bei einem Payload von \SI{1}{\mega\byte} liegt die Median-Auslastung sowohl bei MQTT als auch bei NATS bei etwa \SI{55}{\%}. Der Subscriber ist weniger stark von dem steigenden Payload betroffen (vgl. \autoref{fig:05-02-payload-resources-subscriber-cpu}). Während sich die Auslastung des NATS-Publishers dem von MQTT annähert, liegt die CPU-Auslastung der MQTT-Subscriber bei einem Payload von \SI{1}{\mega\byte} etwa um \SI{26,3}{\%} höher. Hinsichtlich der RAM-Auslastung sind für Publisher und Subscriber keine signifikanten Veränderungen feststellbar.
+Die CPU-Auslastung der Publisher ist in \autoref{fig:05-02-payload-resources-publisher-cpu} dargestellt. Mit steigender Payload-Größe nimmt die Auslastung bei beiden Protokollen deutlich zu. Bei einem Payload von \SI{1}{\mega\byte} liegt die Median-Auslastung sowohl bei MQTT als auch bei NATS bei etwa \SI{55}{\%}. Der Subscriber ist weniger stark von dem steigenden Payload betroffen (vgl. \autoref{fig:05-02-payload-resources-subscriber-cpu}). Während sich die Auslastung des NATS-Publishers dem von MQTT annähert, liegt die CPU-Auslastung der MQTT-Subscriber bei einem Payload von \SI{1}{\mega\byte} etwa um \SI{26,3}{\%} höher. Hinsichtlich der RAM-Auslastung sind für Publisher und Subscriber keine signifikanten Veränderungen feststellbar.
 
 \begin{figure}[H]
     \centering
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-payload-resources-publisher-cpu.pdf}
-        \caption{CPU-Auslastung des Publishers in Abhängigkeit der Payload-Größe}
+        \caption{CPU-Auslastung der Publisher in Abhängigkeit der Payload-Größe}
         \label{fig:05-02-payload-resources-publisher-cpu}
     \end{minipage}
     \begin{minipage}[B]{0.49\textwidth}
@@ -104,7 +104,7 @@ Die CPU-Auslastung der Clients ist in \autoref{fig:05-02-frequency-resources-pub
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-frequency-resources-publisher-cpu.pdf}
-        \caption{CPU-Auslastung des Publishers in Abhängigkeit der Nachrichtenfrequenz}
+        \caption{CPU-Auslastung der Publisher in Abhängigkeit der Nachrichtenfrequenz}
         \label{fig:05-02-frequency-resources-publisher-cpu}
     \end{minipage}
     \begin{minipage}[B]{0.49\textwidth}
@@ -178,23 +178,48 @@ Die Skalierung der Anzahl an Publishern und Subscribern wirkt sich besonders bei
 
 \subsection{Zuverlässigkeit}
 
-In diesem Abschnitt wird der Einfluss von Zuverlässigkeitsmechanismen auf die Kommunikation betrachtet. Bei MQTT werden Retain-Nachrichten mit \gls{qos}~2 versendet, während bei NATS ein Nachrichtenstream verwendet wird. Wie in \autoref{fig:05-02-reliability-latency} dargestellt, steigt die Latenz bei MQTT im Vergleich zum Baseline-Szenario um etwa \SI{82,3}{\%}. Bei Verwendung von NATS JetStream erhöht sich die Latenz um etwa \SI{34}{\%}.
-
-Der Einfluss auf die CPU-Auslastung der Broker ist in \autoref{fig:05-02-reliability-resources-broker-cpu} dargestellt. Während die Auslastung des MQTT-Brokers nur moderat ansteigt, erhöht sich die CPU-Auslastung des NATS-Brokers bei Verwendung von JetStream um etwa \SI{157}{\%}. Die Auslastung des MQTT-Brokers liegt etwa \SI{63,3}{\%} unter der des NATS-Brokers. Das betrachtete Szenario zeigt ähnliche Auswirkungen auf die CPU-Auslastung der Clients.
+In diesem Abschnitt wird der Einfluss von Zuverlässigkeitsmechanismen auf die Kommunikation betrachtet. Bei MQTT werden Retain-Nachrichten mit \gls{qos}~2 versendet, während bei NATS ein Nachrichtenstream verwendet wird. Wie in \autoref{fig:05-02-reliability-latency} dargestellt, steigt die Latenz bei MQTT im Vergleich zum Baseline-Szenario um etwa \SI{82,3}{\%}. Bei Verwendung von NATS JetStream erhöht sich die Latenz um etwa \SI{34}{\%}. Die Veränderung des \gls{jitter}s ist in \autoref{fig:05-02-reliability-jitter} zu sehen.
 
 \begin{figure}[H]
     \centering
     \begin{minipage}[B]{0.49\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-reliability-latency.pdf}
-        \caption{Latenz bei Verwendung von Sicherheitsmechanismen}
+        \caption{Latenz bei Verwendung von Zuverlässigkeitsmechanismen}
         \label{fig:05-02-reliability-latency}
     \end{minipage}
     \begin{minipage}[B]{0.49\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{05-02-reliability-resources-broker-cpu.pdf}
-        \caption{CPU-Auslastung des Brokers bei Verwendung von Sicherheitsmechanismen}
-        \label{fig:05-02-reliability-resources-broker-cpu}
+        \includegraphics[width=\textwidth]{05-02-reliability-jitter.pdf}
+        \caption{Jitter bei Verwendung von Zuverlässigkeitsmechanismen}
+        \label{fig:05-02-reliability-jitter}
+    \end{minipage}
+\end{figure}
+
+Der Einfluss auf die CPU-Auslastung der Broker ist in \autoref{fig:05-02-reliability-resources-broker-cpu} dargestellt. Während die Auslastung des MQTT-Brokers nur moderat ansteigt, erhöht sich die CPU-Auslastung des NATS-Brokers bei Verwendung von JetStream um etwa \SI{157}{\%}. Die Auslastung des MQTT-Brokers liegt etwa \SI{63,3}{\%} unter der des NATS-Brokers.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{05-02-reliability-resources-broker-cpu.pdf}
+    \caption{CPU-Auslastung des Brokers bei Verwendung von Zuverlässigkeitsmechanismen}
+    \label{fig:05-02-reliability-resources-broker-cpu}
+\end{figure}
+
+In \autoref{fig:05-02-reliability-resources-publisher-cpu} ist die CPU-Auslastung der Publisher aufgetragen. Die Verwendung von Zuverlässigkeitsmechanismen erhöhrt die Last bei MQTT um etwa \SI{42,3}{\%} und bei NATS um rund \SI{92,0}{\%}. Trotz dessen ist die Auslastung des NATS-Publishers weiterhin geringer. Ein ähnliches Bild zeigt sich bei den Subscribern, abgebildet in \autoref{fig:05-02-reliability-resources-subscriber-cpu}. Auch hier nimmt die Auslastung des NATS-Clients etwas stärker zu und nähert sich der Auslastung des MQTT-Subscribers an.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-reliability-resources-publisher-cpu.pdf}
+        \caption{CPU-Auslastung der Publisher bei Verwendung von Zuverlässigkeitsmechanismen}
+        \label{fig:05-02-reliability-resources-publisher-cpu}
+    \end{minipage}
+    \begin{minipage}[B]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-reliability-resources-subscriber-cpu.pdf}
+        \caption{CPU-Auslastung des Subscribers bei Verwendung von Zuverlässigkeitsmechanismen}
+        \label{fig:05-02-reliability-resources-subscriber-cpu}
     \end{minipage}
 \end{figure}
 
@@ -202,6 +227,6 @@ Der konfigurierte \gls{durchsatz} wird weiterhin erreicht. Es tritt kein \gls{pa
 
 \paragraph{Zusammenfassung}
 
-Zuverlässigkeitsmechanismen erhöhen bei beiden Protokollen \gls{latenz} und Ressourcenbedarf. Der Anstieg fällt bei MQTT stärker bei der \gls{latenz} und bei NATS stärker beim Broker-Ressourcenbedarf aus.
+Zuverlässigkeitsmechanismen erhöhen bei beiden Protokollen \gls{latenz} und Ressourcenbedarf. Der Anstieg fällt bei MQTT stärker bei der \gls{latenz} und bei NATS stärker beim Ressourcenbedarf aus.
 
 \subsection{Sicherheit}
