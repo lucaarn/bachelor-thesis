@@ -39,7 +39,9 @@ Innerhalb dieser Architektur erfolgt die Übertragung erfasster Fahrzeugdaten, b
 
 Ein praktisches Beispiel für den Einsatz eines \gls{dt} im Fahrzeugumfeld ist ein rein Cloud-basiertes \gls{adas}. Während klassische \gls{adas}-Systeme sämtliche Schritte, von der Sensordatenerfassung über die Verarbeitung bis zur Ausführung, im Fahrzeug durchführen, können zentrale Cloud-Ressourcen rechenintensive Aufgaben, wie etwa das Training und die Ausführung komplexer Machine-Learning-Modelle, effizienter übernehmen. Darüber hinaus können Daten anderer Verkehrsteilnehmer oder der Infrastruktur einbezogen werden, was die Entscheidungsfähigkeit eines solchen Systems erhöht. \cite{007:Wang.2022}
 
-\todo{Essenzielle Fahrzeugfunktionen, die vorher von ECUs übernommen wurden, bleiben auch weiterhin vollständig im Fahrzeug. Es ergeben sich neue Funktionen mit anderen Echtzeitanforderungen}
+\paragraph{Abgrenzung}
+
+Es ist wichtig zu erwähnen, dass die betrachteten Funktionen eines \gls{dt} eine Ergänzung der grundlegenden Fahrzeugfunktionen darstellen. Eine Aufgabe, die in einem \gls{hdv} von einer einzelnen \gls{ecu} ausgeführt wurde, wird im \gls{sdv} weiterhin innerhalb des Fahrzeugs auf dem \gls{hpc} bearbeitet. Durch die Cloud-Konnektivität ergeben sich lediglich weitere Möglichkeiten. Hinsichtlich \gls{adas} könnten innerhalb der Cloud rechenintensivere Machine-Learning-Modelle und Daten anderer \glspl{dt} genutzt werden, um bessere Echtzeitvorhersagen zu treffen. Diese dienen aber womöglich nur als Ergänzung zu den grundlegenden prädiktiven Fahrzeugfunktionen, die direkt auf dem \gls{hpc} ausgeführt werden.
 
 \subsection{Herausforderungen}
 

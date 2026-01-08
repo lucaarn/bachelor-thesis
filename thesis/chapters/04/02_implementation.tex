@@ -124,7 +124,7 @@ Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basiskla
 
 \subsection{MQTT-Implementierung}
 
-Die MQTT-Clients basieren auf der Bibliothek \texttt{aiomqtt}, welche mit einem asynchronen Context Manager arbeitet. Dieser Verwaltet den Verbindungsaufbau sowie -abbau. MQTT-Clients benötigen neben der Basiskonfiguration zusätzlich das \gls{qos}-Level und den Wert für die \texttt{retain}-Flag. Publisher nutzen die \texttt{publish()}-Methode, um Nachrichten entsprechend dem konfigurierten Szenario zu versenden. Subscriber abonnieren mit \texttt{subscribe()} das konfigurierte Topic und verarbeiten eingehende Nachrichten innerhalb einer asynchronen Schleife.
+Die MQTT-Clients basieren auf der Bibliothek \texttt{aiomqtt}, welche mit einem asynchronen Context Manager arbeitet. Dieser verwaltet den Verbindungsaufbau sowie -abbau. MQTT-Clients benötigen neben der Basiskonfiguration zusätzlich das \gls{qos}-Level und den Wert für die Retain-Flag. Publisher nutzen die \texttt{publish()}-Methode, um Nachrichten entsprechend dem konfigurierten Szenario zu versenden. Subscriber abonnieren mit \texttt{subscribe()} das konfigurierte Topic und verarbeiten eingehende Nachrichten innerhalb einer asynchronen Schleife.
 
 \subsection{NATS-Implementierung}
 
