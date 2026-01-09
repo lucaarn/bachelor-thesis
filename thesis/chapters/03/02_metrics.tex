@@ -106,18 +106,17 @@ Das letzte Szenario dient einer Betrachtung beider Protokolle unter Volllast sow
     \centering
     \begin{tabulary}{\textwidth}{|L|L|L|L|L|L|}
         \hline
-        \textbf{Szenario} & \textbf{Payload}    & \textbf{Frequenz}   & \textbf{Pub / Sub} & \textbf{Zuverlässigkeit} & \textbf{Sicherheit} \\ \hline
-        00\_baseline      & \SI{128}{\byte}     & \SI{200}{\hertz}    & 1 / 1              & Minimum                  & keine               \\ \hline
-        01\_pl\_mid       & \SI{20}{\kilo\byte} & -                   & -                  & -                        & -                   \\ \hline
-        02\_pl\_high      & \SI{1}{\mega\byte}  & -                   & -                  & -                        & -                   \\ \hline
-        03\_freq\_mid     & -                   & \SI{2}{\kilo\hertz} & -                  & -                        & -                   \\ \hline
-        04\_freq\_high    & -                   & \SI{5}{\kilo\hertz} & -                  & -                        & -                   \\ \hline
-        05\_scale\_pub    & -                   & -                   & 10 / 1             & -                        & -                   \\ \hline
-        06\_scale\_sub    & -                   & -                   & 1 / 10             & -                        & -                   \\ \hline
-        07\_scale\_both   & -                   & -                   & 10 / 10            & -                        & -                   \\ \hline
-        08\_reliability   & -                   & -                   & -                  & Maximum                  & -                   \\ \hline
-        09\_security      & -                   & -                   & -                  & -                        & TLS, Auth           \\ \hline
-        10\_full          & \SI{1}{\mega\byte}  & \SI{200}{\hertz}    & 10 / 10            & Maximum                  & TLS, Auth           \\ \hline
+        \textbf{Szenario} & \textbf{Payload}    & \textbf{Frequenz}   & \textbf{Pub / Sub} & \textbf{Zuverlässigkeit} & \textbf{Sicherheit}  \\ \hline
+        00\_baseline      & \SI{128}{\byte}     & \SI{200}{\hertz}    & 1 / 1              & Minimum                  & keine                \\ \hline
+        01\_pl\_mid       & \SI{20}{\kilo\byte} & -                   & -                  & -                        & -                    \\ \hline
+        02\_pl\_high      & \SI{1}{\mega\byte}  & -                   & -                  & -                        & -                    \\ \hline
+        03\_freq\_mid     & -                   & \SI{2}{\kilo\hertz} & -                  & -                        & -                    \\ \hline
+        04\_freq\_high    & -                   & \SI{5}{\kilo\hertz} & -                  & -                        & -                    \\ \hline
+        05\_scale\_pub    & -                   & -                   & 10 / 1             & -                        & -                    \\ \hline
+        06\_scale\_sub    & -                   & -                   & 1 / 10             & -                        & -                    \\ \hline
+        07\_scale\_both   & -                   & -                   & 10 / 10            & -                        & -                    \\ \hline
+        08\_reliability   & -                   & -                   & -                  & Maximum                  & -                    \\ \hline
+        09\_security      & -                   & -                   & -                  & -                        & \acrshort{tls}, Auth \\ \hline
     \end{tabulary}
     \caption{Testszenarien}
     \label{tab:03-02-szenarios}
