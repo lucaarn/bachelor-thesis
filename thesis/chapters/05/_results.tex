@@ -3,7 +3,9 @@
 \chapter{Messergebnisse}
 \label{ch:05-results}
 
-Im folgenden Kapitel werden die Messergebnisse der in \autoref{subsec:03-02-04-szenarios} vorgestellten Testszenarien vorgestellt. Die Ergebnisse beruhen auf Testdurchführungen mit dem in \autoref{ch:04-prototype} vorgestellten Prototypen. Jedes Szenario wurde in sechs Durchläufen mit jeweils fünf Minuten Laufzeit ausgeführt.
+In diesem Kapitel werden die Ergebnisse der durchgeführten Experimente zur Evaluierung der \gls{pubsub}-Protokolle MQTT und NATS dargestellt. Ziel dieses Kapitels ist die objektive Präsentation der gemessenen quantitativen Metriken. Die Auswertung erfolgt entlang der in \autoref{subsec:03-02-04-szenarios} beschriebenen Szenarien und konzentriert sich auf die in \autoref{subsec:03-02-01-quantitive} festgelegten Metriken \gls{latenz}, \gls{jitter}, \gls{durchsatz}, \gls{paketverlust} sowie den Ressourcenverbrauch der beteiligten Komponenten. Sämtliche Ergebnisse basieren auf wiederholten Messreihen unter kontrollierten Bedingungen.
+
+Zunächst wird in \autoref{sec:05-01-baseline} das Baseline-Szenario betrachtet, das als Referenz für den direkten Vergleich der beiden Protokolle unter minimalen Anforderungen dient. Anschließend wird in \autoref{sec:05-02-influence-parameters} der Einfluss der einzelnen Parameter isoliert untersucht, um deren Auswirkungen auf die Kommunikation zu analysieren.
 
 \input{chapters/05/01_baseline}
 \input{chapters/05/02_influence-parameters.tex}
