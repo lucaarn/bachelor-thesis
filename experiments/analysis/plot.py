@@ -6,19 +6,48 @@ import seaborn as sns
 from matplotlib import pyplot as plt
 
 # Styling
-sns.set_style("whitegrid")
-sns.set_context("paper", font_scale=1.7)
-palette = sns.color_palette("colorblind")
-sns.set_palette(palette)
+sns.set_theme("paper", "whitegrid", "colorblind", font_scale=2)
 
+FIG_W = 7.5
+FIG_H = FIG_W * (2 / 3)
 plt.rcParams.update(
     {
         # Figure
-        "figure.figsize": (8, 5),
+        "figure.figsize": (FIG_W, FIG_H),
         "figure.dpi": 100,
         "savefig.dpi": 300,
         "savefig.bbox": "tight",
+        "savefig.pad_inches": 0.02,
         "savefig.format": "pdf",
+        # Layout
+        "figure.constrained_layout.use": True,
+        # Typographie
+        "axes.titlesize": "medium",
+        "axes.labelsize": "medium",
+        "xtick.labelsize": "small",
+        "ytick.labelsize": "small",
+        "legend.fontsize": "small",
+        # Legende & Grid
+        "legend.frameon": True,
+        "legend.framealpha": 0.9,
+        "legend.borderaxespad": 0.8,
+        # Achsen & Ränder
+        "axes.grid": True,
+        "axes.axisbelow": True,
+        "axes.autolimit_mode": "round_numbers",
+        "axes.xmargin": 0.02,
+        "axes.ymargin": 0.05,
+        # Linien/Marker
+        "lines.linewidth": 1.8,
+        "lines.markersize": 5,
+        "errorbar.capsize": 3,
+        # Zahlendarstellung
+        "axes.formatter.use_mathtext": True,
+        "axes.formatter.limits": (-3, 4),
+        "axes.formatter.use_locale": False,
+        # PDF/Text-Ausgabe
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
     }
 )
 
@@ -480,19 +509,17 @@ if __name__ == "__main__":
     x_scenario = "scenario"
 
     # Single Scenario
-    # latency_boxplot(["04_freq_high"])
+    # latency_boxplot(["02_pl_high"])
     # throughput_barplot(["00_baseline"])
-    # resources_cpu_barplot(["02_pl_high"])
-    # resources_ram_barplot(["02_pl_high"])
+    # resources_cpu_barplot(["00_baseline"])
+    # resources_ram_barplot(["00_baseline"])
 
     # Multiple Scenarios
     # latency_scenarios_lineplot(frequency_comparison, x_frequency, False)
-    # latency_scenarios_barplot(security_comparison, x_scenario)
+    latency_scenarios_barplot(security_comparison, x_scenario)
     # jitter_scenarios_lineplot(frequency_comparison, x_frequency, False)
-    jitter_scenarios_barplot(reliability_comparison, x_scenario)
-    # resources_cpu_scenarios_lineplot(frequency_comparison, roles, x_frequency, False)
+    # jitter_scenarios_barplot(reliability_comparison, x_scenario)
+    # resources_cpu_scenarios_lineplot(frequency_comparison, roles, x_frequency)
     # resources_ram_scenarios_lineplot(frequency_comparison, roles, x_frequency, False)
-    # resources_cpu_scenarios_barplot(security_comparison, roles, x_scenario)
+    resources_cpu_scenarios_barplot(security_comparison, roles, x_scenario)
     # resources_ram_scenarios_barplot(reliability_comparison, roles, x_scenario)
-
-print(load_metrics("resources", reliability_comparison))
