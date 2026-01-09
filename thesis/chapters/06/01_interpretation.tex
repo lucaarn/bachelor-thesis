@@ -25,6 +25,10 @@ Der MQTT-Broker weist über alle betrachteten Szenarien hinweg eine geringere CP
 
 Auf Client-Seite zeigt sich ein entgegengesetztes Bild. Sowohl Publisher als auch Subscriber weisen bei NATS durchgehend eine geringere CPU-Auslastung auf, insbesondere bei hohen Nachrichtenfrequenzen. Dies deutet darauf hin, dass bei MQTT ein größerer Anteil der Verarbeitungslogik auf die Clients entfällt, während NATS eine effizientere Client-Kommunikation ermöglicht.
 
+Neben der CPU-Auslastung wurde auch der Arbeitsspeicherbedarf der beteiligten Komponenten betrachtet. Über den Großteil der Szenarien hinweg zeigt sich, dass die RAM-Auslastung bei beiden Protokollen nur geringfügig variiert und insgesamt auf einem sehr niedrigen Niveau verbleibt. Ein signifikanter Anstieg der RAM-Auslastung ist ausschließlich in den Szenarien mit erhöhter Nachrichtenfrequenz zu beobachten.
+
+Dieses Verhalten lässt sich darauf zurückführen, dass bei einer hohen Sendefrequenz temporär größere Puffer in den Clients erforderlich sind, um eingehende und ausgehende Nachrichten zwischenzuspeichern. Der identische Verlauf der RAM-Auslastung bei den MQTT- und NATS-Clients deutet darauf hin, dass dieser Effekt primär durch die erhöhte Frequenz selbst und weniger protokollspezifisch verursacht wird. Trotz des messbaren Anstiegs bleibt die absolute RAM-Auslastung auch bei hohen Frequenzen sehr gering. Der Arbeitsspeicher stellt entsprechend in den betrachteten Szenarien keinen limitierenden Faktor dar.
+
 \subsection{Zuverlässigkeit}
 
 Die Aktivierung von Zuverlässigkeitsmechanismen führt bei beiden Protokollen zu einem messbaren Anstieg von \gls{latenz} und Ressourcenbedarf. Bei MQTT erfordern Retain-Nachrichten mit \gls{qos}~2 mehrere zusätzliche Kommunikationsschritte sowie eine persistente Speicherung der Nachrichten, was den signifikanteren Anstieg der \gls{latenz} erklärt.

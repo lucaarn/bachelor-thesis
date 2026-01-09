@@ -56,7 +56,7 @@ Die CPU-Auslastung der Publisher ist in \autoref{fig:05-02-payload-resources-pub
     \begin{minipage}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-payload-resources-subscriber-cpu.pdf}
-        \caption{CPU-Auslastung des Subscribers in Abhängigkeit der Payload-Größe}
+        \caption{CPU-Auslastung der Subscriber in Abhängigkeit der Payload-Größe}
         \label{fig:05-02-payload-resources-subscriber-cpu}
     \end{minipage}
 \end{figure}
@@ -100,7 +100,7 @@ Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-frequency-resources-brok
     \label{fig:05-02-frequency-resources-broker-cpu}
 \end{figure}
 
-Die CPU-Auslastung der Clients ist in \autoref{fig:05-02-frequency-resources-publisher-cpu} und \autoref{fig:05-02-frequency-resources-subscriber-cpu} dargestellt. Mit steigender Frequenz steigt der Ressourcenbedarf sowohl bei Publishern als auch bei Subscribern deutlich an. Dabei weisen die NATS-Clients durchgehend eine geringere CPU-Auslastung auf. Bei \SI{5}{\kilo\hertz} liegt die Auslastung sowohl des Publishers als auch des Subscribers bei NATS um jeweils mehr als \SI{65}{\%} unter der der MQTT-Clients.
+Die CPU-Auslastung der Publisher ist in \autoref{fig:05-02-frequency-resources-publisher-cpu} abgebildet. Bei höherer Frequenz steigt der Ressourcenbedarf deutlich an. Die Subscriber weisen einen nahezu identischen Verlauf auf. Ledigliche die absolute Auslastung der Subscriber ist stets minimal unter der der Publisher. Darüber hinaus ist die CPU-Auslastung der NATS-Clients durchgehend geringer. Bei \SI{5}{\kilo\hertz} liegt die Auslastung sowohl des Publishers als auch des Subscribers bei NATS um jeweils mehr als \SI{65}{\%} unter der der MQTT-Clients. 
 
 \begin{figure}[H]
     \centering
@@ -113,11 +113,13 @@ Die CPU-Auslastung der Clients ist in \autoref{fig:05-02-frequency-resources-pub
     \hfill
     \begin{minipage}[t]{0.48\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{05-02-frequency-resources-subscriber-cpu.pdf}
-        \caption{CPU-Auslastung des Subscribers in Abhängigkeit der Nachrichtenfrequenz}
-        \label{fig:05-02-frequency-resources-subscriber-cpu}
+        \includegraphics[width=\textwidth]{05-02-frequency-resources-publisher-ram.pdf}
+        \caption{RAM-Auslastung der Publisher in Abhängigkeit der Nachrichtenfrequenz}
+        \label{fig:05-02-frequency-resources-publisher-ram}
     \end{minipage}
 \end{figure}
+
+Die Szenarien mit variierender Nachrichtenfrequenz sind die einzigen, in denen signifikante Anstiege der RAM-Auslastung erkennbar sind. Dargestellt wurde die Auslastung der Publisher in \autoref{fig:05-02-frequency-resources-publisher-ram}. Dabei ist der Anstieg und die absoluten Werte über alle Frequenzen hinweg identisch. Auch die Subscriber weisen identische Anstiege auf. Die Auslastung bei einer Frequenz von \SI{5}{\kilo\hertz} beträgt dort jedoch lediglich knapp über \SI{0,5}{\%}. 
 
 Auch bei hohen Nachrichtenfrequenzen wird der konfigurierte \gls{durchsatz} erreicht. In keinem der betrachteten Szenarien tritt \gls{paketverlust} auf.
 
