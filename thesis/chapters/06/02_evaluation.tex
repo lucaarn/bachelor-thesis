@@ -48,4 +48,27 @@ MQTT fügt sich wegen der weiten Verbreitung und einfachen Integrationsmöglichk
 
 Die experimentellen Ergebnisse bestätigen die in \autoref{sec:03-03-hypotheses} aufgestellten Hypothesen. Der mit zunehmender Payload-Größe beobachtete Anstieg der \gls{latenz} fällt bei MQTT stärker aus als bei NATS (H0). Ebenso zeigt sich, dass NATS sowohl im Baseline-Szenario als auch bei steigender Nachrichtenfrequenz eine geringere mittlere \gls{latenz} aufweist (H1) und der \gls{jitter} bei MQTT stärker ansteigt (H2). Die bessere Skalierbarkeit von NATS bei wachsender Anzahl an Publishern und Subscribern wird durch die Messergebnisse vor allem hinsichtlich der \gls{latenz} gestützt (H3). Zuverlässigkeitsmechanismen haben einen erkennbaren Einfluss auf \gls{latenz} und Ressourcenverbrauch (H4). Die Verwendung von \acrshort{tls} und Authentifizierung führt zu minimalen Anstiegen hinsichtlich \gls{latenz} und Ressourcenverbrauch, weshalb sich auch die relative Performance der Protokolle nicht signifikant unterscheidet (H5).
 
+\subsection{Qualitative Bewertung der Protokolle}
+\label{subsec:06-02-03-qualitative}
+
+Neben den quantitativen Metriken wurden in \autoref{sec:03-02-metrics} auch qualitative Kriterien betrachtet, die für den praktischen Einsatz eines Kommunikationsprotokolls relevant sind. Dazu zählen insbesondere das verfügbare Ökosystem, der Konfigurations- und Wartungsaufwand sowie der Funktionsumfang der Protokolle.
+
+\paragraph{Ökosystem} MQTT besitzt den Vorteil wesentlich ausgereifter und weiter verbreitet zu sein. Es handelt sich um einen etablierten \acrshort{iso}-Standard und ist in einer Vielzahl von \gls{iot}-Plattformen integriert. Darüber hinaus gibt es eine große Anzahl unterschiedlicher Broker- und Client-Implementierungen. Diese breite Verfügbarkeit erleichtert die Integration in bestehende Systeme und senkt mögliche Einstiegshürden.
+
+NATS hingegen verfolgt einen stärker zentralisierten Ansatz, stellt offizielle Broker- sowie Client-Implementierungen bereit und wird vollständig als Open-Source-Projekt gepflegt. Dadurch ergibt sich ein konsistentes Ökosystem, in welchem alle Teilnehmer auf offiziellen Implementierungen basieren und über dieselben Funktionen verfügen. Dies stellt gerade für cloudnative Architekturen einen Vorteil dar, während in klassischen \gls{iot}-Umgebungen, durch die geringere Verbreitung, eine höhere Integrationsarbeit nötig sein kann.
+
+\paragraph{Konfigurationsaufwand} 
+
+Sowohl MQTT als auch NATS lassen sich in einfachen Szenarien mit äußert minimalem Konfigurationsaufwand betreiben. Mit steigenden Anforderungen an beispielsweise Verfügbarkeit oder Sicherheitsmechanismen steigt die Komplexität deutlich an. Während bei MQTT hingegen Funktionen wie Clustering nicht Teil des Standard sind und implementierungspezifisch gelöst werden müssen, besitzt NATS eine klar definierte Architektur, die diese Funktionen systematisch unterstützt. In einem groß skalierten \gls{dt}-Szenario kann dies langfristig zu einer besseren Beherrschbarkeit des Gesamtsystems führen.
+
+\paragraph{Funktionsumfang}
+
+Beide Protkolle verfügen über die wichtigsten Grundlegenden Funktionen hinsichtlich Zustellgarantie und Sicherheitsfunktionen. Bei MQTT ist das \gls{qos}-Level Teil des Standards und bietet damit ein klar strukturiertes Modell zur Abbildung unterschiedlicher Zustellgarantien. NATS JetStream bietet vergleichbare Funktionen, die eine persistente Verarbeitung von Nachrichtenströmen ermöglichen, allerdings mit erhöhtem Ressourcenbedarf. Beide Protokolle unterstützen \acrshort{tls} nativ. Authentifizierung ist ebenfalls problemlos möglich, wobei NATS standardmäßig mehr Modelle bereitstellt. Sonstige Funktionen wie Clustering, die nicht Teil des MQTT-Standards sind, stehen möglicherweise in bestimmten Broker-Implementierungen kostenlos oder gegen Lizenzgebühren zur Verfügung. NATS bietet im Vergleich zum MQTT-Standard einen grundlegend größeren Funktionsumfang und beschränkt sich auf die offiziell bereitsgestellten Implementierungen.
+
 \subsection{Zusammenfassende Bewertung}
+
+Die Ergebnisse dieser Arbeit zeigen, dass NATS aus technischer Sicht in nahezu allen für einen \gls{dt} relevanten quantitativen Metriken Vorteile gegenüber MQTT aufweist. Insbesondere die geringere \gls{latenz}, der deutlich niedrigere \gls{jitter} sowie die bessere Skalierbarkeit machen NATS zu einer sehr geeigneten Lösung für betrachtete datenintensive und zeitkritische Anwendungen.
+
+MQTT hingegen wurde primär für ressourcenbeschränkte \gls{iot}-Szenarien mit vergleichsweise geringer Datenrate und instabilen Netzwerkverbindungen konzipiert. Die Stärken liegen weniger in der maximalen Performance, sondern vielmehr in der hohen Standardisierung sowie der einfachen Integration in bestehende Systeme. Die geringe Broker-Auslastung kann besonders in Architekturen mit leistungsarmen Edge-Systemen ein Vorteil sein.
+
+Für den spezifischen Anwendungsfall der kontinuierlichen Echtzeit-Datenübertragung zwischen einem \gls{sdv} und einem \gls{dt} erweist sich NATS insgesamt als das technisch leistungsfähigere Protokoll. MQTT bleibt dennoch eine valide Option für weniger zeitkritische Anwendungen oder für Szenarien, in denen bestehende Infrastrukturen, regulatorische Anforderungen oder organisatorische Rahmenbedingungen eine stärkere Standardisierung erfordern.
