@@ -157,7 +157,7 @@ Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-scale-resources-broker-c
     \label{fig:05-02-scale-resources-broker-cpu}
 \end{figure}
 
-Die CPU-Auslastung der Publisher und Subscriber ist in \autoref{fig:05-02-scale-resources-publisher-cpu} und \autoref{fig:05-02-scale-resources-subscriber-cpu} dargestellt. Eine steigende Anzahl von Publishern führt zu einem minimalen Anstieg der Publisher-Auslastung bei beiden Protokollen. Die Anzahl der Subscriber hat nahezu keinen Einfluss auf die Publisher. Über alle betrachteten Szenarien hinweg liegt die CPU-Auslastung der NATS-Publisher etwa \SI{50}{\%} unter der der MQTT-Publisher.
+Die CPU-Auslastung der Publisher und Subscriber ist in \autoref{fig:05-02-scale-resources-publisher-cpu} und \autoref{fig:05-02-scale-resources-subscriber-cpu} dargestellt. Eine steigende Anzahl von Publishern führt bei beiden Protokollen zu einem minimalen Anstieg der Publisher-Auslastung. Die Anzahl der Subscriber hat nahezu keinen Einfluss auf die Publisher. Über alle betrachteten Szenarien hinweg liegt die CPU-Auslastung der NATS-Publisher etwa \SI{50}{\%} unter der der MQTT-Publisher.
 
 Die Last der Subscriber ist insbesondere abhängig von der Nachrichtenfrequenz. Entsprechend ist bei der Verwendung von zehn Publishern ein starker Anstieg der Auslastung für sowohl MQTT als auch NATS erkennbar. Wie auch bei den Publishern hat eine insgesamt höhere Anzahl an Client-Verbindungen zusätzliche Auswirkung auf die Auslastung.
 
