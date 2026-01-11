@@ -202,7 +202,7 @@ Die Testausführung sowie Vor- als auch Nachbereitung wird über eine \texttt{Ma
 
 \paragraph{Makefile-basierte Steuerung}
 
-In der Makefile werden einfache Befehle definiert, um die \gls{image}s zu Bauen und einen Testdurchlauf zu starten sowie beenden inklusive Bereinigung der Volumes. Innerhalb des Befehls wird das Protokoll und das zu verwendende Szenario angegeben. Ein typischer Testaufruf ist in \autoref{lst:04-02-make-command} dargestellt. Dieser Befehl startet einen MQTT-Testdurchlauf mit der Konfiguration aus Szenario \texttt{0\_baseline}.
+In der Makefile werden einfache Befehle definiert, um die \gls{image}s zu Bauen und einen Testdurchlauf zu starten sowie zu beenden inklusive Bereinigung der Volumes. Innerhalb des Befehls wird das Protokoll und das zu verwendende Szenario angegeben. Ein typischer Testaufruf ist in \autoref{lst:04-02-make-command} dargestellt. Dieser Befehl startet einen MQTT-Testdurchlauf mit der Konfiguration aus Szenario \texttt{0\_baseline}.
 
 \begin{codebox}[label={lst:04-02-make-command}]{bash}{Beispielhafter Testaufruf}
 make mqtt SCENARIO=00_baseline

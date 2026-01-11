@@ -22,7 +22,7 @@ Da die Payload-Größe experimentell variiert wird, wird der \gls{durchsatz} pri
 
 \paragraph{\gls{paketverlust}}
 
-Der \gls{paketverlust} ist vorrangig relevant für MQTT mit \gls{qos}~0 und NATS ohne die Verwendung von Streams. Nur bei dieser Kommunikation sollte es zu Paketen kommen können, die gar nicht beim Subscriber eintreffen.
+Der \gls{paketverlust} ist vorrangig relevant für MQTT mit \gls{qos}~0 und NATS ohne die Verwendung von Streams. Nur bei dieser Kommunikation sollte es zu Paketen kommen können, die gar nicht beim Subscriber eintreffen.\todo{Wie wird Paketverlust gemessen?}
 
 \paragraph{Ressourcenbedarf}
 
@@ -51,7 +51,7 @@ Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich spezi
 \begin{itemize}
     \item \textbf{MQTT \gls{qos}-Level:} Vergleich der Zustellungsmechanismen \gls{qos}~0, 1 und 2
     \item \textbf{MQTT Retain:} Setzen der Retain-Flag zur Persistierung von Nachrichten im Broker
-    \item \textbf{NATS JetStream:} Vergleich zwischen NATS ohne und mit der Verwendung von Streams
+    \item \textbf{NATS JetStream:} Vergleich zwischen NATS ohne und mit der Verwendung von Streams\todo{nur JetStream weil neuer, einheitlich etc.}
 \end{itemize}
 
 Da Clustering kein Bestandteil des MQTT-Standards ist, wird auch bei NATS auf die Verwendung verzichtet. Für beide Protokolle wird ein zentraler Broker verwendet.
@@ -94,9 +94,9 @@ Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert dieses
 
 Verschlüsselung und Authentifizierung sind essenziell für die Sicherheit der Kommunikation, verursachen aber möglicherweise auch einen größeren Overhead. Der Einfluss von Sicherheitsmechanismen, konkret \acrshort{tls} sowie Authentifizierung über Nutzernamen und Passwort, wird dahingehend genauer untersucht.
 
-\paragraph{Gesamtbetrachtung}
+% \paragraph{Gesamtbetrachtung}
 
-Das letzte Szenario dient einer Betrachtung beider Protokolle unter Volllast sowie der Verwendung von Zuverlässigkeits- und Sicherheitsmechanismen. Anhand dieses Szenarios soll eine möglichst realitätsnahe Vergleichbarkeit geschaffen werden.
+% Das letzte Szenario dient einer Betrachtung beider Protokolle unter Volllast sowie der Verwendung von Zuverlässigkeits- und Sicherheitsmechanismen. Anhand dieses Szenarios soll eine möglichst realitätsnahe Vergleichbarkeit geschaffen werden.
 
 \paragraph{Finale Testszenarien}
 
@@ -120,4 +120,4 @@ Das letzte Szenario dient einer Betrachtung beider Protokolle unter Volllast sow
     \end{tabulary}
     \caption{Testszenarien}
     \label{tab:03-02-szenarios}
-\end{table}
+\end{table}\todo{Szenarien für Paketverlust ergänzen?}
