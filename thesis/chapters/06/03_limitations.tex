@@ -2,3 +2,25 @@
 \label{sec:06-03-limitations}
 
 Abschließend werden in diesem Abschnitt die Limitationen der durchgeführten Untersuchung diskutiert. Dazu zählen sowohl methodische Einschränkungen des Versuchsaufbaus als auch externe Einflussfaktoren, die die Übertragbarkeit der Ergebnisse begrenzen können. Die Betrachtung dieser Limitationen dient einer realistischen Einordnung der gewonnenen Erkenntnisse.
+
+\paragraph{Lokale \gls{container}isierung} Wie in \autoref{ch:04-prototype} vorgestellt, basiert die gesamte prototypische Implementierung auf der Verwendung von \gls{container}n auf demselben \gls{host}. Dies führt dazu, dass die gemessene \gls{latenz} und der \gls{jitter} ausschließlich auf den Protokoll-Overhead zurückzuführen sind und absolute Werte unrealisitisch niedrig ausfallen. Entsprechend lassen sich diese Werte nicht auf ein realistisches \gls{dt}-Szenario übertragen, eignen sich jedoch gut für relative Vergleiche.
+
+\paragraph{Keine Netzwerksimulation} Es wurden keine Mechanismen zur Simulation instabiler oder variabler Netzwerke verwendet. Künstliche \gls{latenz}, \gls{paketverlust} oder eine begrenzte Bandbreite hätten eine bessere Bewertung von Zuverlässigkeit und Robustheit der Protokolle unter Mobilfunkbedingungen ermöglicht.
+
+\paragraph{Synthetische Testdaten} Die übertragenen Testnachrichten enthielten lediglich synthetische Payloads mit Padding statt realer Fahrzeugdaten. Außerdem wurden innerhalb eines Szenarios nur Nachrichten mit der gleichen Payload-Größe versendet. Entsprechend konnte der Einfluss heterogener Datenformate und variabler Payload-Größen nicht berücksichtigt werden. Die Ergebnisse sind somit gut reproduzierbar, haben jedoch nur beschränkte Aussagekraft hinsichtlich realer Daten eines \gls{sdv}.
+
+\paragraph{Begrenzte Skalierung} Die Skalierung der Clients beschränkte sich auf maximal zehn Publisher und zehn Subscriber. Damit erlaubt die Untersuchung Aussagen über relative Tendenzen hinsichtlich der Skalierung. Es sind allerdings keine belastbaren Aussagen über das Verhalten bei einer sehr großen Anzahl Clients, wie in realen Szenarien, möglich.
+
+\paragraph{Begrenzte Ressourcen des \gls{host}s} Da alle \gls{container} auf einem \gls{host} ausgeführt wurden, teilten sich diese auch CPU- und RAM-Ressourcen. Entsprechend kann die gegenseitige Beeinflussung der Komponenten nicht vollständig ausgeschlossen werden. Gerade unter sehr hoher Auslastung können Messergebnisse beeinflusst sein, was die absolute Vergleichbarkeit einzelner Messpunkte einschränkt.
+
+\paragraph{MQTT-Broker} Für MQTT wurde ausschließlich der Broker Mosquitto verwendet. Die Ergebnisse sind damit nicht direkt auf andere Broker-Implementierungen übertragbar und stellen eher die konkreten Grenzen der Implementierung statt des Protokolls dar.
+
+\paragraph{MQTT-\gls{qos}-Level} Die Szenarien haben lediglich die \gls{qos}-Level 0 und 2 abgebildet. Das ebenfalls praxisrelevante \gls{qos}~1 wurde nicht betrachtet. Folglich wurden eher Extremfälle der Kommunikation untersucht, jedoch nicht der Kompromiss zwischen Performance und Zuverlässigkeit.
+
+\paragraph{NATS JetStream} Für die Experimente mit NATS wurde ausschließlich JetStream untersucht. Entsprechend der Szenarien wurde für die Kommunikation entweder ein Nachrichtenstream angelegt oder sie erfolgte ohne Persistenz. NATS Core hingegen blieb unberücksichtigt. Die potenziell sehr hohe Performance von NATS Core wird dadurch nicht abgebildet, was die Überlegenheit von NATS bei der \textit{at most once}-Kommunikation möglicherweise sogar unterschätzt.
+
+\paragraph{Geringe Variabilität der Konfiguration} Sowohl für MQTT als auch für NATS wurde eine Standard-Konfiguration ohne große Anpassungen verwendet. Eine optimale Konfiguration für verschiedene Szenarien wurde nicht ermittelt. Die Ergebnisse stellen daher eine typische, aber nicht unbedingt die maximale Performance der Protokolle dar.
+
+\paragraph{Ausschließlich Normalbetrieb} Es wurden keine Fehler- oder Ausfallszenarien wie Broker-Ausfälle, Netzwerkunterbrechungen oder Client-Reconnects untersucht. Folglich sind keine Aussagen über Fehlertoleranz und Wiederanlaufzeit der Systeme möglich.
+
+\paragraph{Momentaufnahme aktueller Versionen} Untersucht wurden ausschließlich die zum Zeitpunkt der Arbeit aktuellen Versionen der Protokolle und Implementierungen. Optimierungen oder Änderungen in zukünftigen Versionen können die Ergebnisse verändern.
