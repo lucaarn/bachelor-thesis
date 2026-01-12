@@ -5,7 +5,7 @@ Das Baseline-Szenario dient als Referenzpunkt für den Vergleich der beiden Prot
 
 \paragraph{\gls{latenz}}
 
-\autoref{fig:05-01-latency} zeigt die Verteilung der gemessenen \gls{latenz}en für beide Protokolle. Bereits im Baseline-Szenario sind Unterschiede erkennbar. Die Median-\gls{latenz} der Kommunikation über NATS liegt bei etwa \SI{0,250}{\ms} und ist damit rund \SI{26,3}{\%} geringer als bei MQTT. Darüber hinaus weist MQTT eine größere Streuung der \gls{latenz}werte auf. Dies zeigt sich insbesondere im \gls{jitter}, der als Standardabweichung der \gls{latenz} bei MQTT etwa \SI{0,874}{\ms} beträgt, während er bei NATS bei rund \SI{0,119}{\ms} liegt.\todo{Erklärung Boxplot}
+Der Boxplot in \autoref{fig:05-01-latency} zeigt die Verteilung der gemessenen \gls{latenz}en für beide Protokolle. Der schwarze Strich innerhalb der Box stellt die Median-\gls{latenz} dar. Die Box ansich ist begrenzt über das untere und obere Quartil. Die Whisker umfassen alle Werte des 99\%-Quantils. Bereits im Baseline-Szenario sind Unterschiede erkennbar. Die Median-\gls{latenz} der Kommunikation über NATS liegt bei etwa \SI{0,250}{\ms} und ist damit rund \SI{26,3}{\%} geringer als bei MQTT. Darüber hinaus weist MQTT eine größere Streuung der \gls{latenz}werte auf. Dies zeigt sich insbesondere im \gls{jitter}, der als Standardabweichung der \gls{latenz} bei MQTT etwa \SI{0,874}{\ms} beträgt, während er bei NATS bei rund \SI{0,119}{\ms} liegt.
 
 \begin{figure}[H]
     \centering

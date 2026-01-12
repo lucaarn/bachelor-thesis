@@ -5,31 +5,24 @@ Aufbauend auf dem Baseline-Szenario werden in diesem Abschnitt die Auswirkungen 
 
 \subsection{Payload-Größe}
 
-\autoref{fig:05-02-payload-latency} zeigt den Einfluss der Payload-Größe auf die \gls{latenz}. Betrachtet werden Payload-Größen von \SI{128}{\byte}, \SI{20}{\kilo\byte} und \SI{1}{\mega\byte}. Während ein Payload von \SI{20}{\kilo\byte} nur geringe Auswirkungen auf beide Protokolle hat, führt ein Payload von \SI{1}{\mega\byte} zu einem deutlichen Anstieg der \gls{latenz}. Dabei steigt die \gls{latenz} bei MQTT stärker an als bei NATS.
+\autoref{fig:05-02-payload-latency} zeigt den Einfluss der Payload-Größe auf die \gls{latenz}. Betrachtet werden Payload-Größen von \SI{128}{\byte}, \SI{20}{\kilo\byte} und \SI{1}{\mega\byte}, die logarithmisch auf der X-Achse aufgetragen sind. Während ein Payload von \SI{20}{\kilo\byte} nur geringe Auswirkungen auf beide Protokolle hat, führt ein Payload von \SI{1}{\mega\byte} zu einem deutlichen Anstieg der \gls{latenz}. Die Median-\gls{latenz} von NATS liegt in diesem Szenario etwa \SI{15,5}{\%} unter der von MQTT. NATS weist einen etwas schwächeren Anstieg der \gls{latenz} auf als MQTT.
+
+Der Verlauf des \gls{jitter}s ist in \autoref{fig:05-02-payload-jitter} dargestellt. Es ist erkennbar, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT mit steigender Payload-Größe bis \SI{20}{\kilo\byte} abnimmt. Bei NATS sind keine signifikanten Veränderungen zu beobachten. Bei einem Payload von \SI{1}{\mega\byte} steigt der \gls{jitter} bei beiden Protokollen geringfügig an. Bei einer Payload-Größe von \SI{1}{\mega\byte} ist der \gls{jitter} der NATS-Kommunikation etwa \SI{30,2}{\%} niedriger.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.48\textwidth]{05-02-payload-latency.pdf}
-    \caption{Latenz in Abhängigkeit der Payload-Größe}
-    \label{fig:05-02-payload-latency}
-\end{figure}
-
-Der Verlauf des \gls{jitter}s ist in \autoref{fig:05-02-payload-jitter} dargestellt. Es ist erkennbar, dass der im Baseline-Szenario vergleichsweise hohe Jitter bei MQTT mit steigender Payload-Größe bis \SI{20}{\kilo\byte} abnimmt. Bei NATS sind keine signifikanten Veränderungen zu beobachten. Bei einem Payload von \SI{1}{\mega\byte} steigt der \gls{jitter} bei beiden Protokollen geringfügig an. In \autoref{fig:05-02-payload-high-latency} ist die zugehörige \gls{latenz}verteilung dargestellt. Die Median-\gls{latenz} von NATS liegt in diesem Szenario etwa \SI{15,5}{\%} unter der von MQTT, der \gls{jitter} etwa \SI{30,2}{\%} niedriger.
-
-\begin{figure}[H]
-    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05-02-payload-latency.pdf}
+        \caption{Latenz in Abhängigkeit der Payload-Größe}
+        \label{fig:05-02-payload-latency}
+    \end{minipage}
+    \hfill
     \begin{minipage}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{05-02-payload-jitter.pdf}
         \caption{Jitter in Abhängigkeit der Payload-Größe}
         \label{fig:05-02-payload-jitter}
-    \end{minipage}
-    \hfill
-    \begin{minipage}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{05-02-payload-high-latency.pdf}
-        \caption{Latenzverteilung im Szenario \texttt{02\_pl\_high}}
-        \label{fig:05-02-payload-high-latency}
     \end{minipage}
 \end{figure}
 
@@ -129,7 +122,7 @@ Eine steigende Nachrichtenfrequenz führt insbesondere bei MQTT zu einem starken
 
 \subsection{Skalierung der Anzahl Clients}
 
-\autoref{fig:05-02-scale-latency} und \autoref{fig:05-02-scale-jitter} zeigen die Median-\gls{latenz} und den \gls{jitter} in Abhängigkeit von der Anzahl der beteiligten Publisher und Subscriber. Während MQTT bereits bei einer steigenden Anzahl von Publishern einen deutlichen Anstieg der \gls{latenz} aufweist, verstärkt sich dieser Effekt bei gleichzeitiger Skalierung von Publishern und Subscribern weiter. Parallel dazu steigt auch der \gls{jitter} deutlich an. Die NATS-Kommunikation zeigt über alle Szenarien hinweg deutlich stabilere Werte. Lediglich im Szenario mit zehn Publishern und zehn Subscribern steigt der \gls{jitter} merklich von \SI{0,119}{\ms} auf \SI{0,312}{\ms}. In diesem Szenario ist die Median-\gls{latenz} bei NATS etwa \SI{87,3}{\%} und der \gls{jitter} etwa \SI{80,3}{\%} geringer als bei MQTT.\todo{X-Achse anpassen oder Erinnerung wie viele Clients in welchem Szenario}
+\autoref{fig:05-02-scale-latency} und \autoref{fig:05-02-scale-jitter} zeigen die Median-\gls{latenz} und den \gls{jitter} in Abhängigkeit der durchgeführten Szenarien. Je nach Szenario beteiligten sich dabei zehn Publisher, zehn Subscriber beziehungsweise jeweils zehn Clients an der Kommunikation. Während MQTT bereits bei einer steigenden Anzahl von Publishern einen deutlichen Anstieg der \gls{latenz} aufweist, verstärkt sich dieser Effekt bei gleichzeitiger Skalierung von Publishern und Subscribern weiter. Parallel dazu steigt auch der \gls{jitter} deutlich an. Die NATS-Kommunikation zeigt über alle Szenarien hinweg deutlich stabilere Werte. Lediglich im Szenario mit zehn Publishern und zehn Subscribern steigt der \gls{jitter} merklich von \SI{0,119}{\ms} auf \SI{0,312}{\ms}. In diesem Szenario ist die Median-\gls{latenz} bei NATS etwa \SI{87,3}{\%} und der \gls{jitter} etwa \SI{80,3}{\%} geringer als bei MQTT.
 
 \begin{figure}[H]
     \centering
@@ -185,6 +178,7 @@ In allen Skalierungsszenarien wird der konfigurierte \gls{durchsatz} erreicht. E
 Die Skalierung der Anzahl an Publishern und Subscribern wirkt sich besonders bei MQTT stark auf die \gls{latenz} aus. Die Szenarien zeigen ähnliche Auswirkungen auf den \gls{jitter}, wobei NATS im Allgemeinen wesentlich geringere absolute Werte aufweist. Hinsichtlich des Ressourcenbedarfs skalieren Mosquitto und die NATS-Publisher eher besser.
 
 \subsection{Zuverlässigkeit}
+\label{subsec:05-02-04-reliability}
 
 In diesem Abschnitt wird der Einfluss von Zuverlässigkeitsmechanismen auf die Kommunikation betrachtet. Bei MQTT werden Retain-Nachrichten mit \gls{qos}~2 versendet, während bei NATS ein Nachrichtenstream verwendet wird. Wie in \autoref{fig:05-02-reliability-latency} dargestellt, steigt die Latenz bei MQTT im Vergleich zum Baseline-Szenario um etwa \SI{82,3}{\%}. Bei NATS erhöht sich die Latenz um etwa \SI{34}{\%}. Die Änderung des \gls{jitter}s ist in \autoref{fig:05-02-reliability-jitter} zu sehen. Ähnlich zu den Payload-Szenarien tritt der hohe \gls{jitter} lediglich im Baseline-Szenario auf. Für die Verwendung von Zuverlässigkeitsmechanismen ist der \gls{jitter} bei MQTT und NATS nahezu identisch.
 
@@ -205,7 +199,7 @@ In diesem Abschnitt wird der Einfluss von Zuverlässigkeitsmechanismen auf die K
     \end{minipage}
 \end{figure}
 
-Der Einfluss auf die CPU-Auslastung der Broker ist in \autoref{fig:05-02-reliability-resources-broker-cpu} dargestellt. Während die Auslastung des MQTT-Brokers nur moderat ansteigt, erhöht sich die CPU-Auslastung des NATS-Brokers bei Verwendung von JetStream um etwa \SI{157}{\%}. Die Auslastung des MQTT-Brokers liegt etwa \SI{63,3}{\%} unter der des NATS-Brokers.
+Der Einfluss auf die CPU-Auslastung der Broker ist in \autoref{fig:05-02-reliability-resources-broker-cpu} dargestellt. Während die Auslastung des MQTT-Brokers nur moderat ansteigt, erhöht sich die CPU-Auslastung des NATS-Brokers um etwa \SI{157}{\%}. Die Auslastung des MQTT-Brokers liegt etwa \SI{63,3}{\%} unter der des NATS-Brokers.
 
 \begin{figure}[H]
     \centering
@@ -233,6 +227,7 @@ Der konfigurierte \gls{durchsatz} wird weiterhin erreicht. Es tritt kein \gls{pa
 Zuverlässigkeitsmechanismen erhöhen bei beiden Protokollen \gls{latenz} und Ressourcenbedarf. Der Anstieg fällt bei MQTT stärker bei der \gls{latenz} und bei NATS stärker beim Ressourcenbedarf aus.
 
 \subsection{Sicherheit}
+\label{subsec:05-02-05-security}
 
 Zuletzt werden die Messwerte für das Szenario mit der Verwendung von \acrshort{tls} und Authentifizierung betrachtet. In \autoref{fig:05-02-security-latency} ist zu sehen, dass die Median-\gls{latenz} lediglich sehr geringfügig zunimmt. Bei MQTT ist ein leicht höherer Anstieg um etwa \SI{43,0}{\%} eingetreten. Bei NATS lediglich um rund \SI{20,0}{\%}. Beim \gls{jitter} konnten keine signifikanten Unterschiede zwischen Baseline- und Security-Szenario festgestellt werden.
 

@@ -22,7 +22,7 @@ Da die Payload-Größe experimentell variiert wird, wird der \gls{durchsatz} pri
 
 \paragraph{\gls{paketverlust}}
 
-Der \gls{paketverlust} ist vorrangig relevant für MQTT mit \gls{qos}~0 und NATS ohne die Verwendung von Streams. Nur bei dieser Kommunikation sollte es zu Paketen kommen können, die gar nicht beim Subscriber eintreffen.\todo{Wie wird Paketverlust gemessen?}
+Der \gls{paketverlust} ist vorrangig relevant für MQTT mit\break\gls{qos}~0 und NATS ohne die Verwendung von Streams. Nur bei dieser Kommunikation sollte es zu Paketen kommen können, die gar nicht beim Subscriber eintreffen. Der Wert kann direkt über die Anzahl gesendeter und empfangener Pakete bei Publisher und Subscriber berechnet werden.
 
 \paragraph{Ressourcenbedarf}
 
@@ -51,10 +51,10 @@ Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich spezi
 \begin{itemize}
     \item \textbf{MQTT \gls{qos}-Level:} Vergleich der Zustellungsmechanismen \gls{qos}~0, 1 und 2
     \item \textbf{MQTT Retain:} Setzen der Retain-Flag zur Persistierung von Nachrichten im Broker
-    \item \textbf{NATS JetStream:} Vergleich zwischen NATS ohne und mit der Verwendung von Streams\todo{nur JetStream weil neuer, einheitlich etc.}
+    \item \textbf{NATS JetStream:} Vergleich zwischen NATS ohne und mit der Verwendung von Streams
 \end{itemize}
 
-Da Clustering kein Bestandteil des MQTT-Standards ist, wird auch bei NATS auf die Verwendung verzichtet. Für beide Protokolle wird ein zentraler Broker verwendet.
+Es wird bewusst lediglich NATS JetStream betrachtet, da auch bei MQTT nur eine Broker-Implementierung verwendet wird. JetStream bietet einen vielseitigen Einsatz auch ohne die Verwendung von Streams. Außerdem wird bei NATS auf die Verwendung von Clusterung verzichtet, da dies kein Bestandteil des MQTT-Standards ist.
 
 \subsection{Qualitative Metriken}
 \label{subsec:03-02-03-qualitative}
@@ -88,7 +88,7 @@ Eine höhere Anzahl Clients verursacht auch einen größeren Broker-Traffic. Das
 
 \paragraph{Zuverlässigkeit}
 
-Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert dieses Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream arbeitet mit einem Stream von Nachrichten, wodurch Persistenz und eine Art \gls{qos} gewährleistet werden kann. MQTT unterstützt konkrete \gls{qos}-Level und bietet Retain für Persistenz der zuletzt eingetroffenen Nachricht. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen. In \autoref{tab:03-02-szenarios} bezeichnet \glqq Minimum\grqq{} die Verwendung von Nachrichtenstreams bei NATS und bei MQTT \gls{qos}~0 sowie keine Retain-Nachrichten. In den Szenarien mit Zuverlässigkeit \glqq Maximum\grqq{} werden bei MQTT Retain-Nachrichten mit \gls{qos}~2 und NATS JetStream mit Deduplizierung von Nachrichten und doppelten Acknowledgements verwendet.
+Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert dieses Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream kann mit einem\break Stream von Nachrichten arbeiten, wodurch Persistenz und eine Art \gls{qos} gewährleistet wird. MQTT unterstützt konkrete \gls{qos}-Level und bietet Retain für Persistenz der zuletzt eingetroffenen Nachricht. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen. In \autoref{tab:03-02-szenarios} bezeichnet \glqq Minimum\grqq{} die Verwendung von NATS ohne einen Nachrichtenstream und bei MQTT \gls{qos}~0 sowie keine Retain-Nachrichten. In den Szenarien mit Zuverlässigkeit \glqq Maximum\grqq{} werden bei MQTT Retain-Nachrichten mit \gls{qos}~2 und bei NATS ein Stream inklusive Deduplizierung von Nachrichten und doppelten Acknowledgements verwendet.
 
 \paragraph{Sicherheit}
 
