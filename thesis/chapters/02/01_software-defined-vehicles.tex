@@ -7,7 +7,7 @@ Im Folgenden wird die Entwicklung der \gls{e/e}-Architektur von klassischen, ver
 
 \subsection{Entwicklung der E/E-Architektur}
 
-Die Funktionsumfänge moderner Fahrzeuge steigen kontinuierlich, insbesondere aufgrund softwarebasierter Funktionen wie \gls{adas}, Anforderungen an das Infotainment oder Konnektivitätsfunktionen. Damit einher geht ein deutliches Wachstum der benötigten Rechenleistung. Diese Entwicklungen spiegeln sich im Wandel der Fahrzeugarchitektur wider. \cite{000:Anderson.2025} \autoref{fig:02-01-architecture-evolution} zeigt die Weiterentwicklung von verteilten über domänenspezifische Steuergeräte hin zu einer zonalen und schließlich vollständig zentrierten Architektur \cite{001:Khamis.2025}.
+Die Funktionsumfänge moderner Fahrzeuge steigen kontinuierlich, insbesondere aufgrund softwarebasierter Funktionen wie komplexer \glspl{fas}, Anforderungen an das Infotainment oder Konnektivitätsfunktionen. Damit einher geht ein deutliches Wachstum der benötigten Rechenleistung. Diese Entwicklungen spiegeln sich im Wandel der Fahrzeugarchitektur wider. \cite{000:Anderson.2025} \autoref{fig:02-01-architecture-evolution} zeigt die Weiterentwicklung von verteilten über domänenspezifische Steuergeräte hin zu einer zonalen und schließlich vollständig zentrierten Architektur \cite{001:Khamis.2025}.
 
 \begin{figure}[H]
     \centering
@@ -16,15 +16,13 @@ Die Funktionsumfänge moderner Fahrzeuge steigen kontinuierlich, insbesondere au
     \label{fig:02-01-architecture-evolution}
 \end{figure}
 
-Diese Entwicklung ist maßgeblich durch den Bedarf an vereinfachter Integration von Software und Flexibilität getrieben. Die Zentralität moderner Architekturen ermöglicht softwaregetriebene Konzepte wie unter anderem eine ausgereifte Cloud-Anbindung in großem Umfang zu realisieren.
-
 \paragraph{HDV / SDV 0.0 (Verteilte Architektur)}
 
 Traditionelle Fahrzeuge, im Folgenden als\break\glspl{hdv} bezeichnet, basieren auf einer hochgradig verteilten Architektur \cite{001:Khamis.2025}. Einzelne \glspl{ecu} übernehmen jeweils spezifische Funktionen, beispielsweise für den Fensterheber oder die Antriebssteuerung \cite{000:Anderson.2025}. Diese Einheiten sind über unterschiedliche Bussysteme wie \gls{can}, \gls{lin} oder FlexRay miteinander verbunden \cite{003:Teixeira.2024}. Die Software ist dabei eng an die jeweilige Hardware gebunden und nur eingeschränkt aktualisierbar, was die Erweiterbarkeit dieser Architekturen limitiert \cite{001:Khamis.2025}. Durch die hohe Anzahl an \glspl{ecu} entsteht eine komplexe und heterogene Fahrzeugarchitektur.
 
 \paragraph{SDV 1.0 (Domänenarchitektur)}
 
-Die zunehmende Integration von Funktionen führte zur Konsolidierung mehrerer verwandter Funktionen in Domänen. Eine Domäne wird durch ein leistungsfähigeres Steuergerät, eine \gls{dcu}, koordiniert, beispielsweise für \gls{adas} oder Infotainment. \cite{001:Khamis.2025} Dadurch reduziert sich die Anzahl verteilter \glspl{ecu}, und innerhalb einer Domäne werden Funktionen effizienter integriert \cite{000:Anderson.2025}. Die domänenbasierte Architektur verbessert zwar die interne Datenverarbeitung, bleibt jedoch weiterhin stark hardwaregebunden \cite{001:Khamis.2025}. Zudem erfordert domänenübergreifende Kommunikation weiterhin ineffiziente Kommunikation über Gateway-Strukturen \cite{000:Anderson.2025}.
+Die zunehmende Integration von Funktionen führte zur Konsolidierung mehrerer verwandter Funktionen in Domänen. Eine Domäne wird durch ein leistungsfähigeres Steuergerät, eine \gls{dcu}, koordiniert, beispielsweise für \gls{fas} oder Infotainment. \cite{001:Khamis.2025} Dadurch reduziert sich die Anzahl verteilter \glspl{ecu}, und innerhalb einer Domäne werden Funktionen effizienter integriert \cite{000:Anderson.2025}. Die domänenbasierte Architektur verbessert zwar die interne Datenverarbeitung, bleibt jedoch weiterhin stark hardwaregebunden \cite{001:Khamis.2025}. Zudem erfordert die Zusammenfassung in Domänen weiterhin eine ineffiziente domänenübergreifende Kommunikation über Gateway-Strukturen \cite{000:Anderson.2025}.
 
 \paragraph{SDV 2.0 (Zonale Architektur)}
 
@@ -40,4 +38,4 @@ Die Entwicklung der \gls{e/e}-Architektur von \glspl{hdv} zu \glspl{sdv} lässt 
 
 \subsection{Potenzial softwaredefinierter Fahrzeuge}
 
-Mit der Einführung leistungsfähiger \glspl{hpc} eröffnen \glspl{sdv} eine Vielzahl neuer softwarebasierter Funktionen. Zu den zentralen Anwendungen zählen unter anderem \gls{adas}, Infotainment- und Konnektivitätsdienste sowie die Nutzung \acrshort{ki}-basierter Funktionen. Darüber hinaus ermöglichen \glspl{sdv} die vollständige Integration von \gls{v2x}-Kommunikation, durch die Fahrzeuge in Echtzeit mit Infrastruktur, anderen Verkehrsteilnehmern und Cloud-Systemen interagieren können. Ein möglicher Anwendungsfall der \gls{v2x}-Kommunikation ist die Anbindung eines \gls{dt}, ein virtuelles Abbild des physischen Fahrzeugs, das dessen Zustand, Verhalten und Umgebungsdaten kontinuierlich widerspiegelt. \cite{000:Anderson.2025} Die zugrunde liegende \gls{sdv}-Architektur stellt die technischen Voraussetzungen für einen zuverlässigen Datenaustausch bereit, was die Grundlage für die Ausführung datenintensiver Analysen bildet. Eine detaillierte Betrachtung von \nameref{sec:02-02-digital-twin} im Automotive-Kontext erfolgt in \autoref{sec:02-02-digital-twin}.
+Mit der Einführung leistungsfähiger \glspl{hpc} eröffnen \glspl{sdv} eine Vielzahl neuer softwarebasierter Funktionen. Zu den zentralen Anwendungen zählen unter anderem \gls{fas}, Infotainment- und Konnektivitätsdienste sowie die Nutzung \acrshort{ki}-basierter Funktionen. Darüber hinaus ermöglichen \glspl{sdv} die vollständige Integration von \gls{v2x}-Kommunikation, durch die Fahrzeuge in Echtzeit mit Infrastruktur, anderen Verkehrsteilnehmern und Cloud-Systemen interagieren können. Ein möglicher Anwendungsfall der \gls{v2x}-Kommunikation ist die Anbindung eines \gls{dt}, ein virtuelles Abbild des physischen Fahrzeugs, das dessen Zustand, Verhalten und Umgebungsdaten kontinuierlich widerspiegelt. \cite{000:Anderson.2025} Die zugrunde liegende \gls{sdv}-Architektur stellt die technischen Voraussetzungen für einen zuverlässigen Datenaustausch bereit, was die Grundlage für die Ausführung datenintensiver Analysen bildet. Eine detaillierte Betrachtung von \glspl{dt} im Automotive-Kontext erfolgt in \autoref{sec:02-02-digital-twin}.

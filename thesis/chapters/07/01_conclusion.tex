@@ -1,7 +1,7 @@
 \section{Fazit}
 \label{sec:07-01-conclusion}
 
-Im Rahmen dieser Arbeit wurde die Eignung der \gls{pubsub}-Protokolle\break MQTT und NATS für die Echtzeitkommunikation zwischen einem \gls{sdv} und dessen \gls{dt} untersucht. Der Fokus lag dabei auf quantitativen Metriken wie \gls{latenz}, \gls{jitter}, Ressourcenbedarf (Durchsatz und Paketverlust) sowie qualitative Aspekte wie Ökosystem, Konfigurationsaufwand und Funktionsumfang.
+Im Rahmen dieser Arbeit wurde die Eignung der \gls{pubsub}-Protokolle\break MQTT und NATS für die Echtzeitkommunikation zwischen einem \gls{sdv} und dessen \gls{dt} untersucht. Der Fokus lag dabei auf den quantitativen Metriken \gls{latenz}, \gls{jitter}, Durchsatz, Paketverlust und Ressourcenbedarf sowie den qualitativen Aspekten des Ökosystems, Konfigurationsaufwands und Funktionsumfangs.
 
 Die experimentellen Ergebnisse zeigen, dass NATS in nahezu allen Messgrößen und Szenarien eine bessere Performance aufweist. Besonders unter höherer Last hat NATS wesentlich geringere mittlere \gls{latenz}, niedrigeren \gls{jitter} und größtenteils effizienteren Umgang mit Ressourcen. MQTT hingegen zeigt eine durchgängig geringere CPU-Auslastung des Brokers. Die Clients jedoch sind bei hoher Last stärker betroffen, was sich insbesondere bei \glspl{sdv} nachteilig auswirken kann.
 

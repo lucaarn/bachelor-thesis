@@ -1,7 +1,7 @@
 \section{Interpretation der Ergebnisse}
 \label{sec:06-01-interpretation}
 
-Nachfolgend werden die in \autoref{ch:05-results} präsentierten Ergebnisse interpretiert und technisch eingeordnet. Ziel ist es, die beobachteten Unterschiede zwischen MQTT und NATS auf protokollspezifische Eigenschaften zurückzuführen. Der Fokus liegt dabei auf den Zusammenhängen zwischen den variierten Szenarioparametern und den gemessenen Metriken. Eine abschließende Bewertung der Protokolle erfolgt in \autoref{sec:06-02-evaluation}.
+Nachfolgend werden die in \autoref{ch:05-results} präsentierten Ergebnisse interpretiert und technisch eingeordnet. Ziel ist es, die beobachteten Unterschiede zwischen MQTT und NATS auf protokollspezifische Eigenschaften zurückzuführen. Der Fokus liegt dabei auf den Zusammenhängen zwischen den variierten Parametern und den gemessenen Metriken.
 
 \subsection{Latenzverhalten}
 
@@ -13,19 +13,19 @@ Bei sehr großen Payloads steigt die \gls{latenz} bei beiden Protokollen deutlic
 
 \subsection{Zeitliche Stabilität}
 
-Neben der absoluten \gls{latenz} ist der \gls{jitter} als Maß für die zeitliche Stabilität der Kommunikation von besonderer Bedeutung. Bereits im Baseline-Szenario weist MQTT eine größere Streuung der \gls{latenz}werte auf als NATS. Dieser Effekt verstärkt sich mit steigender Nachrichtenfrequenz sowie bei einer wachsenden Anzahl an Clients deutlich.
+Neben der absoluten \gls{latenz} ist der \gls{jitter} als Maß für die zeitliche Stabilität der Kommunikation von besonderer Bedeutung. Bereits im Baseline-Szenario weist MQTT eine größere Streuung der \gls{latenz}werte auf als NATS. Dieser Effekt verstärkt sich mit steigender Nachrichtenfrequenz deutlich.
 
-Auffällig ist, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT in einzelnen Szenarien mit moderater Last wieder abnimmt. Dies lässt sich dadurch erklären, dass unter konstanter, leicht erhöhter Last gleichmäßigere Verarbeitungs- und Scheduling-Zyklen entstehen, während bei sehr geringer Last sporadische Verzögerungen stärker ins Gewicht fallen. Unter hoher Last hingegen treten diese Effekte erneut verstärkt auf.
+Auffällig ist, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT in einzelnen Szenarien mit moderater Last wieder abnimmt. Dies lässt sich dadurch erklären, dass unter konstanter, leicht erhöhter Last gleichmäßigere Verarbeitungs-Zyklen entstehen, während bei sehr geringer Last sporadische Verzögerungen stärker ins Gewicht fallen. Unter hoher Last hingegen treten diese Effekte erneut verstärkt auf.
 
 NATS zeigt über alle Szenarien hinweg eine deutlich geringere Streuung der \gls{latenz}werte. Auch bei extremen Lastfällen bleibt der \gls{jitter} vergleichsweise niedrig, was auf eine gleichmäßigere interne Verarbeitung von Nachrichten und eine geringere Sensitivität gegenüber kurzfristigen Lastspitzen hindeutet.
 
 \subsection{Ressourcenverbrauch}
 
-Der MQTT-Broker weist über alle betrachteten Szenarien hinweg eine geringere CPU-Auslastung auf als der NATS-Broker. Dieses Verhalten ist insbesondere auf die schlanke Implementierung von Mosquitto zurückzuführen, die bei minimaler Konfiguration eine geringe Grundlast aufweist. Der NATS-Broker hält hingegen auch bei geringer Last interne Strukturen vor, um eine hohe Parallelität und Skalierbarkeit zu ermöglichen, was zu einer höheren Grundauslastung führt.
+Der MQTT-Broker weist über alle betrachteten Szenarien hinweg eine geringere CPU-Auslastung auf als der NATS-Broker. Dieses Verhalten ist insbesondere auf die schlanke Implementierung von Mosquitto zurückzuführen, die bei minimaler Konfiguration eine geringe Grundlast aufweist. Der NATS-Broker hält hingegen auch bei geringer Last interne Strukturen für die Verwendung von Streams vor, was zu einer höheren Grundauslastung führt.
 
 Auf Client-Seite zeigt sich ein entgegengesetztes Bild. Sowohl Publisher als auch Subscriber weisen bei NATS durchgehend eine geringere CPU-Auslastung auf, insbesondere bei hohen Nachrichtenfrequenzen. Dies deutet darauf hin, dass bei MQTT ein größerer Anteil der Verarbeitungslogik auf die Clients entfällt, während NATS eine effizientere Client-Kommunikation ermöglicht.
 
-Neben der CPU-Auslastung wurde auch der Arbeitsspeicherbedarf der beteiligten Komponenten betrachtet. Über den Großteil der Szenarien hinweg zeigt sich, dass die RAM-Auslastung bei beiden Protokollen nur geringfügig variiert und insgesamt auf einem sehr niedrigen Niveau verbleibt. Ein signifikanter Anstieg der RAM-Auslastung ist ausschließlich in den Szenarien mit erhöhter Nachrichtenfrequenz zu beobachten.
+Neben der CPU-Auslastung wurde auch der Arbeitsspeicherbedarf der beteiligten Komponenten betrachtet. Für den Großteil der Szenarien zeigt sich, dass die RAM-Auslastung bei beiden Protokollen nur geringfügig variiert und insgesamt auf einem sehr niedrigen Niveau verbleibt. Ein signifikanter Anstieg der RAM-Auslastung ist ausschließlich in den Szenarien mit erhöhter Nachrichtenfrequenz zu beobachten.
 
 Dieses Verhalten lässt sich darauf zurückführen, dass bei einer hohen Sendefrequenz temporär größere Puffer in den Clients erforderlich sind, um eingehende und ausgehende Nachrichten zwischenzuspeichern. Der identische Verlauf der RAM-Auslastung bei den MQTT- und NATS-Clients deutet darauf hin, dass dieser Effekt primär durch die erhöhte Frequenz selbst und weniger protokollspezifisch verursacht wird. Trotz des messbaren Anstiegs bleibt die absolute RAM-Auslastung auch bei hohen Frequenzen sehr gering. Der Arbeitsspeicher stellt entsprechend in den betrachteten Szenarien keinen limitierenden Faktor dar.
 
