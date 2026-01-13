@@ -14,7 +14,6 @@ In \vref{sec:01-02-research-questions} wurden drei zentrale \glspl{rq} formulier
         \textbf{RQ-0} & Wie unterscheiden sich MQTT und NATS hinsichtlich \gls{latenz}, \gls{jitter}, Zuverlässigkeit und Ressourceneffizienz bei der Übertragung von \gls{sdv}-Daten an einen \gls{dt}? \\
     \end{tabular}
 \end{table}
-\vspace{1em}
 
 \paragraph{\gls{latenz} und \gls{jitter}} Die Ergebnisse zeigen, dass NATS in allen betrachteten Szenarien eine geringere Median-\gls{latenz} sowie eine teilweise signifikant geringere Streuung der \gls{latenz} aufweist. Im Kontext eines Protokolls für die Echtzeitkommunikation zwischen einem \gls{sdv} und \gls{dt} sind zeitlich konsistente Datenströme essenziell, um eine kontinuierliche Synchronisation der Fahrzeugdaten und cloudbasierte Analyse- sowie Entscheidungsprozesse zu ermöglichen. MQTT erreicht ebenfalls niedrige absolute Latenzwerte, weist jedoch insbesondere bei steigender Nachrichtenfrequenz eine wesentlich höhere Varianz auf.
 
@@ -29,7 +28,6 @@ In \vref{sec:01-02-research-questions} wurden drei zentrale \glspl{rq} formulier
         \textbf{RQ-1} & Welche Einflussfaktoren (z.B. Nachrichtenfrequenz, Payload-Größe, Verschlüsselung) wirken sich signifikant auf die Performance der \gls{pubsub}-Kommunikation aus? \\
     \end{tabular}
 \end{table}
-\vspace{1em}
 
 Die Messergebnisse zeigen eindeutig, dass die Nachrichtenfrequenz den stärksten Einfluss auf die \gls{latenz}, den \gls{jitter} und den Ressourcenbedarf besitzt. Insbesondere bei hohen Frequenzen skaliert NATS stabiler als MQTT. Die Payload-Größe beeinflusst die \gls{latenz} bei beiden Protokollen ähnlich, wobei der relative Anstieg bei MQTT leicht stärker ausfällt. Sicherheits- und Zuverlässigkeitsmechanismen erhöhen die absolute \gls{latenz} und den Ressourcenbedarf minimal, haben jedoch keinen signifikanten Einfluss auf die relativen Unterschiede zwischen den Protokollen.
 
@@ -40,7 +38,6 @@ Die Messergebnisse zeigen eindeutig, dass die Nachrichtenfrequenz den stärksten
         \textbf{RQ-2} & Wie lassen sich Architektur- und Sicherheitsaspekte gestalten, um die Anforderungen an Echtzeitkommunikation, Datenintegrität und Skalierbarkeit zu erfüllen? \\
     \end{tabular}
 \end{table}
-\vspace{1em}
 
 MQTT fügt sich wegen der weiten Verbreitung und einfachen Integrationsmöglichkeiten gut in bestehende \gls{iot}-Systeme ein und eignet sich für klassische Diagnosedaten. NATS hingegen erweist sich als besonders stark Architekturen mit hohem Skalierungsbedarf und eignet sich für komplexe \gls{dt}-Plattformen mit vielen parallelen Datenströmen. Beide Protokolle unterstützen moderne Sicherheitsmechanismen und erfordern ähnliche organisatorische und technische Voraussetzungen im Betrieb.
 
