@@ -1,7 +1,7 @@
 \section{Bewertungsmetriken und Szenarien}
 \label{sec:03-02-metrics}
 
-Aufbauend auf den in \vref{sec:03-01-realtime-communication} aufgestellten domänenspezfischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt}, wird hier der Bewertungsrahmen zur Evaluation der Protokolle aufgestellt. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \vref{subsec:03-02-04-szenarios} werden die zuvor formulierten Anforderungen auf messbare Szenarien abgebildet, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
+Aufbauend auf den in \vref{sec:03-01-realtime-communication} aufgestellten domänenspezfischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt}, wird hier der Bewertungsrahmen zur Evaluation der Protokolle aufgestellt. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \vref{subsec:03-02-04-scenarios} werden die zuvor formulierten Anforderungen auf messbare Szenarien abgebildet, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
 
 \subsection{Quantitative Metriken}
 \label{subsec:03-02-01-quantitive}
@@ -70,7 +70,7 @@ Neben den quantitativen werden zusätzlich qualitative Metriken betrachtet, die 
 Diese Kriterien fließen in die Einordnung der Protokolle ein und werden in \vref{subsec:06-02-03-qualitative} betrachtet.
 
 \subsection{Testszenarien}
-\label{subsec:03-02-04-szenarios}
+\label{subsec:03-02-04-scenarios}
 
 Abschließend lässt sich auf Basis der Testparameter ein experimenteller Bewertungsrahmen definieren, der konkrete Testszenarien abbildet. Ziel ist es, den Einfluss einzelner Parameter auf die Kommunikation isoliert zu untersuchen. Hierzu wird ein Basisszenario, die \textit{Baseline}, mit einem minimalen Overhead definiert. Weitere Szenarien variieren jeweils genau einen Parameter, während die restlichen konstant gehalten werden.
 
@@ -88,7 +88,7 @@ Eine höhere Anzahl Clients verursacht auch einen größeren Broker-Traffic. Das
 
 \paragraph{Zuverlässigkeit}
 
-Wie in \vref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert dieses Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream kann mit einem Stream von Nachrichten arbeiten, wodurch Persistenz und eine Art \gls{qos} gewährleistet wird. MQTT unterstützt konkrete \gls{qos}-Level und die Retain-Flag für die Persistenz der zuletzt eingetroffenen Nachricht. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen. In \vref{tab:03-02-szenarios} bezeichnet \glqq Minimum\grqq{} die Verwendung von NATS ohne einen Nachrichtenstream und bei MQTT \gls{qos}~0 sowie keine Retain-Nachrichten. In den Szenarien mit Zuverlässigkeit \glqq Maximum\grqq{} werden bei MQTT Retain-Nachrichten mit \gls{qos}~2 und bei NATS ein Stream inklusive Deduplizierung von Nachrichten und doppelten Acknowledgements verwendet.
+Wie in \vref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert dieses Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream kann mit einem Stream von Nachrichten arbeiten, wodurch Persistenz und eine Art \gls{qos} gewährleistet wird. MQTT unterstützt konkrete \gls{qos}-Level und die Retain-Flag für die Persistenz der zuletzt eingetroffenen Nachricht. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen. In \vref{tab:03-02-scenarios} bezeichnet \glqq Minimum\grqq{} die Verwendung von NATS ohne einen Nachrichtenstream und bei MQTT \gls{qos}~0 sowie keine Retain-Nachrichten. In den Szenarien mit Zuverlässigkeit \glqq Maximum\grqq{} werden bei MQTT Retain-Nachrichten mit \gls{qos}~2 und bei NATS ein Stream inklusive Deduplizierung von Nachrichten und doppelten Acknowledgements verwendet.
 
 \paragraph{Sicherheit}
 
@@ -100,24 +100,35 @@ Verschlüsselung und Authentifizierung sind essenziell für die Sicherheit der K
 
 \paragraph{Finale Testszenarien}
 
-\vref{tab:03-02-szenarios} fasst alle in der Arbeit betrachteten \nameref{tab:03-02-szenarios} und deren variierende \nameref{subsec:03-02-02-parameters} zusammen. Zellen, die nicht mit einem Wert gefüllt sind, entsprechen dem Wert des Baseline-Szenarios. Anhand dieser Szenarien lässt sich der Einfluss der Parameter auf die Kommunikation isoliert betrachten.
+\vref{tab:03-02-scenarios} fasst alle in der Arbeit betrachteten \nameref{tab:03-02-scenarios} und deren variierende \nameref{subsec:03-02-02-parameters} zusammen. Zellen, die nicht mit einem Wert gefüllt sind, entsprechen dem Wert des Baseline-Szenarios. Anhand dieser Szenarien lässt sich der Einfluss der Parameter auf die Kommunikation isoliert betrachten.
 
+\vspace{1em}
 \begin{table}[H]
     \centering
-    \begin{tabulary}{\textwidth}{|L|L|L|L|L|L|}
-        \hline
-        \textbf{Szenario} & \textbf{Payload}    & \textbf{Frequenz}   & \textbf{Pub / Sub} & \textbf{Zuverlässigkeit} & \textbf{Sicherheit}  \\ \hline
-        00\_baseline      & \SI{128}{\byte}     & \SI{200}{\hertz}    & 1 / 1              & Minimum                  & keine                \\ \hline
-        01\_pl\_mid       & \SI{20}{\kilo\byte} & -                   & -                  & -                        & -                    \\ \hline
-        02\_pl\_high      & \SI{1}{\mega\byte}  & -                   & -                  & -                        & -                    \\ \hline
-        03\_freq\_mid     & -                   & \SI{2}{\kilo\hertz} & -                  & -                        & -                    \\ \hline
-        04\_freq\_high    & -                   & \SI{5}{\kilo\hertz} & -                  & -                        & -                    \\ \hline
-        05\_scale\_pub    & -                   & -                   & 10 / 1             & -                        & -                    \\ \hline
-        06\_scale\_sub    & -                   & -                   & 1 / 10             & -                        & -                    \\ \hline
-        07\_scale\_both   & -                   & -                   & 10 / 10            & -                        & -                    \\ \hline
-        08\_reliability   & -                   & -                   & -                  & Maximum                  & -                    \\ \hline
-        09\_security      & -                   & -                   & -                  & -                        & \acrshort{tls}, Auth \\ \hline
-    \end{tabulary}
+    \renewcommand{\arraystretch}{1}
+    \begin{tabularx}{\textwidth}{l l l l l l}
+        \toprule
+        \textbf{Szenario} &
+        \textbf{Payload} &
+        \textbf{Frequenz} &
+        \textbf{Pub / Sub} &
+        \textbf{Zuverlässigkeit} &
+        \textbf{Sicherheit} \\
+        \midrule
+        00\_baseline    & \SI{128}{\byte}     & \SI{200}{\hertz}    & 1 / 1   & Minimum  & keine \\
+        01\_pl\_mid     & \SI{20}{\kilo\byte} & --                  & --      & --       & -- \\
+        02\_pl\_high    & \SI{1}{\mega\byte}  & --                  & --      & --       & -- \\
+        03\_freq\_mid   & --                  & \SI{2}{\kilo\hertz} & --      & --       & -- \\
+        04\_freq\_high  & --                  & \SI{5}{\kilo\hertz} & --      & --       & -- \\
+        05\_scale\_pub  & --                  & --                  & 10 / 1  & --       & -- \\
+        06\_scale\_sub  & --                  & --                  & 1 / 10  & --       & -- \\
+        07\_scale\_both & --                  & --                  & 10 / 10 & --       & -- \\
+        08\_reliability & --                  & --                  & --      & Maximum  & -- \\
+        09\_security    & --                  & --                  & --      & --       & \acrshort{tls}, Auth \\
+        \bottomrule
+    \end{tabularx}
     \caption{Testszenarien}
-    \label{tab:03-02-szenarios}
-\end{table}\todo{Szenarien für Paketverlust ergänzen?}
+    \label{tab:03-02-scenarios}
+\end{table}
+
+\todo{Szenarien für Paketverlust ergänzen?}
