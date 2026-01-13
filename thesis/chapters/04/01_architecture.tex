@@ -6,7 +6,7 @@ Die prototypische Testumgebung folgt einer containerbasierten Architektur, die e
 \subsection{Überblick}
 \label{subsec:04-01-01-overview}
 
-Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikationsparadigma (vgl. \autoref{subsec:02-03-01-paradigm}) und bildet den Datenaustausch zwischen Publishern, einem zentralen Broker und Subscribern nach. Ziel ist eine isolierte Testumgebung, in der verschiedene Protokolle unter identischen Randbedingungen evaluiert werden können. Der Entwurf der Architektur folgt dabei den nachfolgenden Prinzipien.
+Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikationsparadigma (vgl. \vref{subsec:02-03-01-paradigm}) und bildet den Datenaustausch zwischen Publishern, einem zentralen Broker und Subscribern nach. Ziel ist eine isolierte Testumgebung, in der verschiedene Protokolle unter identischen Randbedingungen evaluiert werden können. Der Entwurf der Architektur folgt dabei den nachfolgenden Prinzipien.
 
 \paragraph{Reproduzierbarkeit} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Ermöglicht wird dies durch die Verwendung von \gls{container}n und deterministischen Testabläufen.
 
@@ -50,7 +50,7 @@ Ein weiterer unterstützender Service erfasst während der Laufzeit eines Testdu
 \subsection{Persistierung}
 \label{subsec:04-01-03-persistence}
 
-Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host} gespeichert. Die \gls{container} exportieren ihre Ergebnisdateien über Docker Volumes aus dem \gls{container}-Dateisystem. Die Testdurchläufe werden gruppiert nach verwendetem Protokoll und durchgeführtem Szenario. Für jeden Testdurchlauf wird ein eigenes Verzeichnis mit einer eindeutigen ID angelegt. Dieses Verzeichnis enthält sowohl die Metadaten des Durchlaufs als auch die von den Publishern, Subscribern und dem Ressourcen-Monitoring erzeugten Messdateien. \autoref{fig:04-01-01-directory-structure-of-measurements} zeigt die resultierende Verzeichnisstruktur.
+Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host} gespeichert. Die \gls{container} exportieren ihre Ergebnisdateien über Docker Volumes aus dem \gls{container}-Dateisystem. Die Testdurchläufe werden gruppiert nach verwendetem Protokoll und durchgeführtem Szenario. Für jeden Testdurchlauf wird ein eigenes Verzeichnis mit einer eindeutigen ID angelegt. Dieses Verzeichnis enthält sowohl die Metadaten des Durchlaufs als auch die von den Publishern, Subscribern und dem Ressourcen-Monitoring erzeugten Messdateien. \vref{fig:04-01-01-directory-structure-of-measurements} zeigt die resultierende Verzeichnisstruktur.
 
 \begin{figure}[H]
         \begin{tikzpicture}[

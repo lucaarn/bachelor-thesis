@@ -10,7 +10,7 @@ MQTT wurde 1999 von IBM und dem damaligen Unternehmen Arcom Control Systems entw
 
 \paragraph{Architektur}
 
-MQTT folgt einem Broker-basierten Kommunikationsmodell, bestehend aus Publishern, Subscribern und einem zentralen Broker (vgl. \autoref{subsec:02-03-01-paradigm}). Es handelt sich um ein binäres Protokoll über \acrshort{tcp}/\acrshort{ip} mit einem festen Header von \SI{2}{\byte} und einer maximalen Payload-Größe von \SI{256}{\mega\byte}. Jede MQTT-Nachricht umfasst neben dem Payload unter anderem das zugehörige Topic, das \gls{qos}-Level sowie die \textit{Retain}-Flag. \cite{012:Mishra.2020}
+MQTT folgt einem Broker-basierten Kommunikationsmodell, bestehend aus Publishern, Subscribern und einem zentralen Broker (vgl. \vref{subsec:02-03-01-paradigm}). Es handelt sich um ein binäres Protokoll über \acrshort{tcp}/\acrshort{ip} mit einem festen Header von \SI{2}{\byte} und einer maximalen Payload-Größe von \SI{256}{\mega\byte}. Jede MQTT-Nachricht umfasst neben dem Payload unter anderem das zugehörige Topic, das \gls{qos}-Level sowie die \textit{Retain}-Flag. \cite{012:Mishra.2020}
 
 \paragraph{Topic-Struktur}
 
@@ -57,7 +57,7 @@ Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes \gls{pubsub}-System und
     \label{fig:02-04-nats-cluster}
 \end{figure}
 
-Ein Beispiel eines Clusters ist in \autoref{fig:02-04-nats-cluster} dargestellt. Publisher und Subscriber können sich mit einem beliebigen Server im Cluster verbinden. Subscriber erhalten unabhängig vom gewählten Server alle Nachrichten zu den abonnierten Subjects. Dieses Design vereinfacht die horizontale Skalierung, da Server ohne grundlegende Änderungen hinzugefügt werden können. Da alle Clusterknoten miteinander verbunden sind, steigt der interne \acrshort{tcp}-Verkehr mit wachsender Clustergröße, was bei der Dimensionierung berücksichtigt werden muss. Durch die Verwendung eines Clusters wird die Ausfallsicherheit des Systems erhöht. \cite{403:Fernando.2021}
+Ein Beispiel eines Clusters ist in \vref{fig:02-04-nats-cluster} dargestellt. Publisher und Subscriber können sich mit einem beliebigen Server im Cluster verbinden. Subscriber erhalten unabhängig vom gewählten Server alle Nachrichten zu den abonnierten Subjects. Dieses Design vereinfacht die horizontale Skalierung, da Server ohne grundlegende Änderungen hinzugefügt werden können. Da alle Clusterknoten miteinander verbunden sind, steigt der interne \acrshort{tcp}-Verkehr mit wachsender Clustergröße, was bei der Dimensionierung berücksichtigt werden muss. Durch die Verwendung eines Clusters wird die Ausfallsicherheit des Systems erhöht. \cite{403:Fernando.2021}
 
 \begin{figure}[H]
     \centering
@@ -66,7 +66,7 @@ Ein Beispiel eines Clusters ist in \autoref{fig:02-04-nats-cluster} dargestellt.
     \label{fig:02-04-nats-cluster-failure}
 \end{figure}
 
-\autoref{fig:02-04-nats-cluster-failure} zeigt den Zustand nach Ausfall eines Servers. Fällt ein Server im Cluster aus, können sich betroffene Clients mit einem anderen Server verbinden. Die Redundanz des Datenverkehrs verhindert, dass Nachrichten verloren gehen, sofern mindestens ein Pfad zwischen Publisher und Subscriber erhalten bleibt. \cite{403:Fernando.2021}
+\vref{fig:02-04-nats-cluster-failure} zeigt den Zustand nach Ausfall eines Servers. Fällt ein Server im Cluster aus, können sich betroffene Clients mit einem anderen Server verbinden. Die Redundanz des Datenverkehrs verhindert, dass Nachrichten verloren gehen, sofern mindestens ein Pfad zwischen Publisher und Subscriber erhalten bleibt. \cite{403:Fernando.2021}
 
 \paragraph{Subject-Struktur}
 
@@ -92,4 +92,4 @@ NATS unterstützt \acrshort{tls}, wobei der \acrshort{tls}-Handshake nach einer 
 
 Sowohl MQTT als auch NATS folgen dem \gls{pubsub}-Paradigma, unterscheiden sich jedoch in ihrer Zielsetzung. MQTT ist als \acrshort{iso}-Standard weit in \gls{iot}-Plattformen integriert und unterstützt durch die \gls{qos}-Level insbesondere Netzwerke mit unzuverlässigen Verbindungen \cite{901:natsvsmqtt}. Da es sich bei MQTT lediglich um einen offenen Standard handelt, gibt es jedoch viele unterschiedliche Client- und Broker-Implementierungen. Die Entwickler orientieren sich dabei am Standard, ergänzen aber möglicherweise auch Funktionalitäten und lizenzieren ihre Produkte. \cite{012:Mishra.2020} So ist beispielsweise Clustering nicht Teil des Standards, wird aber bei einigen Broker angeboten \cite{901:natsvsmqtt}.
 
-NATS-Implementierungen hingegen existieren zentral für die wichtigsten Programmiersprachen und werden vollständig Open Source auf GitHub bereitgestellt \cite{910:NATSGitHub}. Im Gegensatz zu MQTT ist NATS für hohe Performance und Skalierbarkeit optimiert. Während NATS Core auf Zuverlässigkeitsmechanismen verzichtet, bietet JetStream entsprechende Funktionalitäten, allerdings mit einem höheren Ressourceneinsatz. \cite{901:natsvsmqtt} Inwieweit sich MQTT und NATS hinsichtlich ihrer Performance unterscheiden und welches Protokoll besser für den betrachteten Einsatzzweck eines \gls{dt} geeignet ist, wird in \autoref{ch:05-results} und \autoref{ch:06-discussion} detailliert untersucht.
+NATS-Implementierungen hingegen existieren zentral für die wichtigsten Programmiersprachen und werden vollständig Open Source auf GitHub bereitgestellt \cite{910:NATSGitHub}. Im Gegensatz zu MQTT ist NATS für hohe Performance und Skalierbarkeit optimiert. Während NATS Core auf Zuverlässigkeitsmechanismen verzichtet, bietet JetStream entsprechende Funktionalitäten, allerdings mit einem höheren Ressourceneinsatz. \cite{901:natsvsmqtt} Inwieweit sich MQTT und NATS hinsichtlich ihrer Performance unterscheiden zeigt sich anhand der \nameref{ch:05-results} in \vref{ch:05-results}. Welches Protokoll für den betrachteten Einsatzzweck eines \gls{dt} besser geeignet ist, wird in der anschließenden \nameref{ch:06-discussion} in \vref{ch:06-discussion} untersucht.

@@ -5,9 +5,9 @@ Aufbauend auf dem Baseline-Szenario werden in diesem Abschnitt die Auswirkungen 
 
 \subsection{Payload-Größe}
 
-\autoref{fig:05-02-payload-latency} zeigt den Einfluss der Payload-Größe auf die \gls{latenz}. Betrachtet werden Payload-Größen von \SI{128}{\byte}, \SI{20}{\kilo\byte} und \SI{1}{\mega\byte}, die logarithmisch auf der X-Achse aufgetragen sind. Während ein Payload von \SI{20}{\kilo\byte} nur geringe Auswirkungen auf beide Protokolle hat, führt ein Payload von \SI{1}{\mega\byte} zu einem deutlichen Anstieg der \gls{latenz}. Die Median-\gls{latenz} von NATS liegt in diesem Szenario etwa \SI{15,5}{\%} unter der von MQTT. NATS weist einen etwas schwächeren Anstieg der \gls{latenz} auf als MQTT.
+\vref{fig:05-02-payload-latency} zeigt den Einfluss der Payload-Größe auf die \gls{latenz}. Betrachtet werden Payload-Größen von \SI{128}{\byte}, \SI{20}{\kilo\byte} und \SI{1}{\mega\byte}, die logarithmisch auf der X-Achse aufgetragen sind. Während ein Payload von \SI{20}{\kilo\byte} nur geringe Auswirkungen auf beide Protokolle hat, führt ein Payload von \SI{1}{\mega\byte} zu einem deutlichen Anstieg der \gls{latenz}. Die Median-\gls{latenz} von NATS liegt in diesem Szenario etwa \SI{15,5}{\%} unter der von MQTT. NATS weist einen etwas schwächeren Anstieg der \gls{latenz} auf als MQTT.
 
-Der Verlauf des \gls{jitter}s ist in \autoref{fig:05-02-payload-jitter} dargestellt. Es ist erkennbar, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT mit steigender Payload-Größe bis \SI{20}{\kilo\byte} abnimmt. Bei NATS sind keine signifikanten Veränderungen zu beobachten. Bei einem Payload von \SI{1}{\mega\byte} steigt der \gls{jitter} bei beiden Protokollen geringfügig an. Bei einer Payload-Größe von \SI{1}{\mega\byte} ist der \gls{jitter} der NATS-Kommunikation etwa \SI{30,2}{\%} niedriger.
+Der Verlauf des \gls{jitter}s ist in \vref{fig:05-02-payload-jitter} dargestellt. Es ist erkennbar, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT mit steigender Payload-Größe bis \SI{20}{\kilo\byte} abnimmt. Bei NATS sind keine signifikanten Veränderungen zu beobachten. Bei einem Payload von \SI{1}{\mega\byte} steigt der \gls{jitter} bei beiden Protokollen geringfügig an. Bei einer Payload-Größe von \SI{1}{\mega\byte} ist der \gls{jitter} der NATS-Kommunikation etwa \SI{30,2}{\%} niedriger.
 
 \begin{figure}[H]
     \centering
@@ -26,7 +26,7 @@ Der Verlauf des \gls{jitter}s ist in \autoref{fig:05-02-payload-jitter} dargeste
     \end{minipage}
 \end{figure}
 
-Der Einfluss der Payload-Größe auf den Ressourcenbedarf der Broker-\gls{container} ist in \autoref{fig:05-02-payload-resources-broker-cpu} dargestellt. Während der NATS-Broker im Baseline-Szenario und bei einem Payload von \SI{20}{\kilo\byte} eine höhere CPU-Auslastung aufweist, liegt die Auslastung des MQTT-Brokers bei einem Payload von \SI{1}{\mega\byte} erkennbar über der des NATS-Brokers. In diesem Szenario ist die CPU-Auslastung des NATS-Brokers etwa \SI{21,8}{\%} geringer.
+Der Einfluss der Payload-Größe auf den Ressourcenbedarf der Broker-\gls{container} ist in \vref{fig:05-02-payload-resources-broker-cpu} dargestellt. Während der NATS-Broker im Baseline-Szenario und bei einem Payload von \SI{20}{\kilo\byte} eine höhere CPU-Auslastung aufweist, liegt die Auslastung des MQTT-Brokers bei einem Payload von \SI{1}{\mega\byte} erkennbar über der des NATS-Brokers. In diesem Szenario ist die CPU-Auslastung des NATS-Brokers etwa \SI{21,8}{\%} geringer.
 
 \begin{figure}[H]
     \centering
@@ -35,7 +35,7 @@ Der Einfluss der Payload-Größe auf den Ressourcenbedarf der Broker-\gls{contai
     \label{fig:05-02-payload-resources-broker-cpu}
 \end{figure}
 
-Die CPU-Auslastung der Publisher ist in \autoref{fig:05-02-payload-resources-publisher-cpu} dargestellt. Mit steigender Payload-Größe nimmt die Auslastung bei beiden Protokollen deutlich zu. Bei einem Payload von \SI{1}{\mega\byte} liegt die Median-Auslastung sowohl bei MQTT als auch bei NATS bei etwa \SI{55}{\%}. Der Subscriber ist weniger stark von dem steigenden Payload betroffen (s. \autoref{fig:05-02-payload-resources-subscriber-cpu}). Während sich die Auslastung des NATS-Publishers dem von MQTT annähert, liegt die CPU-Auslastung des MQTT-Subscribers bei einem Payload von \SI{1}{\mega\byte} etwa um \SI{26,3}{\%} höher.
+Die CPU-Auslastung der Publisher ist in \vref{fig:05-02-payload-resources-publisher-cpu} dargestellt. Mit steigender Payload-Größe nimmt die Auslastung bei beiden Protokollen deutlich zu. Bei einem Payload von \SI{1}{\mega\byte} liegt die Median-Auslastung sowohl bei MQTT als auch bei NATS bei etwa \SI{55}{\%}. Der Subscriber ist weniger stark von dem steigenden Payload betroffen (s. \vref{fig:05-02-payload-resources-subscriber-cpu}). Während sich die Auslastung des NATS-Publishers dem von MQTT annähert, liegt die CPU-Auslastung des MQTT-Subscribers bei einem Payload von \SI{1}{\mega\byte} etwa um \SI{26,3}{\%} höher.
 
 \begin{figure}[H]
     \centering
@@ -63,9 +63,9 @@ Die Ergebnisse zeigen, dass große Payloads zu einem deutlich erkennbaren Anstie
 
 \subsection{Nachrichtenfrequenz}
 
-\autoref{fig:05-02-frequency-latency} zeigt den Zusammenhang zwischen Nachrichtenfrequenz und \gls{latenz}. Während die \gls{latenz} der MQTT-Kommunikation bei \SI{2}{\kilo\hertz} und \SI{5}{\kilo\hertz} deutlich ansteigt, bleibt die Median-\gls{latenz} von NATS über alle betrachteten Frequenzen hinweg vergleichsweise stabil. Bei \SI{5}{\kilo\hertz} liegt die Median-\gls{latenz} von NATS etwa \SI{78,7}{\%} unter der von MQTT.
+\vref{fig:05-02-frequency-latency} zeigt den Zusammenhang zwischen Nachrichtenfrequenz und \gls{latenz}. Während die \gls{latenz} der MQTT-Kommunikation bei \SI{2}{\kilo\hertz} und \SI{5}{\kilo\hertz} deutlich ansteigt, bleibt die Median-\gls{latenz} von NATS über alle betrachteten Frequenzen hinweg vergleichsweise stabil. Bei \SI{5}{\kilo\hertz} liegt die Median-\gls{latenz} von NATS etwa \SI{78,7}{\%} unter der von MQTT.
 
-Der Einfluss der Nachrichtenfrequenz auf den \gls{jitter} ist in \autoref{fig:05-02-frequency-jitter} dargestellt. Wo der \gls{jitter} bei NATS von etwa \SI{0,119}{\ms} im Baseline-Szenario auf rund \SI{0,406}{\ms} bei \SI{5}{\kilo\hertz} ansteigt, erreicht der \gls{jitter} bei MQTT Werte von etwa \SI{20,5}{\ms}. Damit wirkt sich eine hohe Nachrichtenfrequenz insbesondere auf die Stabilität der MQTT-Kommunikation aus.
+Der Einfluss der Nachrichtenfrequenz auf den \gls{jitter} ist in \vref{fig:05-02-frequency-jitter} dargestellt. Wo der \gls{jitter} bei NATS von etwa \SI{0,119}{\ms} im Baseline-Szenario auf rund \SI{0,406}{\ms} bei \SI{5}{\kilo\hertz} ansteigt, erreicht der \gls{jitter} bei MQTT Werte von etwa \SI{20,5}{\ms}. Damit wirkt sich eine hohe Nachrichtenfrequenz insbesondere auf die Stabilität der MQTT-Kommunikation aus.
 
 \begin{figure}[H]
     \centering
@@ -84,7 +84,7 @@ Der Einfluss der Nachrichtenfrequenz auf den \gls{jitter} ist in \autoref{fig:05
     \end{minipage}
 \end{figure}
 
-Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-frequency-resources-broker-cpu} dargestellt. Mit steigender Nachrichtenfrequenz nimmt die Auslastung bei beiden Protokollen zu. Über alle betrachteten Frequenzen hinweg weist der NATS-Broker eine höhere CPU-Auslastung auf als Mosquitto. Bei einer Frequenz von \SI{5}{\kilo\hertz} liegt die Auslastung des MQTT-Brokers etwa \SI{31,1}{\%} unter der des NATS-Brokers.
+Die CPU-Auslastung der Broker ist in \vref{fig:05-02-frequency-resources-broker-cpu} dargestellt. Mit steigender Nachrichtenfrequenz nimmt die Auslastung bei beiden Protokollen zu. Über alle betrachteten Frequenzen hinweg weist der NATS-Broker eine höhere CPU-Auslastung auf als Mosquitto. Bei einer Frequenz von \SI{5}{\kilo\hertz} liegt die Auslastung des MQTT-Brokers etwa \SI{31,1}{\%} unter der des NATS-Brokers.
 
 \begin{figure}[H]
     \centering
@@ -93,7 +93,7 @@ Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-frequency-resources-brok
     \label{fig:05-02-frequency-resources-broker-cpu}
 \end{figure}
 
-Die CPU-Auslastung der Publisher ist in \autoref{fig:05-02-frequency-resources-publisher-cpu} abgebildet. Bei höherer Frequenz steigt der Ressourcenbedarf deutlich an. Die Subscriber weisen einen nahezu identischen Verlauf auf. Ledigliche die absolute Auslastung der Subscriber ist stets minimal unter der der Publisher. Darüber hinaus ist die CPU-Auslastung der NATS-Clients durchgehend geringer. Bei \SI{5}{\kilo\hertz} liegt die Auslastung sowohl des Publishers als auch des Subscribers bei NATS um jeweils mehr als \SI{65}{\%} unter der der MQTT-Clients. 
+Die CPU-Auslastung der Publisher ist in \vref{fig:05-02-frequency-resources-publisher-cpu} abgebildet. Bei höherer Frequenz steigt der Ressourcenbedarf deutlich an. Die Subscriber weisen einen nahezu identischen Verlauf auf. Ledigliche die absolute Auslastung der Subscriber ist stets minimal unter der der Publisher. Darüber hinaus ist die CPU-Auslastung der NATS-Clients durchgehend geringer. Bei \SI{5}{\kilo\hertz} liegt die Auslastung sowohl des Publishers als auch des Subscribers bei NATS um jeweils mehr als \SI{65}{\%} unter der der MQTT-Clients.
 
 \begin{figure}[H]
     \centering
@@ -112,7 +112,7 @@ Die CPU-Auslastung der Publisher ist in \autoref{fig:05-02-frequency-resources-p
     \end{minipage}
 \end{figure}
 
-Die Szenarien mit variierender Nachrichtenfrequenz sind die einzigen, in denen signifikante Anstiege der RAM-Auslastung erkennbar sind. Dargestellt wurde die Auslastung der Publisher in \autoref{fig:05-02-frequency-resources-publisher-ram}. Dabei ist der Anstieg und die absoluten Werte über alle Frequenzen hinweg identisch. Auch die Subscriber weisen identische Anstiege auf. Die Auslastung bei einer Frequenz von \SI{5}{\kilo\hertz} beträgt dort jedoch lediglich knapp über \SI{0,5}{\%}. 
+Die Szenarien mit variierender Nachrichtenfrequenz sind die einzigen, in denen signifikante Anstiege der RAM-Auslastung erkennbar sind. Dargestellt wurde die Auslastung der Publisher in \vref{fig:05-02-frequency-resources-publisher-ram}. Dabei ist der Anstieg und die absoluten Werte über alle Frequenzen hinweg identisch. Auch die Subscriber weisen identische Anstiege auf. Die Auslastung bei einer Frequenz von \SI{5}{\kilo\hertz} beträgt dort jedoch lediglich knapp über \SI{0,5}{\%}. 
 
 Auch bei hohen Nachrichtenfrequenzen wird der konfigurierte \gls{durchsatz} erreicht. In keinem der betrachteten Szenarien tritt \gls{paketverlust} auf.
 
@@ -122,7 +122,7 @@ Eine steigende Nachrichtenfrequenz führt insbesondere bei MQTT zu einem starken
 
 \subsection{Skalierung der Anzahl Clients}
 
-\autoref{fig:05-02-scale-latency} und \autoref{fig:05-02-scale-jitter} zeigen die Median-\gls{latenz} und den \gls{jitter} in Abhängigkeit der durchgeführten Szenarien. Je nach Szenario sind dabei zehn Publisher, zehn Subscriber beziehungsweise jeweils zehn Clients an der Kommunikation beteiligt. Während MQTT bereits bei einer steigenden Anzahl von Publishern einen deutlichen Anstieg der \gls{latenz} aufweist, verstärkt sich dieser Effekt bei gleichzeitiger Skalierung von Publishern und Subscribern weiter. Parallel dazu steigt auch der \gls{jitter} deutlich an. Die NATS-Kommunikation zeigt über alle Szenarien hinweg deutlich stabilere Werte. Lediglich im Szenario mit zehn Publishern und zehn Subscribern steigt der \gls{jitter} merklich von \SI{0,119}{\ms} auf \SI{0,312}{\ms}. In diesem Szenario ist die Median-\gls{latenz} bei NATS etwa \SI{87,3}{\%} und der \gls{jitter} etwa \SI{80,3}{\%} geringer als bei MQTT.
+\vref{fig:05-02-scale-latency,fig:05-02-scale-jitter} zeigen die Median-\gls{latenz} und den \gls{jitter} in Abhängigkeit der durchgeführten Szenarien. Je nach Szenario sind dabei zehn Publisher, zehn Subscriber beziehungsweise jeweils zehn Clients an der Kommunikation beteiligt. Während MQTT bereits bei einer steigenden Anzahl von Publishern einen deutlichen Anstieg der \gls{latenz} aufweist, verstärkt sich dieser Effekt bei gleichzeitiger Skalierung von Publishern und Subscribern weiter. Parallel dazu steigt auch der \gls{jitter} deutlich an. Die NATS-Kommunikation zeigt über alle Szenarien hinweg deutlich stabilere Werte. Lediglich im Szenario mit zehn Publishern und zehn Subscribern steigt der \gls{jitter} merklich von \SI{0,119}{\ms} auf \SI{0,312}{\ms}. In diesem Szenario ist die Median-\gls{latenz} bei NATS etwa \SI{87,3}{\%} und der \gls{jitter} etwa \SI{80,3}{\%} geringer als bei MQTT.
 
 \begin{figure}[H]
     \centering
@@ -141,7 +141,7 @@ Eine steigende Nachrichtenfrequenz führt insbesondere bei MQTT zu einem starken
     \end{minipage}
 \end{figure}
 
-Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-scale-resources-broker-cpu} dargestellt. Mit steigender Anzahl an Publishern und Subscribern nimmt die Auslastung bei beiden Protokollen zu. Während im Szenario \texttt{06\_scale\_sub} nur geringe Veränderungen auftreten, steigt die Median-Auslastung im Szenario \texttt{07\_scale\_both} bei MQTT um etwa \SI{345}{\%} und bei NATS um etwa \SI{328}{\%}. Im Szenario mit jeweils zehn Publishern sowie zehn Subscribern liegt die Auslastung des MQTT-Brokers etwa \SI{60,7}{\%} unter der des NATS-Brokers.
+Die CPU-Auslastung der Broker ist in \vref{fig:05-02-scale-resources-broker-cpu} dargestellt. Mit steigender Anzahl an Publishern und Subscribern nimmt die Auslastung bei beiden Protokollen zu. Während im Szenario \texttt{06\_scale\_sub} nur geringe Veränderungen auftreten, steigt die Median-Auslastung im Szenario \texttt{07\_scale\_both} bei MQTT um etwa \SI{345}{\%} und bei NATS um etwa \SI{328}{\%}. Im Szenario mit jeweils zehn Publishern sowie zehn Subscribern liegt die Auslastung des MQTT-Brokers etwa \SI{60,7}{\%} unter der des NATS-Brokers.
 
 \begin{figure}[H]
     \centering
@@ -150,7 +150,7 @@ Die CPU-Auslastung der Broker ist in \autoref{fig:05-02-scale-resources-broker-c
     \label{fig:05-02-scale-resources-broker-cpu}
 \end{figure}
 
-Die CPU-Auslastung der Publisher und Subscriber ist in \autoref{fig:05-02-scale-resources-publisher-cpu} und \autoref{fig:05-02-scale-resources-subscriber-cpu} dargestellt. Eine steigende Anzahl von Publishern führt bei beiden Protokollen zu einem minimalen Anstieg der Publisher-Auslastung. Die Anzahl der Subscriber hat nahezu keinen Einfluss auf die Publisher. Über alle betrachteten Szenarien hinweg liegt die CPU-Auslastung der NATS-Publisher etwa \SI{50}{\%} unter der der MQTT-Publisher.
+Die CPU-Auslastung der Publisher und Subscriber ist in \vref{fig:05-02-scale-resources-publisher-cpu,fig:05-02-scale-resources-subscriber-cpu} dargestellt. Eine steigende Anzahl von Publishern führt bei beiden Protokollen zu einem minimalen Anstieg der Publisher-Auslastung. Die Anzahl der Subscriber hat nahezu keinen Einfluss auf die Publisher. Über alle betrachteten Szenarien hinweg liegt die CPU-Auslastung der NATS-Publisher etwa \SI{50}{\%} unter der der MQTT-Publisher.
 
 Die Last der Subscriber ist insbesondere abhängig von der Nachrichtenfrequenz. Entsprechend ist bei der Verwendung von zehn Publishern ein starker Anstieg der Auslastung für sowohl MQTT als auch NATS erkennbar. Wie auch bei den Publishern hat eine insgesamt höhere Anzahl an Client-Verbindungen zusätzliche Auswirkung auf die Auslastung.
 
@@ -180,7 +180,7 @@ Die Skalierung der Anzahl an Publishern und Subscribern wirkt sich besonders bei
 \subsection{Zuverlässigkeit}
 \label{subsec:05-02-04-reliability}
 
-In diesem Abschnitt wird der Einfluss von Zuverlässigkeitsmechanismen auf die Kommunikation betrachtet. Bei MQTT werden Retain-Nachrichten mit \gls{qos}~2 versendet, während bei NATS ein Nachrichtenstream verwendet wird. Wie in \autoref{fig:05-02-reliability-latency} dargestellt, steigt die Latenz bei MQTT im Vergleich zum Baseline-Szenario um etwa \SI{82,3}{\%}. Bei NATS erhöht sich die Latenz um etwa \SI{34}{\%}. Die Änderung des \gls{jitter}s ist in \autoref{fig:05-02-reliability-jitter} zu sehen. Ähnlich zu den Payload-Szenarien tritt der hohe \gls{jitter} lediglich im Baseline-Szenario auf. Für die Verwendung von Zuverlässigkeitsmechanismen ist der \gls{jitter} bei MQTT und NATS nahezu identisch.
+In diesem Abschnitt wird der Einfluss von Zuverlässigkeitsmechanismen auf die Kommunikation betrachtet. Bei MQTT werden Retain-Nachrichten mit \gls{qos}~2 versendet, während bei NATS ein Nachrichtenstream verwendet wird. Wie in \vref{fig:05-02-reliability-latency} dargestellt, steigt die Latenz bei MQTT im Vergleich zum Baseline-Szenario um etwa \SI{82,3}{\%}. Bei NATS erhöht sich die Latenz um etwa \SI{34}{\%}. Die Änderung des \gls{jitter}s ist in \vref{fig:05-02-reliability-jitter} zu sehen. Ähnlich zu den Payload-Szenarien tritt der hohe \gls{jitter} lediglich im Baseline-Szenario auf. Für die Verwendung von Zuverlässigkeitsmechanismen ist der \gls{jitter} bei MQTT und NATS nahezu identisch.
 
 \begin{figure}[H]
     \centering
@@ -199,7 +199,7 @@ In diesem Abschnitt wird der Einfluss von Zuverlässigkeitsmechanismen auf die K
     \end{minipage}
 \end{figure}
 
-Der Einfluss auf die CPU-Auslastung der Broker ist in \autoref{fig:05-02-reliability-resources-broker-cpu} dargestellt. Während die Auslastung des MQTT-Brokers nur moderat ansteigt, erhöht sich die CPU-Auslastung des NATS-Brokers um etwa \SI{157}{\%}. Die Auslastung des MQTT-Brokers liegt etwa \SI{63,3}{\%} unter der des NATS-Brokers.
+Der Einfluss auf die CPU-Auslastung der Broker ist in \vref{fig:05-02-reliability-resources-broker-cpu} dargestellt. Während die Auslastung des MQTT-Brokers nur moderat ansteigt, erhöht sich die CPU-Auslastung des NATS-Brokers um etwa \SI{157}{\%}. Die Auslastung des MQTT-Brokers liegt etwa \SI{63,3}{\%} unter der des NATS-Brokers.
 
 \begin{figure}[H]
     \centering
@@ -218,7 +218,7 @@ Der Einfluss auf die CPU-Auslastung der Broker ist in \autoref{fig:05-02-reliabi
     \end{minipage}
 \end{figure}
 
-In \autoref{fig:05-02-reliability-resources-publisher-cpu} ist die CPU-Auslastung der Publisher aufgetragen. Die Verwendung von Zuverlässigkeitsmechanismen erhöhrt die Last bei MQTT um etwa \SI{42,3}{\%} und bei NATS um rund \SI{92,0}{\%}. Trotz dessen ist die Auslastung des NATS-Publishers weiterhin geringer. Ein ähnliches Bild zeigt sich bei den Subscribern. Auch hier nimmt die Auslastung des NATS-Clients etwas stärker zu und nähert sich der des MQTT-Subscribers an.
+In \vref{fig:05-02-reliability-resources-publisher-cpu} ist die CPU-Auslastung der Publisher aufgetragen. Die Verwendung von Zuverlässigkeitsmechanismen erhöhrt die Last bei MQTT um etwa \SI{42,3}{\%} und bei NATS um rund \SI{92,0}{\%}. Trotz dessen ist die Auslastung des NATS-Publishers weiterhin geringer. Ein ähnliches Bild zeigt sich bei den Subscribern. Auch hier nimmt die Auslastung des NATS-Clients etwas stärker zu und nähert sich der des MQTT-Subscribers an.
 
 Der konfigurierte \gls{durchsatz} wird weiterhin erreicht. Es tritt kein \gls{paketverlust} auf.
 
@@ -229,7 +229,7 @@ Zuverlässigkeitsmechanismen erhöhen bei beiden Protokollen \gls{latenz} und Re
 \subsection{Sicherheit}
 \label{subsec:05-02-05-security}
 
-Zuletzt werden die Messwerte für das Szenario mit der Verwendung von \acrshort{tls} und Authentifizierung betrachtet. In \autoref{fig:05-02-security-latency} ist zu sehen, dass die Median-\gls{latenz} lediglich sehr geringfügig zunimmt. Bei MQTT ist ein leicht höherer Anstieg um etwa \SI{43,0}{\%} eingetreten. Bei NATS lediglich um rund \SI{20,0}{\%}. Beim \gls{jitter} konnten keine signifikanten Unterschiede zwischen Baseline- und Security-Szenario festgestellt werden.
+Zuletzt werden die Messwerte für das Szenario mit der Verwendung von \acrshort{tls} und Authentifizierung betrachtet. In \vref{fig:05-02-security-latency} ist zu sehen, dass die Median-\gls{latenz} lediglich sehr geringfügig zunimmt. Bei MQTT ist ein leicht höherer Anstieg um etwa \SI{43,0}{\%} eingetreten. Bei NATS lediglich um rund \SI{20,0}{\%}. Beim \gls{jitter} konnten keine signifikanten Unterschiede zwischen Baseline- und Security-Szenario festgestellt werden.
 
 \begin{figure}[H]
     \centering
@@ -238,7 +238,7 @@ Zuletzt werden die Messwerte für das Szenario mit der Verwendung von \acrshort{
     \label{fig:05-02-security-latency}
 \end{figure}
 
-In \autoref{fig:05-02-security-resources-broker-cpu} ist die CPU-Auslastung der Broker dargestellt. Während beim NATS-Broker nahezu keine Änderungen zu verzeichnen sind, verdoppelt sich die Last des MQTT-Brokers etwa. Trotz dessen ist die Auslastung des MQTT-Brokers geringfügig niedriger als die des NATS-Brokers. \autoref{fig:05-02-security-resources-publisher-cpu} stellt exemplarisch für die Clients die Auslastung der Publisher-\gls{container} dar. Sowohl MQTT als auch NATS weisen ähnliche Anstiege von etwa \SI{39,0}{\%} und \SI{54,4}{\%} auf. Auch im Szenario Security-Szenario ist die CPU-Auslastung des NATS-Publishers rund \SI{43,7}{\%} geringer. Ein sehr ähnliches Verhalten zeigt sich bei den Subscribern, wo die Auslastung des MQTT-Clients geringfügig stärker zunimmt und ebenfalls der NATS-Subscriber weiterhin eine geringere Last aufweist.
+In \vref{fig:05-02-security-resources-broker-cpu} ist die CPU-Auslastung der Broker dargestellt. Während beim NATS-Broker nahezu keine Änderungen zu verzeichnen sind, verdoppelt sich die Last des MQTT-Brokers etwa. Trotz dessen ist die Auslastung des MQTT-Brokers geringfügig niedriger als die des NATS-Brokers. \vref{fig:05-02-security-resources-publisher-cpu} stellt exemplarisch für die Clients die Auslastung der Publisher-\gls{container} dar. Sowohl MQTT als auch NATS weisen ähnliche Anstiege von etwa \SI{39,0}{\%} und \SI{54,4}{\%} auf. Auch im Szenario Security-Szenario ist die CPU-Auslastung des NATS-Publishers rund \SI{43,7}{\%} geringer. Ein sehr ähnliches Verhalten zeigt sich bei den Subscribern, wo die Auslastung des MQTT-Clients geringfügig stärker zunimmt und ebenfalls der NATS-Subscriber weiterhin eine geringere Last aufweist.
 
 \begin{figure}[H]
     \centering

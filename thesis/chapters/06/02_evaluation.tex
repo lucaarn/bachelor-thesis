@@ -1,11 +1,11 @@
 \section{Bewertung der Protokolle}
 \label{sec:06-02-evaluation}
 
-Aufbauend auf der Interpretation der Messergebnisse erfolgt in diesem Abschnitt die Bewertung der untersuchten Protokolle. Die Bewertung orientiert sich an den in \autoref{sec:03-03-hypotheses} formulierten Hypothesen, den \glspl{rq} dieser Arbeit sowie an den in \autoref{sec:03-01-realtime-communication} dargestellten Anforderungen an eine Echtzeit-Datenübertragung zwischen \gls{sdv} und \gls{dt}.
+Aufbauend auf der Interpretation der Messergebnisse erfolgt in diesem Abschnitt die Bewertung der untersuchten Protokolle. Die Bewertung orientiert sich an den in \vref{sec:03-03-hypotheses} formulierten Hypothesen, den \glspl{rq} dieser Arbeit sowie an den in \vref{sec:03-01-realtime-communication} dargestellten Anforderungen an eine Echtzeit-Datenübertragung zwischen \gls{sdv} und \gls{dt}.
 
 \subsection{Beantwortung der Forschungsfragen}
 
-In \autoref{sec:01-02-research-questions} wurden drei zentrale \glspl{rq} formuliert, die nachfolgend betrachtet werden. Anhand der Erkenntnisse dieser Arbeit erfolgt eine abschließende Beantwortung.
+In \vref{sec:01-02-research-questions} wurden drei zentrale \glspl{rq} formuliert, die nachfolgend betrachtet werden. Anhand der Erkenntnisse dieser Arbeit erfolgt eine abschließende Beantwortung.
 
 \vspace{1em}
 \begin{table}[H]
@@ -46,12 +46,12 @@ MQTT fügt sich wegen der weiten Verbreitung und einfachen Integrationsmöglichk
 
 \subsection{Überprüfung der Hypothesen}
 
-Die experimentellen Ergebnisse bestätigen die in \autoref{sec:03-03-hypotheses} aufgestellten Hypothesen. \autoref{fig:05-02-payload-latency} zeigt, dass der mit zunehmender Payload-Größe beobachtete Anstieg der \gls{latenz} bei MQTT stärker ausfällt als bei NATS (H0). Ebenso zeigt sich in \autoref{fig:05-02-frequency-latency}, dass NATS sowohl im Baseline-Szenario als auch bei steigender Nachrichtenfrequenz eine geringere mittlere \gls{latenz} aufweist (H1) und der \gls{jitter} bei MQTT (s. \autoref{fig:05-02-frequency-jitter}) stärker ansteigt (H2). Die bessere Skalierbarkeit von NATS bei wachsender Anzahl an Publishern und Subscribern wird vor allem hinsichtlich der \gls{latenz} durch \autoref{fig:05-02-scale-latency} gestützt (H3). In \autoref{subsec:05-02-04-reliability} ist zu sehen, dass Zuverlässigkeitsmechanismen einen erkennbaren Einfluss auf \gls{latenz} und Ressourcenverbrauch haben (H4). Die Verwendung von \acrshort{tls} und Authentifizierung (s. \autoref{subsec:05-02-05-security}) führt zu minimalen Anstiegen hinsichtlich \gls{latenz} und Ressourcenverbrauch, weshalb sich auch die relative Performance der Protokolle nicht signifikant unterscheidet (H5).
+Die experimentellen Ergebnisse bestätigen die in \vref{sec:03-03-hypotheses} aufgestellten Hypothesen. \vref{fig:05-02-payload-latency} zeigt, dass der mit zunehmender Payload-Größe beobachtete Anstieg der \gls{latenz} bei MQTT stärker ausfällt als bei NATS (H0). Ebenso zeigen die \vref{fig:05-02-frequency-latency,fig:05-02-frequency-jitter}, dass NATS sowohl im Baseline-Szenario als auch bei steigender Nachrichtenfrequenz eine geringere mittlere \gls{latenz} aufweist (H1) und der \gls{jitter} bei MQTT stärker ansteigt (H2). Die bessere Skalierbarkeit von NATS bei wachsender Anzahl an Publishern und Subscribern wird vor allem hinsichtlich der \gls{latenz} durch \vref{fig:05-02-scale-latency} gestützt (H3). In den \vref{fig:05-02-reliability-latency,fig:05-02-reliability-resources-broker-cpu,fig:05-02-reliability-resources-publisher-cpu} ist zu sehen, dass Zuverlässigkeitsmechanismen einen erkennbaren Einfluss auf \gls{latenz} und Ressourcenverbrauch haben (H4). Der Einfluss von \acrshort{tls} und Authentifizierung ist in den \vrefrange{fig:05-02-security-latency}{fig:05-02-security-resources-publisher-cpu} abgebildet. Sicherheitsmechanismen führen demnach lediglich zu minimalen Anstiegen hinsichtlich \gls{latenz} und Ressourcenverbrauch, weshalb sich auch die relative Performance der Protokolle nicht signifikant unterscheidet (H5).
 
 \subsection{Qualitative Bewertung der Protokolle}
 \label{subsec:06-02-03-qualitative}
 
-Neben den quantitativen Metriken wurden in \autoref{sec:03-02-metrics} auch qualitative Kriterien betrachtet, die für den praktischen Einsatz eines Kommunikationsprotokolls relevant sind. Dazu zählen insbesondere das verfügbare Ökosystem, der Konfigurations- und Wartungsaufwand sowie der Funktionsumfang der Protokolle.
+Neben den quantitativen Metriken wurden in \vref{sec:03-02-metrics} auch qualitative Kriterien betrachtet, die für den praktischen Einsatz eines Kommunikationsprotokolls relevant sind. Dazu zählen insbesondere das verfügbare Ökosystem, der Konfigurations- und Wartungsaufwand sowie der Funktionsumfang der Protokolle.
 
 \paragraph{Ökosystem} MQTT besitzt den Vorteil wesentlich ausgereifter und weiter verbreitet zu sein. Es handelt sich um einen etablierten \acrshort{iso}-Standard und ist in einer Vielzahl von \gls{iot}-Plattformen integriert. Darüber hinaus gibt es eine große Anzahl unterschiedlicher Broker- und Client-Implementierungen. Diese breite Verfügbarkeit erleichtert die Integration in bestehende Systeme und senkt mögliche Einstiegshürden.
 

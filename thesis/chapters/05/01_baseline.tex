@@ -5,7 +5,7 @@ Das Baseline-Szenario dient als Referenzpunkt für den Vergleich der beiden Prot
 
 \paragraph{\gls{latenz}}
 
-Der Boxplot in \autoref{fig:05-01-latency} zeigt die Verteilung der gemessenen \gls{latenz}en für beide Protokolle. Der schwarze Strich innerhalb der Box stellt die Median-\gls{latenz} dar. Die Begrenzung der Box stellt das untere und obere Quartil dar. Die Whisker umfassen alle Werte des 99\%-Quantils. Bereits im Baseline-Szenario sind Unterschiede erkennbar. Die Median-\gls{latenz} der Kommunikation über NATS liegt bei etwa \SI{0,250}{\ms} und ist damit rund \SI{26,3}{\%} geringer als bei MQTT. Darüber hinaus weist MQTT eine größere Streuung der \gls{latenz}werte auf. Dies zeigt sich insbesondere im \gls{jitter}, der als Standardabweichung der \gls{latenz} bei MQTT etwa \SI{0,874}{\ms} beträgt, während er bei NATS bei rund \SI{0,119}{\ms} liegt.
+Der Boxplot in \vref{fig:05-01-latency} zeigt die Verteilung der gemessenen \gls{latenz}en für beide Protokolle. Der schwarze Strich innerhalb der Box stellt die Median-\gls{latenz} dar. Die Begrenzung der Box stellt das untere und obere Quartil dar. Die Whisker umfassen alle Werte des 99\%-Quantils. Bereits im Baseline-Szenario sind Unterschiede erkennbar. Die Median-\gls{latenz} der Kommunikation über NATS liegt bei etwa \SI{0,250}{\ms} und ist damit rund \SI{26,3}{\%} geringer als bei MQTT. Darüber hinaus weist MQTT eine größere Streuung der \gls{latenz}werte auf. Dies zeigt sich insbesondere im \gls{jitter}, der als Standardabweichung der \gls{latenz} bei MQTT etwa \SI{0,874}{\ms} beträgt, während er bei NATS bei rund \SI{0,119}{\ms} liegt.
 
 \begin{figure}[H]
     \centering
@@ -24,7 +24,7 @@ Im Baseline-Szenario tritt bei beiden Protokollen kein \gls{paketverlust} auf. �
 
 \paragraph{Ressourcenbedarf}
 
-Die CPU- und RAM-Auslastung der beteiligten Komponenten ist in \autoref{fig:05-01-resources-cpu} und \autoref{fig:05-01-resources-ram} dargestellt. Dabei zeigt sich, dass der MQTT-Broker (Mosquitto) eine geringere Ressourcenauslastung aufweist als der NATS-Broker. Im Median liegt die CPU-Auslastung von Mosquitto etwa \SI{50,6}{\%} unter der des NATS-Brokers, die RAM-Auslastung sogar um etwa \SI{93,3}{\%} niedriger.
+Die CPU- und RAM-Auslastung der beteiligten Komponenten ist in \vref{fig:05-01-resources-cpu} und \vref{fig:05-01-resources-ram} dargestellt. Dabei zeigt sich, dass der MQTT-Broker (Mosquitto) eine geringere Ressourcenauslastung aufweist als der NATS-Broker. Im Median liegt die CPU-Auslastung von Mosquitto etwa \SI{50,6}{\%} unter der des NATS-Brokers, die RAM-Auslastung sogar um etwa \SI{93,3}{\%} niedriger.
 
 Demgegenüber weisen die NATS-Clients tendenziell eine geringere Auslastung auf als die MQTT-Clients. Die CPU-Auslastung des NATS-Publishers liegt im Median etwa \SI{50,1}{\%} unter der des MQTT-Publishers, während die RAM-Auslastung beider Publisher identisch ist. Die Subscriber beider Protokolle zeigen insgesamt eine vergleichbare Ressourcennutzung mit leicht geringeren Werten bei NATS. Insgesamt liegen sämtliche Auslastungswerte deutlich unterhalb einer moderaten Systemlast.
 

@@ -7,7 +7,7 @@ Das \gls{pubsub}-Paradigma erfüllt diese Anforderungen und hat sich daher insbe
 \subsection{Grundlegendes Kommunikationsparadigma}
 \label{subsec:02-03-01-paradigm}
 
-Wie in \autoref{fig:02-03-pubsub-pattern} dargestellt basiert das grundlegende Paradigma auf einer asynchronen Kommunikation zwischen drei Rollen: \textit{Publisher}, \textit{Subscriber} und einem vermittelnden \textit{Event Service} \cite{008:Eugster.2003} beziehungsweise \textit{Broker} \cite{010:Kul.2021}. Publisher erzeugen \textit{Events} und veröffentlichen diese beim Broker (\textit{Publish}). Subscriber formulieren ein Interesse an bestimmten Events (\textit{Subscribe}) und erhalten bei Eintreffen entsprechender Ereignisse eine \textit{Notification}. \cite{008:Eugster.2003}
+Wie in \vref{fig:02-03-pubsub-pattern} dargestellt basiert das grundlegende Paradigma auf einer asynchronen Kommunikation zwischen drei Rollen: \textit{Publisher}, \textit{Subscriber} und einem vermittelnden \textit{Event Service} \cite{008:Eugster.2003} beziehungsweise \textit{Broker} \cite{010:Kul.2021}. Publisher erzeugen \textit{Events} und veröffentlichen diese beim Broker (\textit{Publish}). Subscriber formulieren ein Interesse an bestimmten Events (\textit{Subscribe}) und erhalten bei Eintreffen entsprechender Ereignisse eine \textit{Notification}. \cite{008:Eugster.2003}
 
 \begin{figure}[H]
     \centering
@@ -53,4 +53,4 @@ Für die Realisierung eines \gls{dt} im Fahrzeugumfeld bietet das \gls{pubsub}-P
 
 Ein \gls{sdv} kann als Publisher agieren, indem der zentrale \gls{hpc} Sensordaten und Zustandsinformationen an den Broker übermittelt. Verschiedene Backend-Systeme können diese Informationen abonnieren und zur weiteren Verarbeitung nutzen. Ebenso können Befehle an das Fahrzeug zurückgesendet werden. Durch diese Eigenschaften dient das \gls{pubsub}-Paradigma als geeignete Grundlage für einen \textit{Edge Layer} zur Kommunikation zwischen physischem Fahrzeug und \gls{dt}.
 
-Die hier dargestellten Grundlagen zum \gls{pubsub}-Paradigma bilden die Basis für die Analyse konkreter \gls{pubsub}-Protokolle. Eine Betrachtung ausgewählter Protokolle erfolgt anschließend in \autoref{sec:02-04-protocols}. In sicherheitsrelevanten \gls{iiot}-Systemen werden besondere Anforderungen an die Kommunikation gestellt. Eine vollständige Ableitung der Anforderungen im Kontext von \glspl{dt} folgt in \autoref{ch:03-requirements}.
+Die hier dargestellten Grundlagen zum \gls{pubsub}-Paradigma bilden die Basis für die Analyse konkreter \gls{pubsub}-Protokolle. Die Betrachtung von MQTT und NATS erfolgt anschließend in \vref{sec:02-04-protocols}. In sicherheitsrelevanten \gls{iiot}-Systemen werden besondere Anforderungen an die Kommunikation gestellt. Eine vollständige Ableitung der Anforderungen im Kontext von \glspl{dt} folgt in \vref{ch:03-requirements}.

@@ -1,16 +1,16 @@
 \section{Bewertungsmetriken und Szenarien}
 \label{sec:03-02-metrics}
 
-Aufbauend auf den in \autoref{sec:03-01-realtime-communication} aufgestellten domänenspezfischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt}, wird hier der Bewertungsrahmen zur Evaluation der Protokolle aufgestellt. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \autoref{subsec:03-02-04-szenarios} werden die zuvor formulierten Anforderungen auf messbare Szenarien abgebildet, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
+Aufbauend auf den in \vref{sec:03-01-realtime-communication} aufgestellten domänenspezfischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt}, wird hier der Bewertungsrahmen zur Evaluation der Protokolle aufgestellt. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \vref{subsec:03-02-04-szenarios} werden die zuvor formulierten Anforderungen auf messbare Szenarien abgebildet, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
 
 \subsection{Quantitative Metriken}
 \label{subsec:03-02-01-quantitive}
 
-Die quantitativen Metriken dienen als Grundlage für die experimentelle Evaluation. Adressiert werden die in \autoref{subsec:03-01-02-communication-reqs} dargestellten \nameref{subsec:03-01-02-communication-reqs}.
+Die quantitativen Metriken dienen als Grundlage für die experimentelle Evaluation. Adressiert werden die in \vref{subsec:03-01-02-communication-reqs} dargestellten \nameref{subsec:03-01-02-communication-reqs}.
 
 \paragraph{\gls{latenz}}
 
-Die \gls{latenz} wird gemessen als Differenz zwischen dem Empfangszeitpunkt im Subscriber und dem Zeitstempel bei Versand des Publishers. Wie in \autoref{subsec:03-01-03-categorisation} beschrieben, sind die gemessen absoluten Werte nicht als realistische Latenzen zwischen \gls{sdv} und \gls{dt} zu betrachten, sondern dienen als relativer Vergleich der Protokolle und Konfigurationen.
+Die \gls{latenz} wird gemessen als Differenz zwischen dem Empfangszeitpunkt im Subscriber und dem Zeitstempel bei Versand des Publishers. Wie in \vref{subsec:03-01-03-categorisation} beschrieben, sind die gemessen absoluten Werte nicht als realistische Latenzen zwischen \gls{sdv} und \gls{dt} zu betrachten, sondern dienen als relativer Vergleich der Protokolle und Konfigurationen.
 
 \paragraph{\gls{jitter}}
 
@@ -67,7 +67,7 @@ Neben den quantitativen werden zusätzlich qualitative Metriken betrachtet, die 
     \item \textbf{Funktionsumfang:} Unterstützung von Persistenz, Zustellgarantie, Clustering und Sicherheitsfunktionen
 \end{itemize}
 
-Diese Kriterien fließen in die Einordnung der Protokolle ein und werden in \autoref{subsec:06-02-03-qualitative} betrachtet.
+Diese Kriterien fließen in die Einordnung der Protokolle ein und werden in \vref{subsec:06-02-03-qualitative} betrachtet.
 
 \subsection{Testszenarien}
 \label{subsec:03-02-04-szenarios}
@@ -88,7 +88,7 @@ Eine höhere Anzahl Clients verursacht auch einen größeren Broker-Traffic. Das
 
 \paragraph{Zuverlässigkeit}
 
-Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert dieses Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream kann mit einem\break Stream von Nachrichten arbeiten, wodurch Persistenz und eine Art \gls{qos} gewährleistet wird. MQTT unterstützt konkrete \gls{qos}-Level und bietet Retain für Persistenz der zuletzt eingetroffenen Nachricht. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen. In \autoref{tab:03-02-szenarios} bezeichnet \glqq Minimum\grqq{} die Verwendung von NATS ohne einen Nachrichtenstream und bei MQTT \gls{qos}~0 sowie keine Retain-Nachrichten. In den Szenarien mit Zuverlässigkeit \glqq Maximum\grqq{} werden bei MQTT Retain-Nachrichten mit \gls{qos}~2 und bei NATS ein Stream inklusive Deduplizierung von Nachrichten und doppelten Acknowledgements verwendet.
+Wie in \vref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert dieses Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream kann mit einem Stream von Nachrichten arbeiten, wodurch Persistenz und eine Art \gls{qos} gewährleistet wird. MQTT unterstützt konkrete \gls{qos}-Level und die Retain-Flag für die Persistenz der zuletzt eingetroffenen Nachricht. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen. In \vref{tab:03-02-szenarios} bezeichnet \glqq Minimum\grqq{} die Verwendung von NATS ohne einen Nachrichtenstream und bei MQTT \gls{qos}~0 sowie keine Retain-Nachrichten. In den Szenarien mit Zuverlässigkeit \glqq Maximum\grqq{} werden bei MQTT Retain-Nachrichten mit \gls{qos}~2 und bei NATS ein Stream inklusive Deduplizierung von Nachrichten und doppelten Acknowledgements verwendet.
 
 \paragraph{Sicherheit}
 
@@ -100,7 +100,7 @@ Verschlüsselung und Authentifizierung sind essenziell für die Sicherheit der K
 
 \paragraph{Finale Testszenarien}
 
-\autoref{tab:03-02-szenarios} fasst alle in der Arbeit betrachteten \nameref{tab:03-02-szenarios} und deren variierende \nameref{subsec:03-02-02-parameters} zusammen. Zellen, die nicht mit einem Wert gefüllt sind, entsprechen dem Wert des Baseline-Szenarios. Anhand dieser Szenarien lässt sich der Einfluss der Parameter auf die Kommunikation isoliert betrachten.
+\vref{tab:03-02-szenarios} fasst alle in der Arbeit betrachteten \nameref{tab:03-02-szenarios} und deren variierende \nameref{subsec:03-02-02-parameters} zusammen. Zellen, die nicht mit einem Wert gefüllt sind, entsprechen dem Wert des Baseline-Szenarios. Anhand dieser Szenarien lässt sich der Einfluss der Parameter auf die Kommunikation isoliert betrachten.
 
 \begin{table}[H]
     \centering
