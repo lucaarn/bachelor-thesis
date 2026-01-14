@@ -7,7 +7,7 @@ Das \gls{pubsub}-Paradigma erfüllt diese Anforderungen und hat sich daher insbe
 \subsection{Grundlegendes Kommunikationsparadigma}
 \label{subsec:02-03-01-paradigm}
 
-Wie in \vref{fig:02-03-pubsub-pattern} dargestellt basiert das grundlegende Paradigma auf einer asynchronen Kommunikation zwischen drei Rollen: \textit{Publisher}, \textit{Subscriber} und einem vermittelnden \textit{Event Service} \cite{008:Eugster.2003} beziehungsweise \textit{Broker} \cite{010:Kul.2021}. Publisher erzeugen \textit{Events} und veröffentlichen diese beim Broker (\textit{Publish}). Subscriber formulieren ein Interesse an bestimmten Events (\textit{Subscribe}) und erhalten bei Eintreffen entsprechender Ereignisse eine \textit{Notification}. \cite{008:Eugster.2003}
+Wie in \vref{fig:02-03-pubsub-pattern} dargestellt basiert das grundlegende Paradigma auf einer asynchronen Kommunikation zwischen drei Rollen: \textit{Publisher}, \textit{Subscriber} und einem vermittelnden \textit{Event Service} \cite{008:Eugster.2003} beziehungsweise \textit{Broker} \cite{010:Kul.2021}. Publisher erzeugen \textit{Events} und veröffentlichen diese beim Broker (\textit{Publish}). Subscriber formulieren ein Interesse an bestimmten Events (\textit{Subscribe}) und erhalten bei Eintreffen entsprechender Ereignisse eine \textit{Notification}. \cite{008:Eugster.2003} Teilnehmende Clients sind dabei nicht auf eine Funktionalität beschränkt. Sie können selber Subscriber sein und zugleich ebenfalls Events veröffentlichen.
 
 \begin{figure}[H]
     \centering
@@ -16,7 +16,7 @@ Wie in \vref{fig:02-03-pubsub-pattern} dargestellt basiert das grundlegende Para
     \label{fig:02-03-pubsub-pattern}
 \end{figure}
 
-Eine \gls{pubsub}-Architektur entkopplet die Clients in drei Dimensionen \cite{008:Eugster.2003}:
+Eine \gls{pubsub}-Architektur entkoppelt die Clients in drei Dimensionen \cite{008:Eugster.2003}:
 
 \begin{enumerate}
     \item \textbf{Räumliche Entkopplung:} Publisher und Subscriber müssen einander nicht kennen. Die Kommunikation erfolgt ausschließlich über den Broker, ohne explizite Referenzen zwischen den Teilnehmern.
@@ -24,15 +24,12 @@ Eine \gls{pubsub}-Architektur entkopplet die Clients in drei Dimensionen \cite{0
     \item \textbf{Synchronisationsentkopplung:} Die Veröffentlichung und Zustellung von Events blockiert keine Prozesse des Clients. Die Ereignisverarbeitung erfolgt typischerweise asynchron.
 \end{enumerate}
 
-\todo{Vereinbarkeit mit Echtzeit?}
-
-Durch diese Eigenschaften eignet sich \gls{pubsub} besonders für verteilte und dynamische Systeme, in denen eine geringe Kopplung zwischen den Teilnehmern erforderlich ist.
+Durch diese Eigenschaften eignet sich die \gls{pubsub}-Kommunikation besonders für verteilte und dynamische Systeme, in denen eine geringe Kopplung zwischen den Teilnehmern erforderlich ist.
 
 \subsection{Variationen der Kommunikation}
 \label{subsec:02-03-02-variants}
 
 Mehrere Varianten des \gls{pubsub}-Paradigmas unterscheiden sich hinsichtlich der Art, wie Subscriber ihr Interesse an Events ausdrücken \cite{008:Eugster.2003}:
-\todo{Grafik}
 
 \paragraph{Topic-basiert}
 
