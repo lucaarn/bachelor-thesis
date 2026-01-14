@@ -24,7 +24,7 @@ Im Baseline-Szenario tritt bei beiden Protokollen kein \gls{paketverlust} auf. �
 
 \paragraph{Ressourcenbedarf}
 
-Die CPU- und RAM-Auslastung der beteiligten Komponenten ist in \vref{fig:05-01-resources-cpu} und \vref{fig:05-01-resources-ram} dargestellt. Dabei zeigt sich, dass der MQTT-Broker (Mosquitto) eine geringere Ressourcenauslastung aufweist als der NATS-Broker. Im Median liegt die CPU-Auslastung von Mosquitto etwa \SI{50,6}{\%} unter der des NATS-Brokers, die RAM-Auslastung sogar um etwa \SI{93,3}{\%} niedriger.
+Die CPU- und RAM-Auslastung der beteiligten Komponenten ist in \vref{fig:05-01-resources-cpu,fig:05-01-resources-ram} dargestellt. Dabei zeigt sich, dass der MQTT-Broker (Mosquitto) eine geringere Ressourcenauslastung aufweist als der NATS-Broker. Im Median liegt die CPU-Auslastung von Mosquitto etwa \SI{50,6}{\%} unter der des NATS-Brokers, die RAM-Auslastung sogar um etwa \SI{93,3}{\%} niedriger.
 
 Demgegenüber weisen die NATS-Clients tendenziell eine geringere Auslastung auf als die MQTT-Clients. Die CPU-Auslastung des NATS-Publishers liegt im Median etwa \SI{50,1}{\%} unter der des MQTT-Publishers, während die RAM-Auslastung beider Publisher identisch ist. Die Subscriber beider Protokolle zeigen insgesamt eine vergleichbare Ressourcennutzung mit leicht geringeren Werten bei NATS. Insgesamt liegen sämtliche Auslastungswerte deutlich unterhalb einer moderaten Systemlast.
 
