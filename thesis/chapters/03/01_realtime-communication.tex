@@ -1,12 +1,12 @@
 \section{Echtzeitkommunikation im Bereich Automotive-Digital Twin}
 \label{sec:03-01-realtime-communication}
 
-Anhand der in \vref{ch:02-fundamentals} dargestellten Grundlagen lassen sich Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt} ableiten. Im Folgenden wird noch einmal aufgezeigt, welche \nameref{subsec:03-01-01-data} an den \gls{dt} übertragen werden. Anschließend werden die \nameref{subsec:03-01-02-communication-reqs} definiert, worauf abschließend eine \nameref{subsec:03-01-03-categorisation} im Kontext dieser Arbeit erfolgt.
+Anhand der in \autoref{ch:02-fundamentals} dargestellten Grundlagen lassen sich Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt} ableiten. Im Folgenden wird noch einmal aufgezeigt, welche \nameref{subsec:03-01-01-data} an den \gls{dt} übertragen werden. Anschließend werden die \nameref{subsec:03-01-02-communication-reqs} definiert, worauf abschließend eine \nameref{subsec:03-01-03-categorisation} im Kontext dieser Arbeit erfolgt.
 
 \subsection{Daten eines SDV}
 \label{subsec:03-01-01-data}
 
-Ein \gls{sdv} generiert während des Betriebs viele unterschiedliche Daten, die an einen \gls{dt} übertragen werden können. Dabei handelt es sich, wie in \vref{para:02-02-02-01-mdt-framework} bereits aufgezeigt, vor allem um Ortungs-, Sensor- und Fahrzeugbusdaten oder um Steuerungsdaten vom \gls{dt} zum Fahrzeug. Diese Daten unterscheiden sich je nach Einsatzzweck im \gls{dt} und weisen entsprechend auch eine unterschiedliche Zeitkritikalität auf. Beispielsweise sind Daten für das \gls{fas} oder zur Steuerung des Fahrzeugs wesentlich zeitkritischer als einfache Logging- und Diagnosedaten. Darüber hinaus werden womöglich kritische Sensor- und Steuerungsdaten mit einer höheren Frequenz und in kleineren Paketen versendet, wobei Diagnosedaten auch gebündelt in größeren Paketen bereitgestellt werden können.
+Ein \gls{sdv} generiert während des Betriebs viele unterschiedliche Daten, die an einen \gls{dt} übertragen werden können. Dabei handelt es sich, wie in \autoref{para:02-02-02-01-mdt-framework} bereits aufgezeigt, vor allem um Ortungs-, Sensor- und Fahrzeugbusdaten oder um Steuerungsdaten vom \gls{dt} zum Fahrzeug. Diese Daten unterscheiden sich je nach Einsatzzweck im \gls{dt} und weisen entsprechend auch eine unterschiedliche Zeitkritikalität auf. Beispielsweise sind Daten für das \gls{fas} oder zur Steuerung des Fahrzeugs wesentlich zeitkritischer als einfache Logging- und Diagnosedaten. Darüber hinaus werden womöglich kritische Sensor- und Steuerungsdaten mit einer höheren Frequenz und in kleineren Paketen versendet, wobei Diagnosedaten auch gebündelt in größeren Paketen bereitgestellt werden können.
 
 \subsection{Anforderungen an die Kommunikation}
 \label{subsec:03-01-02-communication-reqs}

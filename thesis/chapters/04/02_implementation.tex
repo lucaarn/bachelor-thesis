@@ -1,11 +1,11 @@
 \section{Implementierung der Testumgebung}
 \label{sec:04-02-implementation}
 
-Dieses Kapitel beschreibt die konkrete Implementierung der in \vref{sec:04-01-architecture} vorgestellten \nameref{sec:04-01-architecture}. Der Fokus liegt dabei auf den Komponenten und Mechanismen, die unmittelbar an der \gls{pubsub}-Kommunikation beteiligt sind. Ziel ist es, die protokollunabhängige Grundstruktur sowie die protokollspezifischen Erweiterungen für MQTT und NATS nachvollziehbar darzustellen. Die Beschreibung der Implementierung konzentriert sich bewusst auf die Komponenten, die direkten Einfluss auf die \gls{pubsub}-Kommunikation haben. Services wie für die Metadaten oder das Ressourcen-Monitoring werden funktional eingesetzt, jedoch nicht im Detail erklärt.
+Dieses Kapitel beschreibt die konkrete Implementierung der in \autoref{sec:04-01-architecture} vorgestellten \nameref{sec:04-01-architecture}. Der Fokus liegt dabei auf den Komponenten und Mechanismen, die unmittelbar an der \gls{pubsub}-Kommunikation beteiligt sind. Ziel ist es, die protokollunabhängige Grundstruktur sowie die protokollspezifischen Erweiterungen für MQTT und NATS nachvollziehbar darzustellen. Die Beschreibung der Implementierung konzentriert sich bewusst auf die Komponenten, die direkten Einfluss auf die \gls{pubsub}-Kommunikation haben. Services wie für die Metadaten oder das Ressourcen-Monitoring werden funktional eingesetzt, jedoch nicht im Detail erklärt.
 
 \subsection{Technologie-Stack und Werkzeuge}
 
-\vref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \vref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung und der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen.
+\vref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung und der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen.
 
 \vspace{1em}
 \begin{table}[H]
@@ -140,7 +140,7 @@ Die MQTT-Clients basieren auf der Bibliothek \texttt{aiomqtt}, welche mit einem 
 
 \subsection{NATS-Implementierung}
 
-Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} umgesetzt, die eine native \texttt{asyncio}-basierte Implementierung bereitstellt. Subscriber registrieren sich für ein Subject und übergeben eine Callback-Funktion, die bei Eintreffen einer Nachricht aufgerufen wird. Falls im Szenario ein Nachrichtenstream verwendet werden soll, muss dieser zuerst angelegt werden. Der erste Subscriber, der sich mit dem Broker verbindet, erstellt den Stream im Broker (s. \vref{lst:04-02-nats-stream}). Nachrichten müssen entsprechend vom Publisher in diesen Stream veröffentlicht werden. Der Subscriber abonniert zusätzlich den angelegten Stream. Auch die in \vref{para:02-04-02-jetstream} beschriebenen nötigen Anpassungen für eine \textit{exactly once}-Kommunikation wurden implementiert. Die Verarbeitung der Daten erfolgt analog zur MQTT-Implementierung.
+Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} umgesetzt, die eine native \texttt{asyncio}-basierte Implementierung bereitstellt. Subscriber registrieren sich für ein Subject und übergeben eine Callback-Funktion, die bei Eintreffen einer Nachricht aufgerufen wird. Falls im Szenario ein Nachrichtenstream verwendet werden soll, muss dieser zuerst angelegt werden. Der erste Subscriber, der sich mit dem Broker verbindet, erstellt den Stream im Broker (s. \vref{lst:04-02-nats-stream}). Nachrichten müssen entsprechend vom Publisher in diesen Stream veröffentlicht werden. Der Subscriber abonniert zusätzlich den angelegten Stream. Auch die in \autoref{para:02-04-02-jetstream} beschriebenen nötigen Anpassungen für eine \textit{exactly once}-Kommunikation wurden implementiert. Die Verarbeitung der Daten erfolgt analog zur MQTT-Implementierung.
 
 \begin{codebox}[label={lst:04-02-nats-stream}]{python}{Anlegen eines Streams im Broker durch den Subscriber}
 await self.jetstream.add_stream(
@@ -190,7 +190,7 @@ CMD if [ "$ROLE" = "publisher" ]; then \
 
 \paragraph{Umgebungsvariablen}
 
-In \vref{para:04-02-03-01-configuration} wurde die \nameref{para:04-02-03-01-configuration} der Clients unter Verwendung von Umgebungsvariablen beschrieben. Die Verwaltung dieser Variablen erfolgt zum einen über eine \texttt{.env}-Datei, die das spezifische Szenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen.
+In \autoref{para:04-02-03-01-configuration} wurde die \nameref{para:04-02-03-01-configuration} der Clients unter Verwendung von Umgebungsvariablen beschrieben. Die Verwaltung dieser Variablen erfolgt zum einen über eine \texttt{.env}-Datei, die das spezifische Szenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen.
 
 \paragraph{Volumes}
 
@@ -198,7 +198,7 @@ Die generierten Dateien eines Clients werden in einem Verzeichnis innerhalb des 
 
 \paragraph{Abhängigkeiten}
 
-Es werden Abhängigkeiten zwischen den Services definiert, um das in \vref{subsec:04-01-05-lifecycle} beschriebene schrittweise Hochfahren der \gls{container} zu gewährleisten. Dabei wurden unterschiedliche Bedingungen gewählt, um beispielsweise auf das erfolgreiche Terminieren des Metadaten-Services und Starten des Brokers zu warten.
+Es werden Abhängigkeiten zwischen den Services definiert, um das in \autoref{subsec:04-01-05-lifecycle} beschriebene schrittweise Hochfahren der \gls{container} zu gewährleisten. Dabei wurden unterschiedliche Bedingungen gewählt, um beispielsweise auf das erfolgreiche Terminieren des Metadaten-Services und Starten des Brokers zu warten.
 
 \paragraph{Profile}
 
