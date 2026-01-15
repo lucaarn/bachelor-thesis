@@ -35,7 +35,7 @@ Der Einfluss der Payload-Größe auf den Ressourcenbedarf der Broker-\gls{contai
     \label{fig:05-02-payload-resources-broker-cpu}
 \end{figure}
 
-Die CPU-Auslastung der Publisher ist in \vref{fig:05-02-payload-resources-publisher-cpu} dargestellt. Mit steigender Payload-Größe nimmt die Auslastung bei beiden Protokollen deutlich zu. Bei einem Payload von \SI{1}{\mega\byte} liegt die Median-Auslastung sowohl bei MQTT als auch bei NATS bei etwa \SI{55}{\%}. Der Subscriber ist weniger stark von dem steigenden Payload betroffen (s. \vref{fig:05-02-payload-resources-subscriber-cpu}). Während sich die Auslastung des NATS-Publishers dem von MQTT annähert, liegt die CPU-Auslastung des MQTT-Subscribers bei einem Payload von \SI{1}{\mega\byte} etwa um \SI{26,3}{\%} höher.
+Die CPU-Auslastung der Publisher ist in \vref{fig:05-02-payload-resources-publisher-cpu} dargestellt. Mit steigender Payload-Größe nimmt die Auslastung bei beiden Protokollen deutlich zu. Bei einem Payload von \SI{1}{\mega\byte} liegt die Median-Auslastung sowohl bei MQTT als auch bei NATS bei etwa \SI{55}{\%}. Der Subscriber ist weniger stark von dem steigenden Payload betroffen (s. \vref{fig:05-02-payload-resources-subscriber-cpu}). Während sich die Auslastung des NATS-Publishers der von MQTT annähert, liegt die CPU-Auslastung des MQTT-Subscribers bei einem Payload von \SI{1}{\mega\byte} etwa um \SI{26,3}{\%} höher.
 
 \begin{figure}[H]
     \centering
@@ -112,7 +112,7 @@ Die CPU-Auslastung der Publisher ist in \vref{fig:05-02-frequency-resources-publ
     \end{minipage}
 \end{figure}
 
-Die Szenarien mit variierender Nachrichtenfrequenz sind die einzigen, in denen signifikante Anstiege der RAM-Auslastung erkennbar sind. Dargestellt wurde die Auslastung der Publisher in \vref{fig:05-02-frequency-resources-publisher-ram}. Dabei ist der Anstieg und die absoluten Werte über alle Frequenzen hinweg identisch. Auch die Subscriber weisen identische Anstiege auf. Die Auslastung bei einer Frequenz von \SI{5}{\kilo\hertz} beträgt dort jedoch lediglich knapp über \SI{0,5}{\%}. 
+Die Szenarien mit variierender Nachrichtenfrequenz sind die einzigen, in denen signifikante Anstiege der RAM-Auslastung erkennbar sind. In \vref{fig:05-02-frequency-resources-publisher-ram} wurde die Auslastung der Publisher dargestellt. Dabei ist der Anstieg und die absoluten Werte über alle Frequenzen hinweg identisch. Auch die Subscriber weisen identische Anstiege auf. Die Auslastung bei einer Frequenz von \SI{5}{\kilo\hertz} beträgt dort jedoch lediglich knapp über \SI{0,5}{\%}. 
 
 Auch bei hohen Nachrichtenfrequenzen wird der konfigurierte \gls{durchsatz} erreicht. In keinem der betrachteten Szenarien tritt \gls{paketverlust} auf.
 

@@ -6,7 +6,7 @@ Aufbauend auf den in \autoref{sec:03-01-realtime-communication} aufgestellten do
 \subsection{Quantitative Metriken}
 \label{subsec:03-02-01-quantitive}
 
-Die quantitativen Metriken dienen als Grundlage für die experimentelle Evaluation. Adressiert werden die in \autoref{subsec:03-01-02-communication-reqs} dargestellten \nameref{subsec:03-01-02-communication-reqs}.
+Die quantitativen Metriken dienen als Grundlage für die experimentelle Evaluation. Adressiert werden die in zuvor dargestellten \nameref{subsec:03-01-02-communication-reqs}.
 
 \paragraph{\gls{latenz}}
 
@@ -22,7 +22,7 @@ Da die Payload-Größe experimentell variiert wird, wird der \gls{durchsatz} pri
 
 \paragraph{\gls{paketverlust}}
 
-Die Messung des \gls{paketverlust}s ist vorrangig relevant für MQTT mit \gls{qos}~0 und NATS ohne die Verwendung von Streams. Nur bei dieser Kommunikation sollte es zu Paketen kommen können, die gar nicht beim Subscriber eintreffen. Der Wert kann direkt über die Anzahl gesendeter und empfangener Pakete bei Publisher und Subscriber berechnet werden.
+Die Messung des \gls{paketverlust}s ist vorrangig relevant für MQTT mit \gls{qos}~0 und NATS ohne die Verwendung von Streams. Nur bei dieser Kommunikation sollte es zu Paketen kommen können, die nicht beim Subscriber eintreffen. Der Wert kann direkt über die Anzahl gesendeter und empfangener Pakete von Publisher und Subscriber berechnet werden.
 
 \paragraph{Ressourcenbedarf}
 
@@ -44,6 +44,8 @@ Folgende Parameter lassen sich sowohl für MQTT und NATS gleichermaßen variiere
     \item \textbf{Sicherheit:} Verwendung von \acrshort{tls} und Authentifizierung für zusätzlichen Overhead
 \end{itemize}
 
+Da Autorisierung nicht Teil des MQTT-Standards und abhängig von der Broker-Implementierung ist, wird für beide Protokolle auf diesen Sicherheitsmechanismus verzichtet.
+
 \paragraph{Protokollspezifische Parameter}
 
 Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich speziell für ein Protokoll gesetzt werden können:
@@ -54,7 +56,7 @@ Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich spezi
     \item \textbf{NATS JetStream:} Vergleich zwischen NATS ohne und mit der Verwendung von Streams
 \end{itemize}
 
-Es wird bewusst lediglich NATS JetStream betrachtet, da auch bei MQTT nur eine Broker-Implementierung verwendet wird. JetStream bietet einen vielseitigen Einsatz auch ohne die Verwendung von Streams. Außerdem wird bei NATS auf die Verwendung von Clusterung verzichtet, da dies kein Bestandteil des MQTT-Standards ist.
+Es wird bewusst lediglich NATS JetStream betrachtet, da auch für MQTT nur eine Broker-Implementierung verwendet wird. JetStream ermöglicht einen vielseitigen Einsatz auch ohne die Verwendung von Streams. Außerdem wird bei NATS auf die Verwendung von Clusterung verzichtet, da dies kein Bestandteil des MQTT-Standards ist.
 
 \subsection{Qualitative Metriken}
 \label{subsec:03-02-03-qualitative}
@@ -72,7 +74,7 @@ Diese Kriterien fließen in die Einordnung der Protokolle ein und werden in \aut
 \subsection{Testszenarien}
 \label{subsec:03-02-04-scenarios}
 
-Abschließend lässt sich auf Basis der Testparameter ein experimenteller Bewertungsrahmen definieren, der konkrete Testszenarien abbildet. Ziel ist es, den Einfluss einzelner Parameter auf die Kommunikation isoliert zu untersuchen. Hierzu wird ein Basisszenario, die \textit{Baseline}, mit einem minimalen Overhead definiert. Weitere Szenarien variieren jeweils genau einen Parameter, während die restlichen konstant gehalten werden.
+Abschließend lässt sich auf Basis der Testparameter ein experimenteller Bewertungsrahmen definieren, der konkrete Testszenarien abbildet. Ziel ist es, den Einfluss einzelner Parameter auf die Kommunikation isoliert zu untersuchen. Hierzu wird ein Basisszenario, die \textit{Baseline}, mit einem minimalen Overhead definiert. Weitere Szenarien variieren jeweils genau einen Parameter, während die Restlichen konstant gehalten werden.
 
 \paragraph{Payload-Größe}
 

@@ -1,7 +1,7 @@
 \section{Interpretation der Ergebnisse}
 \label{sec:06-01-interpretation}
 
-Nachfolgend werden die in \autoref{ch:05-results} präsentierten Ergebnisse interpretiert und technisch eingeordnet. Ziel ist es, die beobachteten Unterschiede zwischen MQTT und NATS auf protokollspezifische Eigenschaften zurückzuführen. Der Fokus liegt dabei auf den Zusammenhängen zwischen den variierten Parametern und den gemessenen Metriken.
+Nachfolgend werden die zuvor präsentierten Ergebnisse interpretiert und technisch eingeordnet. Ziel ist es, die beobachteten Unterschiede zwischen MQTT und NATS auf protokollspezifische Eigenschaften zurückzuführen. Der Fokus liegt dabei auf den Zusammenhängen zwischen den variierten Parametern und den gemessenen Metriken.
 
 \subsection{Latenzverhalten}
 
@@ -15,7 +15,7 @@ Bei sehr großen Payloads steigt die \gls{latenz} bei beiden Protokollen deutlic
 
 Neben der absoluten \gls{latenz} ist der \gls{jitter} als Maß für die zeitliche Stabilität der Kommunikation von besonderer Bedeutung. Bereits im Baseline-Szenario weist MQTT eine größere Streuung der \gls{latenz}werte auf als NATS. Dieser Effekt verstärkt sich mit steigender Nachrichtenfrequenz deutlich.
 
-Auffällig ist, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT in einzelnen Szenarien mit moderater Last wieder abnimmt. Dies lässt sich dadurch erklären, dass unter konstanter, leicht erhöhter Last gleichmäßigere Verarbeitungs-Zyklen entstehen, während bei sehr geringer Last sporadische Verzögerungen stärker ins Gewicht fallen. Unter hoher Last hingegen treten diese Effekte erneut verstärkt auf.
+Auffällig ist, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT in einzelnen Szenarien mit moderater Last wieder abnimmt. Dies lässt sich womöglich dadurch erklären, dass unter konstanter, leicht erhöhter Last gleichmäßigere Verarbeitungs-Zyklen entstehen, während bei sehr geringer Last sporadische Verzögerungen stärker ins Gewicht fallen. Unter hoher Last hingegen treten diese Effekte erneut verstärkt auf.
 
 NATS zeigt über alle Szenarien hinweg eine deutlich geringere Streuung der \gls{latenz}werte. Auch bei extremen Lastfällen bleibt der \gls{jitter} vergleichsweise niedrig, was auf eine gleichmäßigere interne Verarbeitung von Nachrichten und eine geringere Sensitivität gegenüber kurzfristigen Lastspitzen hindeutet.
 

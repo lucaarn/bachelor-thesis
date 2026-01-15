@@ -1,7 +1,7 @@
 \section{Implementierung der Testumgebung}
 \label{sec:04-02-implementation}
 
-Dieses Kapitel beschreibt die konkrete Implementierung der in \autoref{sec:04-01-architecture} vorgestellten \nameref{sec:04-01-architecture}. Der Fokus liegt dabei auf den Komponenten und Mechanismen, die unmittelbar an der \gls{pubsub}-Kommunikation beteiligt sind. Ziel ist es, die protokollunabhängige Grundstruktur sowie die protokollspezifischen Erweiterungen für MQTT und NATS nachvollziehbar darzustellen. Die Beschreibung der Implementierung konzentriert sich bewusst auf die Komponenten, die direkten Einfluss auf die \gls{pubsub}-Kommunikation haben. Services wie für die Metadaten oder das Ressourcen-Monitoring werden funktional eingesetzt, jedoch nicht im Detail erklärt.
+Dieses Kapitel beschreibt die konkrete Implementierung der zuvor vorgestellten \nameref{sec:04-01-architecture}. Der Fokus liegt dabei auf den Komponenten und Mechanismen, die unmittelbar an der \gls{pubsub}-Kommunikation beteiligt sind. Ziel ist es, die protokollunabhängige Grundstruktur sowie die protokollspezifischen Erweiterungen für MQTT und NATS nachvollziehbar darzustellen. Die Beschreibung der Implementierung konzentriert sich bewusst auf die Komponenten, die direkten Einfluss auf die \gls{pubsub}-Kommunikation haben. Services wie für die Metadaten oder das Ressourcen-Monitoring werden funktional eingesetzt, jedoch nicht im Detail erklärt.
 
 \subsection{Technologie-Stack und Werkzeuge}
 
@@ -140,7 +140,7 @@ Die MQTT-Clients basieren auf der Bibliothek \texttt{aiomqtt}, welche mit einem 
 
 \subsection{NATS-Implementierung}
 
-Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} umgesetzt, die eine native \texttt{asyncio}-basierte Implementierung bereitstellt. Subscriber registrieren sich für ein Subject und übergeben eine Callback-Funktion, die bei Eintreffen einer Nachricht aufgerufen wird. Falls im Szenario ein Nachrichtenstream verwendet werden soll, muss dieser zuerst angelegt werden. Der erste Subscriber, der sich mit dem Broker verbindet, erstellt den Stream im Broker (s. \vref{lst:04-02-nats-stream}). Nachrichten müssen entsprechend vom Publisher in diesen Stream veröffentlicht werden. Der Subscriber abonniert zusätzlich den angelegten Stream. Auch die in \autoref{para:02-04-02-jetstream} beschriebenen nötigen Anpassungen für eine \textit{exactly once}-Kommunikation wurden implementiert. Die Verarbeitung der Daten erfolgt analog zur MQTT-Implementierung.
+Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} umgesetzt, die eine native \texttt{asyncio}-basierte Implementierung bereitstellt. Subscriber registrieren sich für ein Subject und übergeben eine Callback-Funktion, die bei Eintreffen einer Nachricht aufgerufen wird. Falls im Szenario ein Nachrichtenstream verwendet werden soll, muss dieser zuerst angelegt werden. Der Subscriber, der zuerst eine erfolgreiche Verbindung aufgebaut hat, teilt dem Broker mit, einen Stream zu erstellen (s. \vref{lst:04-02-nats-stream}). Nachrichten müssen entsprechend vom Publisher in diesen Stream veröffentlicht werden. Der Subscriber abonniert zusätzlich den angelegten Stream. Auch die in \autoref{para:02-04-02-jetstream} beschriebenen nötigen Anpassungen für eine \textit{exactly once}-Kommunikation wurden implementiert. Die Verarbeitung der Daten erfolgt analog zur MQTT-Implementierung.
 
 \begin{codebox}[label={lst:04-02-nats-stream}]{python}{Anlegen eines Streams im Broker durch den Subscriber}
 await self.jetstream.add_stream(
@@ -176,9 +176,9 @@ nats-publisher:
     - nats
 \end{codebox}
 
-\paragraph{Images}
+\paragraph{\gls{image}s}
 
-Die in Python implementierten Clients werden in einer \gls{dockerfile} verwendet, um daraus die benötigten \gls{image}s zu bauen. Dabei wird pro Protokoll ein \gls{image} verwendet, wobei die \gls{dockerfile}s für MQTT und NATS einem einheitlichen Schema folgen. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Es werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. \vref{lst:04-02-dockerfile} zeigt die bedingte Ausführung am Ende der \gls{dockerfile}. Dies ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber.
+Die in Python implementierten Clients werden in einer \gls{dockerfile} angegeben, um daraus die benötigten \gls{image}s zu bauen. Dabei wird pro Protokoll ein \gls{image} verwendet, wobei die \gls{dockerfile}s für MQTT und NATS einem einheitlichen Schema folgen. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Es werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. \vref{lst:04-02-dockerfile} zeigt die bedingte Ausführung am Ende der \gls{dockerfile}. Dies ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber.
 
 \begin{codebox}[label={lst:04-02-dockerfile}]{Dockerfile}{Auszug aus Dockerfile für MQTT Services}
 CMD if [ "$ROLE" = "publisher" ]; then \
@@ -214,7 +214,7 @@ Die Testausführung sowie Vor- als auch Nachbereitung wird über eine \texttt{Ma
 
 \paragraph{Makefile-basierte Steuerung}
 
-In einer Makefile werden einfache Befehle definiert, um die \gls{image}s zu Bauen und einen Testdurchlauf zu starten sowie inklusive Bereinigung der Volumes zu beenden. Innerhalb des Befehls wird das Protokoll und das zu verwendende Szenario angegeben. Ein typischer Testaufruf ist in \vref{lst:04-02-make-command} dargestellt. Dieser Befehl startet einen MQTT-Testdurchlauf mit der Konfiguration aus Szenario \texttt{0\_baseline}.
+In einer Makefile werden einfache Befehle definiert, um die \gls{image}s zu Bauen und einen Testdurchlauf zu starten sowie inklusive Bereinigung der Volumes zu beenden. Innerhalb des Befehls wird das Protokoll und das zu verwendende Szenario angegeben. Ein typischer Testaufruf ist in \vref{lst:04-02-make-command} dargestellt. Dieser Befehl startet einen MQTT-Testdurchlauf mit der Konfiguration aus Szenario \texttt{00\_baseline}.
 
 \begin{codebox}[label={lst:04-02-make-command}]{bash}{Beispielhafter Testaufruf}
 make mqtt SCENARIO=00_baseline

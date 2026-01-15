@@ -1,7 +1,7 @@
 \section{Überblick über relevante Protokolle}
 \label{sec:02-04-protocols}
 
-Für den Austausch von Fahrzeugdaten im Kontext eines \gls{dt} kommen insbesondere leichtgewichtige und skalierbare \gls{pubsub}-Protokolle in Betracht. Im Folgenden werden die in dieser Arbeit betrachteten Protokolle MQTT und NATS vorgestellt, welche in unterschiedlichen Domänen weit verbreitet sind und jeweils spezifische Stärken aufweisen.
+Für den Austausch von Fahrzeugdaten im Kontext eines \gls{dt} kommen insbesondere leichtgewichtige und skalierbare \gls{pubsub}-Protokolle in Betracht. Im Folgenden werden die in dieser Arbeit analysierten Protokolle MQTT und NATS vorgestellt, welche in unterschiedlichen Domänen weit verbreitet sind und jeweils spezifische Stärken aufweisen.
 
 \subsection{MQTT}
 \label{subsec:02-04-01-mqtt}
@@ -21,7 +21,7 @@ Topics werden in MQTT als hierarchische Strings definiert, deren Ebenen durch ei
     \item Die Raute (\#) ersetzt eine beliebige Anzahl an Ebenen und darf ausschließlich am Ende eines Topics stehen.
 \end{itemize}
 
-Angenommen Daten zu einem Fahrzeug werden unter \textit{vehicle/\{fahrzeug\}/speed} und \textit{vehicle/\allowbreak\{fahrzeug\}/position} veröffentlicht. Mit \textit{vehicle/+/speed} werden die Geschwindigkeitswerte aller Fahrzeuge abonniert. \textit{vehicle/\#} könnte genutzt werden, um von allen Fahrzeugen alle Daten zu abonnieren. \cite{902:mqttTopics}
+Angenommen Daten zu einem Fahrzeug werden unter \textit{vehicle/\{fahrzeug\}/speed} und \textit{vehicle/\allowbreak\{fahrzeug\}/position} veröffentlicht. Mit \textit{vehicle/+/speed} werden die Geschwindigkeitswerte aller Fahrzeuge abonniert. Der String \textit{vehicle/\#} könnte genutzt werden, um von allen Fahrzeugen alle Daten zu abonnieren. \cite{902:mqttTopics}
 
 \paragraph{Quality of Service}
 \label{subsubsec:02-04-01-02-qos}
@@ -57,7 +57,7 @@ Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes \gls{pubsub}-System und
     \label{fig:02-04-nats-cluster}
 \end{figure}
 
-Ein Beispiel eines Clusters ist in \vref{fig:02-04-nats-cluster} dargestellt. Publisher und Subscriber können sich mit einem beliebigen Server im Cluster verbinden. Subscriber erhalten unabhängig vom gewählten Server alle Nachrichten zu den abonnierten Subjects. Dieses Design vereinfacht die horizontale Skalierung, da Server ohne grundlegende Änderungen hinzugefügt werden können. Da alle Clusterknoten miteinander verbunden sind, steigt der interne \acrshort{tcp}-Verkehr mit wachsender Clustergröße, was bei der Dimensionierung berücksichtigt werden muss. Durch die Verwendung eines Clusters wird die Ausfallsicherheit des Systems erhöht. \cite{403:Fernando.2021}
+Ein Beispiel eines Clusters ist in \vref{fig:02-04-nats-cluster} dargestellt. Publisher und Subscriber können sich mit einem beliebigen Server im Cluster verbinden. Subscriber erhalten unabhängig vom gewählten Server alle Nachrichten zu den abonnierten Subjects. Dieses Design vereinfacht die horizontale Skalierung, weil Server ohne grundlegende Änderungen hinzugefügt werden können. Da alle Clusterknoten miteinander verbunden sind, steigt der interne \acrshort{tcp}-Verkehr mit wachsender Clustergröße, was bei der Dimensionierung berücksichtigt werden muss. Durch die Verwendung eines Clusters wird die Ausfallsicherheit des Systems erhöht. \cite{403:Fernando.2021}
 
 \begin{figure}[H]
     \centering
@@ -86,10 +86,10 @@ NATS Core folgt dem Prinzip \textit{at most once} und speichert keine Nachrichte
 
 \paragraph{Sicherheit}
 
-NATS unterstützt \acrshort{tls}, wobei der \acrshort{tls}-Handshake nach einer initialen unverschlüsselten Verbindung eingeleitet wird. Zusätzlich bietet NATS Mechanismen zur Authentifizierung über unter anderem Token, Nutzername und Passwort sowie Zertifikate. Autorisierung kann im Server konfiguriert werden und erlaubt die Definition von Berechtigungen für einzelne Subjects inklusive Verwendung von Wildcards. \cite{403:Fernando.2021}
+NATS unterstützt \acrshort{tls}, wobei der \acrshort{tls}-Handshake nach einer initialen unverschlüsselten Verbindung eingeleitet wird. Zusätzlich bietet NATS Mechanismen zur Authentifizierung über unter anderem Token, Nutzername und Passwort sowie Zertifikate. Autorisierung kann im Server konfiguriert werden und erlaubt die Definition von Berechtigungen für einzelne Subjects inklusive der Verwendung von Wildcards. \cite{403:Fernando.2021}
 
 \subsection{Einordnung}
 
-Sowohl MQTT als auch NATS folgen dem \gls{pubsub}-Paradigma, unterscheiden sich jedoch in ihrer Zielsetzung. MQTT ist als \acrshort{iso}-Standard weit in \gls{iot}-Plattformen integriert und unterstützt durch die \gls{qos}-Level insbesondere Netzwerke mit unzuverlässigen Verbindungen \cite{901:natsvsmqtt}. Da es sich bei MQTT lediglich um einen offenen Standard handelt, gibt es jedoch viele unterschiedliche Client- und Broker-Implementierungen. Die Entwickler orientieren sich dabei am Standard, ergänzen aber möglicherweise auch Funktionalitäten und lizenzieren ihre Produkte. \cite{012:Mishra.2020} So ist beispielsweise Clustering nicht Teil des Standards, wird aber bei einigen Broker angeboten \cite{901:natsvsmqtt}.
+Sowohl MQTT als auch NATS folgen dem \gls{pubsub}-Paradigma, unterscheiden sich jedoch in ihrer Zielsetzung. MQTT ist als \acrshort{iso}-Standard weit in \gls{iot}-Plattformen integriert und unterstützt durch die \gls{qos}-Level insbesondere Netzwerke mit unzuverlässigen Verbindungen \cite{901:natsvsmqtt}. Da es sich bei MQTT lediglich um einen offenen Standard handelt, gibt es jedoch viele unterschiedliche Client- und Broker-Implementierungen. Die Entwickler orientieren sich dabei am Standard, ergänzen aber möglicherweise auch Funktionalitäten und lizenzieren ihre Produkte. \cite{012:Mishra.2020} So ist beispielsweise das Broker-Clustering nicht Teil des Standards, wird aber bei einigen Broker-Implementierungen angeboten \cite{901:natsvsmqtt}.
 
-NATS-Implementierungen hingegen existieren zentral für die wichtigsten Programmiersprachen und werden vollständig Open Source auf GitHub bereitgestellt \cite{910:NATSGitHub}. Im Gegensatz zu MQTT ist NATS für hohe Performance und Skalierbarkeit optimiert. Während NATS Core auf Zuverlässigkeitsmechanismen verzichtet, bietet JetStream entsprechende Funktionalitäten, allerdings mit einem höheren Ressourceneinsatz. \cite{901:natsvsmqtt} Inwieweit sich MQTT und NATS hinsichtlich ihrer Performance unterscheiden zeigt sich anhand der \nameref{ch:05-results} in \autoref{ch:05-results}. Welches Protokoll für den betrachteten Einsatzzweck eines \gls{dt} besser geeignet ist, wird in der anschließenden \nameref{ch:06-discussion} in \autoref{ch:06-discussion} untersucht.
+Bei NATS hingegen handelt es sich um ein Open-Source-Projekt, das Implementierungen für die wichtigsten Programmiersprachen zentral auf GitHub bereitstellt \cite{910:NATSGitHub}. Im Gegensatz zu MQTT ist NATS für hohe Performance und Skalierbarkeit optimiert. Während NATS Core auf Zuverlässigkeitsmechanismen verzichtet, bietet JetStream entsprechende Funktionalitäten, allerdings mit einem höheren Ressourceneinsatz. \cite{901:natsvsmqtt} Inwieweit sich MQTT und NATS hinsichtlich ihrer Performance unterscheiden zeigt sich anhand der \nameref{ch:05-results} in \autoref{ch:05-results}. Welches Protokoll für den betrachteten Einsatzzweck eines \gls{dt} besser geeignet ist, wird in der anschließenden \nameref{ch:06-discussion} in \autoref{ch:06-discussion} untersucht.
