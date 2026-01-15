@@ -40,7 +40,7 @@ Mithilfe von Retain-Nachrichten wird die letzte eingetroffene Nachricht eines be
 
 \paragraph{Sicherheit}
 
-MQTT erlaubt die Verschlüsselung der Kommunikation mittels \acrshort{tls}, typischerweise auf Port 8883 statt 1883 \cite{012:Mishra.2020}. Die Spezifikation definiert Mechanismen zur Authentifizierung über Nutzername und Passwort. Die Autorisierung, sprich die Zuordnung von Zugriffsrechten zu Topics, ist nicht Bestandteil der Spezifikation und abhängig von der jeweiligen Broker-Implementierung. \cite{904:mqttSecurity}
+MQTT erlaubt die Verschlüsselung der Kommunikation mittels \acrshort{tls}, typischerweise auf Port 8883 statt 1883 \cite{012:Mishra.2020}. Die Spezifikation definiert Mechanismen zur \gls{authentifizierung} über Nutzername und Passwort. \gls{autorisierung} hingegen ist nicht Bestandteil der Spezifikation und abhängig von der jeweiligen Broker-Implementierung. \cite{904:mqttSecurity}
 
 \subsection{NATS}
 
@@ -86,7 +86,7 @@ NATS Core folgt dem Prinzip \textit{at most once} und speichert keine Nachrichte
 
 \paragraph{Sicherheit}
 
-NATS unterstützt \acrshort{tls}, wobei der \acrshort{tls}-Handshake nach einer initialen unverschlüsselten Verbindung eingeleitet wird. Zusätzlich bietet NATS Mechanismen zur Authentifizierung über unter anderem Token, Nutzername und Passwort sowie Zertifikate. Autorisierung kann im Server konfiguriert werden und erlaubt die Definition von Berechtigungen für einzelne Subjects inklusive der Verwendung von Wildcards. \cite{403:Fernando.2021}
+NATS unterstützt \acrshort{tls}, wobei der \acrshort{tls}-Handshake nach einer initialen unverschlüsselten Verbindung eingeleitet wird. Zusätzlich bietet NATS Mechanismen zur \gls{authentifizierung} über unter anderem Token, Nutzername und Passwort sowie Zertifikate. \gls{autorisierung} kann im Server konfiguriert werden und erlaubt die Definition von Berechtigungen für einzelne Subjects inklusive der Verwendung von Wildcards. \cite{403:Fernando.2021}
 
 \subsection{Einordnung}
 

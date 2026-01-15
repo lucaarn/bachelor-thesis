@@ -229,7 +229,7 @@ Zuverlässigkeitsmechanismen erhöhen bei beiden Protokollen \gls{latenz} und Re
 \subsection{Sicherheit}
 \label{subsec:05-02-05-security}
 
-Zuletzt werden die Messwerte für das Szenario mit der Verwendung von \acrshort{tls} und Authentifizierung betrachtet. In \vref{fig:05-02-security-latency} ist zu sehen, dass die Median-\gls{latenz} lediglich sehr geringfügig zunimmt. Bei MQTT ist ein leicht höherer Anstieg um etwa \SI{43,0}{\%} eingetreten. Bei NATS lediglich um rund \SI{20,0}{\%}. Beim \gls{jitter} konnten keine signifikanten Unterschiede zwischen Baseline- und Security-Szenario festgestellt werden.
+Zuletzt werden die Messwerte für das Szenario mit der Verwendung von \acrshort{tls} und \gls{authentifizierung} betrachtet. In \vref{fig:05-02-security-latency} ist zu sehen, dass die Median-\gls{latenz} lediglich sehr geringfügig zunimmt. Bei MQTT ist ein leicht höherer Anstieg um etwa \SI{43,0}{\%} eingetreten. Bei NATS lediglich um rund \SI{20,0}{\%}. Beim \gls{jitter} konnten keine signifikanten Unterschiede zwischen Baseline- und Security-Szenario festgestellt werden.
 
 \begin{figure}[H]
     \centering
@@ -261,4 +261,4 @@ Sicherheitsmechanismen haben konkret in diesem Szenario ebenfalls keinen Einflus
 
 \paragraph{Zusammenfassung}
 
-Die Verwendung von \acrshort{tls} und Authentifizierung führt zu minimalen Anstiegen hinsichtlich \gls{latenz} und Ressourcenbedarf. Bei MQTT fällt der Anstieg der \gls{latenz} und der Broker-Auslastung geringfügig stärker aus. Die Clients beider Protokolle verhalten sich ähnlich.
+Die Verwendung von \acrshort{tls} und \gls{authentifizierung} führt zu minimalen Anstiegen hinsichtlich \gls{latenz} und Ressourcenbedarf. Bei MQTT fällt der Anstieg der \gls{latenz} und der Broker-Auslastung geringfügig stärker aus. Die Clients beider Protokolle verhalten sich ähnlich.

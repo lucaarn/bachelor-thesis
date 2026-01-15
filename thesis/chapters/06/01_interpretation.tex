@@ -37,6 +37,6 @@ Bei NATS führt der Einsatz von Nachrichtenstreams zu einem vergleichsweise mode
 
 \subsection{Sicherheit}
 
-Die Verwendung von \acrshort{tls} und Authentifizierung hat in den betrachteten Szenarien nur einen geringen Einfluss auf die Kommunikation. Der beobachtete Anstieg der \gls{latenz} fällt moderat aus und bleibt deutlich unter dem Einfluss anderer Parameter wie Nachrichtenfrequenz oder Payload-Größe.
+Die Verwendung von \acrshort{tls} und \gls{authentifizierung} hat in den betrachteten Szenarien nur einen geringen Einfluss auf die Kommunikation. Der beobachtete Anstieg der \gls{latenz} fällt moderat aus und bleibt deutlich unter dem Einfluss anderer Parameter wie Nachrichtenfrequenz oder Payload-Größe.
 
 Der zusätzliche Rechenaufwand entsteht primär durch kryptographische Operationen während des Verbindungsaufbaus sowie durch die Verschlüsselung und Entschlüsselung der Nutzdaten. Da diese Operationen bei beiden Protokollen vergleichbar implementiert sind, bleibt die relative Performance zwischen MQTT und NATS weitgehend unverändert. Insgesamt zeigen die Ergebnisse, dass Sicherheitsmechanismen unter den gewählten Rahmenbedingungen keine dominante Rolle für die Leistungsfähigkeit der Kommunikation spielen.
