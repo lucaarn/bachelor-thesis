@@ -5,7 +5,9 @@
 \end{center}
 \vspace{1em}
 
-Dies ist die deutsche Zusammenfassung des Dokuments. Hier werden die wesentlichen Inhalte in deutscher Sprache beschrieben. Sie sollte eine Länge von etwa einer halben Seite nicht überschreiten.
+Der Wandel hin zu \glspl{sdv} führt zu einer Zentralisierung der Fahrzeugarchitektur, die neue datengetriebene Anwendungen ermöglicht. Dazu zählt unter anderem der Einsatz von \glspl{dt}, der den aktuellen Zustand des Fahrzeugs in der Cloud abbildet. Auf Basis des \gls{dt} können ergänzende Funktionen wie Zustandsüberwachung, Diagnose oder Cloud-basierte \glspl{fas} ergänzend bereitgestellt werden. Für zeitkritische Anwendungfälle ist dafür eine leistungsfähige Kommunikation zwischen \gls{sdv} und \gls{dt} erforderlich. Das \gls{pubsub}-Kommunikationsparadigma wurde als geeignete Grundlage für diesen Datenaustausch herangezogen.
+
+Ziel dieser Arbeit ist die experimentelle Evaluierung der \gls{pubsub}-Protokolle MQTT und NATS hinsichtlich ihrer Eignung für die Echtzeit-Datenübertragung zwischen \gls{sdv} und \gls{dt}. Dazu wird eine prototypische Testumgebung implementiert, in der beide Protokolle unter identischen Bedingungen untersucht werden. Die Bewertung erfolgt anhand quantitativer Metriken wie unter anderem \gls{latenz}, \gls{jitter} sowie CPU- und RAM-Auslastung. Zusätzlich werden qualitative Aspekte betrachtet. Es wird der Einfluss zentraler Parameter, darunter Payload-Größe, Nachrichtenfrequenz, Skalierung der Anzahl Clients sowie der Einsatz von Zuverlässigkeits- und Sicherheitsmechanismen, analysiert. Auf Basis der Messergebnisse wird eine differenzierte Empfehlung abgeleitet, welches der beiden Protokolle sich für den Anwendungsfall im \gls{sdv}-\gls{dt}-Szenario eignet. Abschließend werden die Limitationen der Untersuchung reflektiert und anhand derer Ansatzpunkte für weiterführende Forschung aufgezeigt.
 
 \vfil
 
@@ -14,4 +16,6 @@ Dies ist die deutsche Zusammenfassung des Dokuments. Hier werden die wesentliche
 \end{center}
 \vspace{1em}
 
-This is the English abstract of the document. It provides a summary of the main content in English. It should not exceed half a page in length.
+The transition towards software-defined vehicles (SDVs) leads to an increasing centralization of vehicle architectures, enabling new data-driven applications. One example is the use of digital twins (DTs), which represent the current state of a vehicle in the cloud. Based on the DT, additional functionalities such as monitoring, diagnostics, or cloud-based advanced driver-assistance systems can be provided. For time-critical use cases, a performant communication between the SDV and its DT is required. The publish/subscribe paradigm is therefore considered a suitable foundation for this data exchange.
+
+The objective of this thesis is the experimental evaluation of the pub/sub-protocols MQTT and NATS with respect to their suitability for real-time data transmission between an SDV and a DT. For this purpose, a prototypical test environment is implemented in which both protocols are examined under identical conditions. The evaluation is based on quantitative metrics such as latency, jitter, and CPU and RAM utilization. In addition, qualitative aspects are taken into account. The influence of key parameters, including payload size, message frequency, scaling of the number of clients, as well as the use of reliability and security mechanisms, is analyzed. Based on the experimental results, a differentiated recommendation is derived regarding which of the two protocols is more suitable for the SDV-DT use case. Finally, the limitations of the study are discussed and directions for future research are outlined.
