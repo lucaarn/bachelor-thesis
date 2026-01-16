@@ -50,7 +50,7 @@ Zur Sicherstellung der Vergleichbarkeit zwischen MQTT und NATS wurde für die Cl
 \paragraph{Konfigurationsverwaltung}
 \label{para:04-02-03-01-configuration}
 
-Die Konfiguration der Clients erfolgt ausschließlich über Umgebungsvariablen. Diese ermöglichen eine flexible Parametrisierung ohne Anpassung des Quellcodes und die reproduzierbare Durchführung der Experimente. Die Basiskonfiguration wird in einer gemeinsamen Klasse definiert und wird für die Publisher sowie Subscriber jeweils erweitert. Jeder Client erhält zudem eine eindeutige \texttt{client\_id}, die sich aus seiner Rolle und dem Hostnamen des \gls{container}s zusammensetzt. \vref{lst:04-02-configuration} zeigt die Umsetzung der Konfigurationsklassen in Python.
+Die Konfiguration der Clients erfolgt ausschließlich über Umgebungsvariablen. Diese ermöglichen eine flexible Parametrisierung ohne Anpassung des Quellcodes und die reproduzierbare Durchführung der Experimente. Die Basiskonfiguration wird in einer gemeinsamen Klasse definiert und für die Publisher sowie Subscriber jeweils erweitert. Jeder Client erhält zudem eine eindeutige \texttt{client\_id}, die sich aus seiner Rolle und dem Hostnamen des \gls{container}s zusammensetzt. \vref{lst:04-02-configuration} zeigt die Umsetzung der Konfigurationsklassen in Python.
 
 \begin{codebox}[label={lst:04-02-configuration}]{python}{Konfigurationsklassen für Publisher und Subscriber}
 @dataclass
@@ -95,7 +95,7 @@ def close(self):
 
 \paragraph{Abstrakte Basisklassen}
 
-Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basisklassen, dargestellt in \vref{fig:04-02-01-abc-base-publisher-subscriber}. Sie definieren für den Client den grundlegenden Ablauf eines Testdurchlaufs, einschließlich Verbindungsaufbau, Nachrichtenverarbeitung und kontrollierter Terminierung. Darüber hinaus stellt unter anderem eine Hilfsfunktion den Kontext für den Aufbau einer verschlüsselten Verbindung bereit. Die protokollspezifischen Implementierungen für MQTT und NATS erweitern diese Basisklassen und implementieren lediglich die jeweils erforderlichen Details des Protokolls. Auf diese Weise bleibt der Ablauf der Experimente unabhängig vom eingesetzten Protokoll identisch.
+Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basisklassen, dargestellt in \vref{fig:04-02-01-abc-base-publisher-subscriber}. Die abstrakten Methoden sind \textit{kursiv} dargestellt. Die Klassen definieren für den Client den grundlegenden Ablauf eines Testdurchlaufs, einschließlich Verbindungsaufbau, Nachrichtenverarbeitung und kontrollierter Terminierung. Darüber hinaus stellt unter anderem eine Hilfsfunktion den Kontext für den Aufbau einer verschlüsselten Verbindung bereit. Die insgesamt vier unterschiedlichen abstraken Methoden werden von Protokoll-Clients in Abhängigkeit der verwendeten Bibliothek implementiert. Auf diese Weise bleibt der Ablauf der Experimente unabhängig vom eingesetzten Protokoll identisch.
 
 \begin{figure}[H]
   \centering
@@ -136,7 +136,7 @@ Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basiskla
 
 \subsection{MQTT-Implementierung}
 
-Die MQTT-Clients basieren auf der Bibliothek \texttt{aiomqtt}, welche mit einem asynchronen Context Manager arbeitet. Dieser verwaltet den Verbindungsaufbau sowie -abbau. MQTT-Clients benötigen neben der Basiskonfiguration zusätzlich das \gls{qos}-Level und den Wert für die Retain-Flag. Publisher nutzen die \texttt{publish()}-Methode, um Nachrichten entsprechend dem konfigurierten Szenario zu versenden. Subscriber abonnieren mit \texttt{subscribe()} das konfigurierte Topic und verarbeiten eingehende Nachrichten innerhalb einer asynchronen Schleife.
+Die MQTT-Clients basieren auf der Bibliothek \texttt{aiomqtt}, welche mit einem asynchronen Context Manager arbeitet. Dieser verwaltet den Verbindungsaufbau sowie -abbau. MQTT-Clients benötigen neben der Basiskonfiguration zusätzlich das \gls{qos}-Level und den Wert für die Retain-Flag. Die verwendete Bibliothek stellt die Methoden \texttt{publish()} und \texttt{subscribe()} zur Verfügung, welche entsprechend in der Implementierung der abstrakten Methoden verwendet werden. Subscriber abonnieren das konfigurierte Topic und verarbeiten eingehende Nachrichten innerhalb einer asynchronen Schleife.
 
 \subsection{NATS-Implementierung}
 
