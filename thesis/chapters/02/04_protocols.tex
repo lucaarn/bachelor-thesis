@@ -23,6 +23,8 @@ Topics werden in MQTT als hierarchische Strings definiert, deren Ebenen durch ei
 
 Angenommen Daten zu einem Fahrzeug werden unter \textit{vehicle/\{fahrzeug\}/speed} und \textit{vehicle/\allowbreak\{fahrzeug\}/position} veröffentlicht. Mit \textit{vehicle/+/speed} werden die Geschwindigkeitswerte aller Fahrzeuge abonniert. Der String \textit{vehicle/\#} könnte genutzt werden, um von allen Fahrzeugen alle Daten zu abonnieren. \cite{902:mqttTopics}
 
+\pagebreak
+
 \paragraph{Quality of Service}
 \label{subsubsec:02-04-01-02-qos}
 
@@ -50,7 +52,7 @@ NATS wurde ursprünglich als Nachrichtenbus für die Cloud-Foundry-Plattform \ci
 
 Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes \gls{pubsub}-System und setzt auf \acrshort{tcp} als Transportprotokoll. Im Gegensatz zu MQTT ist NATS jedoch ein Klartext-Protokoll, das auch mit einfachen Clients wie Telnet nutzbar ist. \cite{403:Fernando.2021} Die standardmäßige maximale Payload-Größe beträgt \SI{1}{\mega\byte} und kann bei Bedarf im Broker konfiguriert werden \cite{404:Quevedo.2018}. NATS ermöglicht die Bildung von Clustern, in denen mehrere Server vollständig miteinander vernetzt sind. Jeder Server repliziert eingehende Nachrichten an einen weiteren Server. Dadurch können Clients bei Ausfällen ohne Datenverlust zu anderen Knoten wechseln. \cite{403:Fernando.2021}
 
-\begin{figure}[H]
+\begin{figure}
     \centering
     \includegraphics[width=0.9\textwidth]{02-04-nats-cluster.pdf}
     \caption{NATS-Cluster im Normalbetrieb nach \cite{403:Fernando.2021}}
@@ -59,14 +61,16 @@ Wie MQTT ist auch NATS ein asynchrones, Broker-basiertes \gls{pubsub}-System und
 
 Ein Beispiel eines Clusters ist in \vref{fig:02-04-nats-cluster} dargestellt. Publisher und Subscriber können sich mit einem beliebigen Server im Cluster verbinden. Subscriber erhalten unabhängig vom gewählten Server alle Nachrichten zu den abonnierten Subjects. Dieses Design vereinfacht die horizontale Skalierung, weil Server ohne grundlegende Änderungen hinzugefügt werden können. Da alle Clusterknoten miteinander verbunden sind, steigt der interne \acrshort{tcp}-Verkehr mit wachsender Clustergröße, was bei der Dimensionierung berücksichtigt werden muss. Durch die Verwendung eines Clusters wird die Ausfallsicherheit des Systems erhöht. \cite{403:Fernando.2021}
 
+\pagebreak
+
+\vref{fig:02-04-nats-cluster-failure} zeigt den Zustand nach Ausfall eines Servers. Fällt ein Server im Cluster aus, können sich betroffene Clients mit einem anderen Server verbinden. Die Redundanz des Datenverkehrs verhindert, dass Nachrichten verloren gehen, sofern mindestens ein Pfad zwischen Publisher und Subscriber erhalten bleibt. \cite{403:Fernando.2021}
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{02-04-nats-cluster-failure.pdf}
     \caption{Ausfall eines NATS-Servers im Cluster nach \cite{403:Fernando.2021}}
     \label{fig:02-04-nats-cluster-failure}
 \end{figure}
-
-\vref{fig:02-04-nats-cluster-failure} zeigt den Zustand nach Ausfall eines Servers. Fällt ein Server im Cluster aus, können sich betroffene Clients mit einem anderen Server verbinden. Die Redundanz des Datenverkehrs verhindert, dass Nachrichten verloren gehen, sofern mindestens ein Pfad zwischen Publisher und Subscriber erhalten bleibt. \cite{403:Fernando.2021}
 
 \paragraph{Subject-Struktur}
 
@@ -82,7 +86,7 @@ Die Semantik entspricht damit dem Verhalten der MQTT-Wildcards. \cite{403:Fernan
 \paragraph{JetStream}
 \label{para:02-04-02-jetstream}
 
-NATS Core folgt dem Prinzip \textit{at most once} und speichert keine Nachrichten. Mit Version 2.2 wurde JetStream eingeführt. Es handelt sich um eine Erweiterung, die neben der Verarbeitung einzelner Events auch das Speichern kompletter Nachrichtenströme ermöglicht. Die Verwendung von Streams unterstützt damit immer eine \textit{at least once}-Zustellung. \cite{403:Fernando.2021} Darüber hinaus ist auch eine \textit{at most once}-Zustellung durch Konfigurationen seitens Publisher und Subscriber möglich. Auf der veröffentlichenden Seite muss der Header mit einer eindeutigen ID versehen werden, wodurch der Server sicherstellen kann, dass keine Duplikate im Stream auftreten. Zusätzlich muss der Subscriber statt eines einfach Acknowledgements ein Doppeltes einleiten. Dadurch wird bestätigt, dass die Nachricht nicht erneut vom Server an den Subscriber gesendet wird. \cite{909:JetStreamDeepDive} Da JetStream bei Bedarf Nachrichten persistieren und deren Historie verwalten kann, ergeben sich in diesem Fall höhere Anforderungen an Ressourcen wie Speicherplatz und Rechenleistung. Insbesondere für kleine Edge-Geräte kann die Verwendung von Streams daher ungeeignet sein. \cite{901:natsvsmqtt}
+NATS Core folgt dem Prinzip \textit{at most once} und speichert keine Nachrichten. Mit Version 2.2 wurde JetStream eingeführt. Es handelt sich um eine Erweiterung, die neben der Verarbeitung einzelner Events auch das Speichern kompletter Nachrichtenströme ermöglicht. Die Verwendung von Streams unterstützt damit immer eine \textit{at least once}-Zustellung. \cite{403:Fernando.2021} Darüber hinaus ist auch eine \textit{at most once}-Zustellung durch Konfigurationen seitens Publisher und Subscriber möglich. Auf der veröffentlichenden Seite muss der Header mit einer eindeutigen ID versehen werden, wodurch der Server sicherstellen kann, dass keine Duplikate im Stream auftreten. Zusätzlich muss der Subscriber statt eines einfachen Acknowledgements ein Doppeltes einleiten. Dadurch wird bestätigt, dass die Nachricht nicht erneut vom Server an den Subscriber gesendet wird. \cite{909:JetStreamDeepDive} Da JetStream bei Bedarf Nachrichten persistieren und deren Historie verwalten kann, ergeben sich in diesem Fall höhere Anforderungen an Ressourcen wie Speicherplatz und Rechenleistung. Insbesondere für kleine Edge-Geräte kann die Verwendung von Streams daher ungeeignet sein. \cite{901:natsvsmqtt}
 
 \paragraph{Sicherheit}
 
