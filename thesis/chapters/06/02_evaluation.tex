@@ -23,7 +23,7 @@ In \autoref{sec:01-02-research-questions} wurden drei zentrale \glspl{rq} formul
     \textbf{RQ-1} & Welche Einflussfaktoren (z.B. Nachrichtenfrequenz, Payload-Größe, Verschlüsselung) wirken sich signifikant auf die Performance der \acrshort{pubsub}-Kommunikation aus?
 \end{longtable}
 
-Die Messergebnisse zeigen eindeutig, dass die Nachrichtenfrequenz den stärksten Einfluss auf die \gls{latenz}, den \gls{jitter} und den Ressourcenbedarf besitzt. Insbesondere bei hohen Frequenzen skaliert NATS stabiler als MQTT. Die Payload-Größe beeinflusst die \gls{latenz} bei beiden Protokollen ähnlich, wobei der relative Anstieg bei MQTT leicht stärker ausfällt. Sicherheits- und Zuverlässigkeitsmechanismen erhöhen die absolute \gls{latenz} und den Ressourcenbedarf minimal, haben jedoch keinen signifikanten Einfluss auf die relativen Unterschiede zwischen den Protokollen.
+Die Messergebnisse zeigen eindeutig, dass die Nachrichtenfrequenz den stärksten Einfluss auf die \gls{latenz}, den \gls{jitter} und den Ressourcenbedarf hat. Insbesondere bei hohen Frequenzen skaliert NATS stabiler als MQTT. Die Payload-Größe beeinflusst die \gls{latenz} bei beiden Protokollen ähnlich, wobei der relative Anstieg bei MQTT leicht stärker ausfällt. Sicherheits- und Zuverlässigkeitsmechanismen erhöhen die absolute \gls{latenz} und den Ressourcenbedarf minimal, haben jedoch keinen signifikanten Einfluss auf die relativen Unterschiede zwischen den Protokollen.
 
 \vspace{1em}
 \begin{longtable}{@{}p{0.1\textwidth} p{0.8\textwidth}@{}}
@@ -41,13 +41,13 @@ Die experimentellen Ergebnisse bestätigen die in \autoref{sec:03-03-hypotheses}
 
 Neben den quantitativen Metriken wurden in \autoref{sec:03-02-metrics} auch qualitative Kriterien betrachtet, die für den praktischen Einsatz eines Kommunikationsprotokolls relevant sind. Dazu zählen insbesondere das verfügbare Ökosystem, der Konfigurations- und Wartungsaufwand sowie der Funktionsumfang der Protokolle.
 
-\paragraph{Ökosystem} MQTT besitzt den Vorteil wesentlich ausgereifter und weiter verbreitet zu sein. Es handelt sich um einen etablierten \acrshort{iso}-Standard und ist in einer Vielzahl von \gls{iot}-Plattformen integriert. Darüber hinaus gibt es eine große Anzahl unterschiedlicher Broker- und Client-Implementierungen. Diese breite Verfügbarkeit erleichtert die Integration in bestehende Systeme und senkt mögliche Einstiegshürden.
+\paragraph{Ökosystem} MQTT hat den Vorteil, wesentlich ausgereifter und weiter verbreitet zu sein. Es handelt sich um einen etablierten \acrshort{iso}-Standard und ist in einer Vielzahl von \gls{iot}-Plattformen integriert. Darüber hinaus gibt es eine große Anzahl unterschiedlicher Broker- und Client-Implementierungen. Diese breite Verfügbarkeit erleichtert die Integration in bestehende Systeme und senkt mögliche Einstiegshürden.
 
 NATS hingegen verfolgt einen stärker zentralisierten Ansatz, stellt offizielle Broker- sowie Client-Implementierungen bereit und wird vollständig als Open-Source-Projekt gepflegt. Dadurch ergibt sich ein konsistentes Ökosystem, in welchem alle Teilnehmer auf offiziellen Implementierungen basieren und über dieselben Funktionen verfügen. Dies stellt gerade für Cloud-native Architekturen einen Vorteil dar, während in klassischen \gls{iot}-Umgebungen, durch die geringere Verbreitung, eine höhere Integrationsarbeit nötig sein kann.
 
 \paragraph{Konfigurationsaufwand} 
 
-Sowohl MQTT als auch NATS lassen sich in einfachen Szenarien mit äußert minimalem Konfigurationsaufwand betreiben. Mit steigenden Anforderungen an beispielsweise Verfügbarkeit oder Sicherheitsmechanismen steigt die Komplexität deutlich an. Während bei MQTT hingegen Funktionen wie Clustering nicht Teil des Standard sind und implementierungspezifisch gelöst werden müssen, besitzt NATS eine klar definierte Architektur, die diese Funktionen systematisch unterstützt. In einem groß skalierten \gls{dt}-Szenario kann dies langfristig zu einer besseren Beherrschbarkeit des Gesamtsystems führen.
+Sowohl MQTT als auch NATS lassen sich in einfachen Szenarien mit äußert minimalem Konfigurationsaufwand betreiben. Mit steigenden Anforderungen an beispielsweise Verfügbarkeit oder Sicherheitsmechanismen steigt die Komplexität deutlich an. Während bei MQTT hingegen Funktionen wie Clustering nicht Teil des Standard sind und implementierungspezifisch gelöst werden müssen, hat NATS eine klar definierte Architektur, die diese Funktionen systematisch unterstützt. In einem groß skalierten \gls{dt}-Szenario kann dies langfristig zu einer besseren Beherrschbarkeit des Gesamtsystems führen.
 
 \paragraph{Funktionsumfang}
 

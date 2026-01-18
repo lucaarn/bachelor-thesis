@@ -65,7 +65,7 @@ Die Ergebnisse zeigen, dass große Payloads zu einem deutlich erkennbaren Anstie
 
 \vref{fig:05-02-frequency-latency} zeigt den Zusammenhang zwischen Nachrichtenfrequenz und \gls{latenz}. Während die \gls{latenz} der MQTT-Kommunikation bei \SI{2}{\kilo\hertz} und \SI{5}{\kilo\hertz} deutlich ansteigt, bleibt die Median-\gls{latenz} von NATS über alle betrachteten Frequenzen hinweg vergleichsweise stabil. Bei \SI{5}{\kilo\hertz} liegt die Median-\gls{latenz} von NATS etwa \SI{78,7}{\%} unter der von MQTT.
 
-Der Einfluss der Nachrichtenfrequenz auf den \gls{jitter} ist in \vref{fig:05-02-frequency-jitter} dargestellt. Wo der \gls{jitter} bei NATS von etwa \SI{0,119}{\ms} im Baseline-Szenario auf rund \SI{0,406}{\ms} bei \SI{5}{\kilo\hertz} ansteigt, erreicht der \gls{jitter} bei MQTT Werte von etwa \SI{20,5}{\ms}. Damit wirkt sich eine hohe Nachrichtenfrequenz insbesondere auf die Stabilität der MQTT-Kommunikation aus.
+Der Einfluss der Nachrichtenfrequenz auf den \gls{jitter} ist in \vref{fig:05-02-frequency-jitter} dargestellt. Während \gls{jitter} bei NATS von etwa \SI{0,119}{\ms} im Baseline-Szenario auf rund \SI{0,406}{\ms} bei \SI{5}{\kilo\hertz} ansteigt, erreicht der \gls{jitter} bei MQTT Werte von etwa \SI{20,5}{\ms}. Damit wirkt sich eine hohe Nachrichtenfrequenz insbesondere auf die Stabilität der MQTT-Kommunikation aus.
 
 \begin{figure}[H]
     \centering

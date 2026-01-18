@@ -20,7 +20,7 @@ Eine \gls{pubsub}-Architektur entkoppelt die Clients in drei Dimensionen \cite{0
 
 \begin{enumerate}
     \item \textbf{Räumliche Entkopplung:} Publisher und Subscriber müssen einander nicht kennen. Die Kommunikation erfolgt ausschließlich über den Broker, ohne explizite Referenzen zwischen den Teilnehmern.
-    \item \textbf{Zeitliche Entkopplung:} Publisher und Subscriber müssen nicht gleichzeitig aktiv sein. Ein Subscriber kann später Informationen empfangen, die zuvor veröffentlicht wurden.
+    \item \textbf{Zeitliche Entkopplung:} Publisher und Subscriber müssen nicht gleichzeitig aktiv sein. Ein Subscriber kann später Informationen empfangen, die zuvor veröffentlicht wurden. Dies ist grundlegend abhängig von der Protokoll-Implementierung sowie verwendeter Zuverlässigkeitsmechanismen und trifft nicht auf jede Kommunikation zu.
     \item \textbf{Synchronisationsentkopplung:} Die Veröffentlichung und Zustellung von Events blockiert keine Prozesse des Clients. Die Ereignisverarbeitung erfolgt typischerweise asynchron.
 \end{enumerate}
 
@@ -33,8 +33,7 @@ Mehrere Varianten des \gls{pubsub}-Paradigmas unterscheiden sich hinsichtlich de
 
 \paragraph{Topic-basiert}
 
-Beim topic-basierten Ansatz veröffentlichen Publisher Events unter einem bestimmten \textit{Topic}. Dabei handelt es sich typischerweise um einen String, der das Event semantisch beschreibt. Subscriber abonnieren eines oder mehrere Topics und erhalten alle zugehörigen Events.
-Topic-Hierarchien eignen sich um eine Struktur oder Beziehung zwischen Themen abzuleiten. Wird ein Topic abonniert, schließt die Subscription auch alle Subtopics ein.
+Beim topic-basierten Ansatz veröffentlichen Publisher Events unter einem bestimmten \textit{Topic}. Dabei handelt es sich typischerweise um einen String, der das Event semantisch beschreibt. Subscriber abonnieren eines oder mehrere Topics und erhalten alle zugehörigen Events. Topic-Hierarchien eignen sich um eine Struktur oder Beziehung zwischen Themen abzuleiten. Sie ermöglichen außerdem eine Implementierung bei der die Subscription eines Topics auch alle Subtopics einschließt.
 
 \paragraph{Inhaltsbasiert}
 
