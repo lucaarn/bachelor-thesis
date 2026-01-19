@@ -42,9 +42,7 @@ Nachfolgend werden zuerst die \nameref{para:04-02-01-system} des Testsystems dar
 \paragraph{Technologien und Werkzeuge}
 \label{para:04-02-01-technologies}
 
-\vref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung und der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen.
-
-Für die Implementierung der Clients werden die Bibliotheken \texttt{aiomqtt} für MQTT und \texttt{nats-py} für NATS verwendet. Beide Bibliotheken basieren auf \texttt{asyncio} und ermöglichen eine nicht-blockierende Verarbeitung eingehender sowie ausgehender Nachrichten. Als Broker kommen die offiziellen Docker \gls{image}s von Eclipse Mosquitto und NATS zum Einsatz.
+\vref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung und der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen. Für die Implementierung der Clients werden die Bibliotheken \texttt{aiomqtt} für MQTT und \texttt{nats-py} für NATS verwendet. Beide Bibliotheken basieren auf \texttt{asyncio} und ermöglichen eine nicht-blockierende Verarbeitung eingehender sowie ausgehender Nachrichten. Als Broker kommen die offiziellen Docker \gls{image}s von Eclipse Mosquitto und NATS zum Einsatz.
 
 \vspace{1em}
 \begin{table}
@@ -111,6 +109,8 @@ class SubscriberConfig(BaseConfig):
 \label{para:04-02-03-02-message-generation}
 
 Ein zentrales Ziel der Testumgebung ist das Generieren von Nachrichten mit fester Größe, um die in \vref{tab:03-02-scenarios} definierten \nameref{tab:03-02-scenarios} korrekt abzubilden. Hierzu wird der Payload einer Nachricht dynamisch so erzeugt, dass eine vorgegebene Zielgröße exakt erreicht wird. Die Nachrichten bestehen aus strukturierten Metadaten (Zeitstempel und ID der Nachricht) sowie einem variablen Padding-Anteil. Es wird eine deterministische Generierung der Nachrichten sichergestellt, um Reproduzierbarkeit zu gewährleisten.
+
+\pagebreak
 
 \paragraph{Datenlogging}
 

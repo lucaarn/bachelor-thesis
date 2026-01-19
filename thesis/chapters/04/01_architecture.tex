@@ -14,8 +14,6 @@ Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikations
 
 \paragraph{Isolation} Jede Komponente des Systems läuft in einem eigenen \gls{container}, wodurch die gegenseitige Beeinflussung minimiert werden.
 
-\pagebreak
-
 \paragraph{Messbarkeit} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese für die spätere Analyse auf dem \gls{host}. Die Metriken umfassen Metadaten für einen vollständigen Testdurchlauf, Messwerte eines einzelnen Clients sowie die Performance jedes \gls{container}s.
 
 \paragraph{Protokollneutralität} Die Architektur ist so gestaltet, dass sowohl MQTT als auch NATS ohne grob strukturelle Änderungen evaluiert werden können. Die protokollspezifische Logik beschränkt sich auf die Client-Implementierung.
@@ -86,8 +84,6 @@ Da alle \gls{container} auf demselben \gls{host} ausgeführt werden, nutzen Publ
 \label{subsec:04-01-05-lifecycle}
 
 Der Ablauf eines Testdurchlaufs ist sequenziell gestaltet, um konsistente Startbedingungen sicherzustellen. Zunächst wird der Metadaten-Service gestartet und nach erfolgreichem Schreiben der Daten beendet. Anschließend werden schrittweise der Service zum Ressourcen-Monitoring, der Broker sowie die Clients gestartet. Abhängig von der Anzahl der Clients wird für eine Zeitperiode gewartet, in der sich alle Clients mit dem Broker verbinden können. Nach Ablauf der Zeit beginnen alle Publisher gleichzeitig mit der Veröffentlichung der Nachrichten. Dieser Ablauf stellt sicher, dass sämtliche relevanten Metriken erfasst werden und keine Nachrichten aufgrund nicht verfügbarer Komponenten verloren gehen.
-
-\pagebreak
 
 \subsection{Abgrenzung}
 

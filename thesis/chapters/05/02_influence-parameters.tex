@@ -239,7 +239,7 @@ Zuletzt werden die Messwerte für das Szenario mit der Verwendung von \acrshort{
 
 In \vref{fig:05-02-security-resources-broker-cpu} ist die CPU-Auslastung der Broker dargestellt. Während beim NATS-Broker nahezu keine Änderungen zu verzeichnen sind, verdoppelt sich die Last des MQTT-Brokers etwa. Trotz dessen ist die Auslastung des MQTT-Brokers geringfügig niedriger als die des NATS-Brokers. \vref{fig:05-02-security-resources-publisher-cpu} stellt exemplarisch für die Clients die Auslastung der Publisher-\gls{container} dar. Sowohl MQTT als auch NATS weisen ähnliche Anstiege von etwa \SI{39,0}{\%} und \SI{54,4}{\%} auf. Auch im Szenario Security-Szenario ist die CPU-Auslastung des NATS-Publishers rund \SI{43,7}{\%} geringer. Ein sehr ähnliches Verhalten zeigt sich bei den Subscribern, wo die Auslastung des MQTT-Clients geringfügig stärker zunimmt und ebenfalls der NATS-Subscriber weiterhin eine geringere Last aufweist.
 
-\begin{figure}
+\begin{figure}[H]
     \centering
     \begin{minipage}[t]{0.48\textwidth}
         \centering
@@ -257,8 +257,6 @@ In \vref{fig:05-02-security-resources-broker-cpu} ist die CPU-Auslastung der Bro
 \end{figure}
 
 Sicherheitsmechanismen haben konkret in diesem Szenario ebenfalls keinen Einfluss auf den \gls{durchsatz}. Es tritt kein \gls{paketverlust} auf.
-
-\pagebreak
 
 \paragraph{Zusammenfassung}
 

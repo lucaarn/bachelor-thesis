@@ -1,7 +1,7 @@
 \section{Bewertungsmetriken und Szenarien}
 \label{sec:03-02-metrics}
 
-Aufbauend auf den in \autoref{sec:03-01-realtime-communication} aufgestellten domänenspezifischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt} wird hier der Bewertungsrahmen zur Evaluation der Protokolle aufgestellt. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \autoref{subsec:03-02-04-scenarios} werden die zuvor formulierten Anforderungen auf messbare Szenarien abgebildet, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
+Aufbauend auf den in \vref{sec:03-01-realtime-communication} aufgestellten domänenspezifischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt} wird hier der Bewertungsrahmen zur Evaluation der Protokolle aufgestellt. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \autoref{subsec:03-02-04-scenarios} werden die zuvor formulierten Anforderungen auf messbare Szenarien abgebildet, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
 
 \subsection{Quantitative Metriken}
 \label{subsec:03-02-01-quantitive}
@@ -90,7 +90,7 @@ Eine höhere Anzahl Clients verursacht auch einen größeren Broker-Traffic. Das
 
 \paragraph{Zuverlässigkeit}
 
-Wie in \autoref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert dieses Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream kann mit einem Stream von Nachrichten arbeiten, wodurch Persistenz und eine Art \gls{qos} gewährleistet wird. MQTT unterstützt konkrete \gls{qos}-Level und die Retain-Flag für die Persistenz der zuletzt eingetroffenen Nachricht. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen. In \vref{tab:03-02-scenarios} bezeichnet \glqq Minimum\grqq{} die Verwendung von NATS ohne einen Nachrichtenstream und bei MQTT \gls{qos}~0 sowie keine Retain-Nachrichten. In den Szenarien mit Zuverlässigkeit \glqq Maximum\grqq{} werden bei MQTT Retain-Nachrichten mit \gls{qos}~2 und bei NATS ein Stream inklusive Deduplizierung von Nachrichten und doppelten Acknowledgements verwendet.
+Wie in \vref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert dieses Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream kann mit einem Stream von Nachrichten arbeiten, wodurch Persistenz und eine Art \gls{qos} gewährleistet wird. MQTT unterstützt konkrete \gls{qos}-Level und die Retain-Flag für die Persistenz der zuletzt eingetroffenen Nachricht. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen. In \vref{tab:03-02-scenarios} bezeichnet \glqq Minimum\grqq{} die Verwendung von NATS ohne einen Nachrichtenstream und bei MQTT \gls{qos}~0 sowie keine Retain-Nachrichten. In den Szenarien mit Zuverlässigkeit \glqq Maximum\grqq{} werden bei MQTT Retain-Nachrichten mit \gls{qos}~2 und bei NATS ein Stream inklusive Deduplizierung von Nachrichten und doppelten Acknowledgements verwendet.
 
 \paragraph{Sicherheit}
 
