@@ -6,7 +6,9 @@ Aufbauend auf den in \vref{sec:03-01-realtime-communication} aufgestellten domä
 \subsection{Quantitative Metriken}
 \label{subsec:03-02-01-quantitive}
 
-Die quantitativen Metriken dienen als Grundlage für die experimentelle Evaluation. Adressiert werden die in zuvor dargestellten \nameref{subsec:03-01-02-communication-reqs}.
+Die Definition quantitativer Metriken dient als Grundlage für die experimentelle Evaluation. Adressiert werden die zuvor in \autoref{subsec:03-01-02-communication-reqs} dargestellten \nameref{subsec:03-01-02-communication-reqs}.
+
+\pagebreak
 
 \paragraph{\gls{latenz}}
 
@@ -88,6 +90,8 @@ Neben dem Payload ist auch die Frequenz an gesendeten Nachrichten ausschlaggeben
 
 Eine höhere Anzahl Clients verursacht auch einen größeren Broker-Traffic. Das ist gerade der Fall, wenn mehrere Publisher an das gleiche Topic senden und die Subscriber benachrichtigt werden müssen. Entsprechend erfolgt die Betrachtung von drei Szenarien, in denen die Anzahl an Publishern und Subscribern variiert wird.
 
+\pagebreak
+
 \paragraph{Zuverlässigkeit}
 
 Wie in \vref{subsec:03-02-02-parameters} bereits aufgezeigt, erfordert dieses Szenario für MQTT und NATS unterschiedliche Herangehensweisen. NATS JetStream kann mit einem Stream von Nachrichten arbeiten, wodurch Persistenz und eine Art \gls{qos} gewährleistet wird. MQTT unterstützt konkrete \gls{qos}-Level und die Retain-Flag für die Persistenz der zuletzt eingetroffenen Nachricht. Die Verwendung dieser Eigenschaften soll eine Vergleichbarkeit der Protokolle schaffen. In \vref{tab:03-02-scenarios} bezeichnet \glqq Minimum\grqq{} die Verwendung von NATS ohne einen Nachrichtenstream und bei MQTT \gls{qos}~0 sowie keine Retain-Nachrichten. In den Szenarien mit Zuverlässigkeit \glqq Maximum\grqq{} werden bei MQTT Retain-Nachrichten mit \gls{qos}~2 und bei NATS ein Stream inklusive Deduplizierung von Nachrichten und doppelten Acknowledgements verwendet.
@@ -126,11 +130,11 @@ Verschlüsselung und \gls{authentifizierung} sind essenziell für die Sicherheit
         06\_scale\_sub  & --                  & --                  & 1 / 10  & --       & -- \\
         07\_scale\_both & --                  & --                  & 10 / 10 & --       & -- \\
         08\_reliability & --                  & --                  & --      & Maximum  & -- \\
-        09\_security    & --                  & --                  & --      & --       & \acrshort{tls}, Auth \\
+        09\_security    & --                  & --                  & --      & --       & \acrshort{tls}, \glslink{authentifizierung}{Auth} \\
         \bottomrule
     \end{tabularx}
     \caption{Testszenarien}
     \label{tab:03-02-scenarios}
 \end{table}
 
-\todo{Szenarien für Paketverlust ergänzen?}
+\pagebreak
