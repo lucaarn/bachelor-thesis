@@ -176,18 +176,6 @@ nats-publisher:
     - nats
 \end{codebox}
 
-\paragraph{\gls{image}s}
-
-Die in Python implementierten Clients werden in einer \gls{dockerfile} angegeben, um daraus die benötigten \gls{image}s zu bauen. Dabei wird pro Protokoll ein \gls{image} verwendet, wobei die \gls{dockerfile}s für MQTT und NATS einem einheitlichen Schema folgen. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Es werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. \vref{lst:04-02-dockerfile} zeigt die bedingte Ausführung am Ende der \gls{dockerfile}. Dies ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber.
-
-\begin{codebox}[label={lst:04-02-dockerfile}]{Dockerfile}{Auszug aus Dockerfile für MQTT Services}
-CMD if [ "$ROLE" = "publisher" ]; then \
-        python -u mqtt/publisher.py; \
-    else \
-        python -u mqtt/subscriber.py; \
-    fi
-\end{codebox} 
-
 \paragraph{Umgebungsvariablen}
 
 In \autoref{para:04-02-03-01-configuration} wurde die \nameref{para:04-02-03-01-configuration} der Clients unter Verwendung von Umgebungsvariablen beschrieben. Die Verwaltung dieser Variablen erfolgt zum einen über eine \texttt{.env}-Datei, die das spezifische Szenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen.
@@ -203,6 +191,18 @@ Es werden Abhängigkeiten zwischen den Services definiert, um das in \autoref{su
 \paragraph{Profile}
 
 Ein zentraler Punkt für die isolierte Betrachtung der Protokolle ist die Verwendung von Profilen. Broker und Clients werden dabei entweder MQTT oder NATS zugeordnet und können unter Angabe von \texttt{----profile \textless mqtt|nats\textgreater} einzeln gestartet werden.
+
+\paragraph{\gls{image}s}
+
+Die in Python implementierten Clients werden in einer \gls{dockerfile} angegeben, um daraus die benötigten \gls{image}s zu bauen. Dabei wird pro Protokoll ein \gls{image} verwendet, wobei die \gls{dockerfile}s für MQTT und NATS einem einheitlichen Schema folgen. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Es werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. \vref{lst:04-02-dockerfile} zeigt die bedingte Ausführung am Ende der \gls{dockerfile}. Dies ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber.
+
+\begin{codebox}[label={lst:04-02-dockerfile}]{Dockerfile}{Auszug aus Dockerfile für MQTT Services}
+CMD if [ "$ROLE" = "publisher" ]; then \
+        python -u mqtt/publisher.py; \
+    else \
+        python -u mqtt/subscriber.py; \
+    fi
+\end{codebox}
 
 \paragraph{Skalierung}
 
@@ -242,6 +242,8 @@ RETAIN_MESSAGES=false
 NATS_SUBJECT=test.baseline
 JETSTREAM=false
 \end{codebox}
+
+\pagebreak
 
 \paragraph{Testablauf}
 

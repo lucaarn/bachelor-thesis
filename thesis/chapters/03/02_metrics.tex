@@ -44,7 +44,7 @@ Folgende Parameter lassen sich sowohl für MQTT und NATS gleichermaßen variiere
     \item \textbf{Sicherheit:} Verwendung von \acrshort{tls} und \gls{authentifizierung} für zusätzlichen Overhead
 \end{itemize}
 
-Da \gls{autorisierung} nicht Teil des MQTT-Standards und abhängig von der Broker-Implementierung ist, wird für beide Protokolle auf diesen Sicherheitsmechanismus verzichtet.
+Da die Umsetzung von \gls{autorisierung} zwar bei NATS implementiert, jedoch kein Teil des MQTT-Standards und abhängig von der Broker-Implementierung ist, wird für beide Protokolle auf diesen Sicherheitsmechanismus verzichtet.
 
 \paragraph{Protokollspezifische Parameter}
 
@@ -56,7 +56,7 @@ Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich spezi
     \item \textbf{NATS JetStream:} Vergleich zwischen NATS ohne und mit der Verwendung von Streams
 \end{itemize}
 
-Es wird bewusst lediglich NATS JetStream betrachtet, da auch für MQTT nur eine Broker-Implementierung verwendet wird. JetStream ermöglicht einen vielseitigen Einsatz auch ohne die Verwendung von Streams. Außerdem wird bei NATS auf die Verwendung von Clusterung verzichtet, da dies kein Bestandteil des MQTT-Standards ist.
+Es wird bewusst lediglich NATS JetStream betrachtet, da auch für MQTT lediglich eine Broker-Implementierung verwendet wird. JetStream ermöglicht einen vielseitigen Einsatz auch ohne die Verwendung von Streams. Außerdem wird bei NATS auf die Verwendung von Clusterung verzichtet, da dies kein Bestandteil des MQTT-Standards ist.
 
 \subsection{Qualitative Metriken}
 \label{subsec:03-02-03-qualitative}
