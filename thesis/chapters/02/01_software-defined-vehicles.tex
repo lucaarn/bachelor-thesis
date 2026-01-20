@@ -7,7 +7,7 @@ Im Folgenden wird die Entwicklung der \gls{e/e}-Architektur von klassischen, ver
 
 \subsection{Entwicklung der E/E-Architektur}
 
-Die Funktionsumfänge moderner Fahrzeuge steigen kontinuierlich, insbesondere aufgrund softwarebasierter Funktionen wie komplexer \glspl{fas}, Anforderungen an das Infotainment oder Konnektivitätsfunktionen. Damit einher geht ein deutliches Wachstum der benötigten Rechenleistung. Diese Entwicklungen spiegeln sich im Wandel der Fahrzeugarchitektur wider. \cite{000:Anderson.2025} \vref{fig:02-01-architecture-evolution} zeigt die Weiterentwicklung von verteilten über domänenspezifische Steuergeräte hin zu einer zonalen und schließlich vollständig zentrierten Architektur \cite{001:Khamis.2025}.
+Die Funktionsumfänge moderner Fahrzeuge steigen kontinuierlich, insbesondere aufgrund softwarebasierter Funktionen wie komplexer \glspl{fas}, Anforderungen an das Infotainment oder Konnektivitätsfunktionen. Damit einher geht ein deutliches Wachstum der benötigten Rechenleistung. \cite{000:Anderson.2025} Darüber hinaus steigen aufgrund der größeren Datenmengen auch die Anforderungen an das verwendete Bussystem \cite{003:Teixeira.2024}. Diese Entwicklungen spiegeln sich im Wandel der Fahrzeugarchitektur wider. \vref{fig:02-01-architecture-evolution} zeigt die Weiterentwicklung von verteilten über domänenspezifische Steuergeräte hin zu einer zonalen und schließlich vollständig zentrierten Architektur \cite{001:Khamis.2025}.
 
 \begin{figure}[H]
     \centering
@@ -22,7 +22,7 @@ Traditionelle Fahrzeuge, im Folgenden als\break\glspl{hdv} bezeichnet, basieren 
 
 \paragraph{SDV 1.0 (Domänenarchitektur)}
 
-Die zunehmende Integration von Funktionen führte zur Konsolidierung mehrerer verwandter Funktionen in Domänen. Eine Domäne wird durch ein leistungsfähigeres Steuergerät, eine \gls{dcu}, koordiniert, beispielsweise für \gls{fas} oder Infotainment. \cite{001:Khamis.2025} Dadurch reduziert sich die Anzahl verteilter \glspl{ecu} und innerhalb einer Domäne werden Funktionen effizienter integriert \cite{000:Anderson.2025}. Die domänenbasierte Architektur verbessert zwar die interne Datenverarbeitung, bleibt jedoch weiterhin stark hardwaregebunden \cite{001:Khamis.2025}. Zudem erfordert die Zusammenfassung in Domänen weiterhin eine ineffiziente domänenübergreifende Kommunikation über Gateway-Strukturen \cite{000:Anderson.2025}.
+Die zunehmende Integration von Funktionen führte zur Konsolidierung mehrerer verwandter Funktionen in Domänen. Eine Domäne wird durch ein leistungsfähigeres Steuergerät, eine \gls{dcu}, koordiniert, beispielsweise für \gls{fas} oder Infotainment. \cite{001:Khamis.2025} Dadurch reduziert sich die Anzahl verteilter \glspl{ecu} und innerhalb einer Domäne werden Funktionen effizienter integriert \cite{000:Anderson.2025}. Die domänenbasierte Architektur verbessert zwar die interne Datenverarbeitung, bleibt jedoch weiterhin stark hardwaregebunden \cite{001:Khamis.2025}. Zudem erfordert die Zusammenfassung in Domänen weiterhin eine ineffiziente domänenübergreifende Kommunikation über Gateway-Strukturen \cite{000:Anderson.2025}. Zwischen leistungsfähigeren \glspl{ecu} wird zunehmend Ethernet für die Kommunikation eingesetzt, während \gls{can} und \gls{lin} weiterhin die Randbereiche der Architektur abdecken \cite{003:Teixeira.2024}.
 
 \paragraph{SDV 2.0 (Zonale Architektur)}
 
