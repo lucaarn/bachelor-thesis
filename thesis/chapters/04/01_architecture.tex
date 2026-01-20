@@ -1,14 +1,14 @@
 \section{Systemarchitektur}
 \label{sec:04-01-architecture}
 
-Die prototypische Testumgebung folgt einer containerbasierten Architektur, die eine reproduzierbare und vergleichbare Untersuchung beider \gls{pubsub}-Protokolle ermöglicht. Ziel der Architektur ist es, den Datenaustausch zwischen einem \gls{sdv} und einem \gls{dt} in abstrahierter Form nachzubilden und dabei den Einfluss der eingesetzten Protokolle isoliert zu analysieren. Dieses Kapitel beschreibt den konzeptionellen Aufbau des Systems, die Interaktion der einzelnen Komponenten sowie zentrale Entwurfsentscheidungen.
+Die prototypische Testumgebung folgt einer containerbasierten Architektur, die eine reproduzierbare und vergleichbare Untersuchung der beiden \gls{pubsub}-Protokolle ermöglicht. Ziel der Architektur ist es, den Datenaustausch zwischen einem \gls{sdv} und einem \gls{dt} in abstrahierter Form nachzubilden und dabei den Einfluss der eingesetzten Protokolle isoliert zu analysieren. Dieses Kapitel beschreibt den konzeptionellen Aufbau des Systems, die Interaktion der einzelnen Komponenten sowie zentrale Entwurfsentscheidungen.
 
 \subsection{Überblick}
 \label{subsec:04-01-01-overview}
 
-Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikationsparadigma (vgl. \autoref{subsec:02-03-01-paradigm}) und bildet den Datenaustausch zwischen Publishern, einem zentralen Broker und Subscribern nach. Ziel ist eine isolierte Testumgebung, in der verschiedene Protokolle unter identischen Randbedingungen evaluiert werden können. Der Entwurf der Architektur folgt dabei den nachfolgenden Prinzipien.
+Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikationsparadigma (vgl. \autoref{subsec:02-03-01-paradigm}) und bildet den Datenaustausch zwischen Publishern, einem zentralen Broker und Subscribern nach. Ziel ist eine isolierte Testumgebung, in der verschiedene Protokolle unter identischen Randbedingungen evaluiert werden können. Der Entwurf der Architektur folgt dabei den folgenden Prinzipien.
 
-\paragraph{Reproduzierbarkeit} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Ermöglicht wird dies durch die Verwendung von \gls{container}n und deterministischen Testabläufen.
+\paragraph{Reproduzierbarkeit} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Dies wird durch die Verwendung von \gls{container}n und deterministischen Testabläufen ermöglicht.
 
 \paragraph{Skalierbarkeit} Die Architektur muss eine flexible Skalierung der Publisher und Subscriber ermöglichen, um die verschiedenen Test- und Last-Szenarien durchführen zu können. Die Anzahl der Clients ist zur Laufzeit ohne Code-Änderungen konfigurierbar.
 
@@ -38,21 +38,21 @@ Jede Publisher-Instanz läuft in einem eigenen \gls{container} und simuliert ein
 \paragraph{Subscriber}
 \label{subsubsec:04-01-02-03-subscriber}
 
-Auch jede Subscriber-Instanz wird in einem eigenen \gls{container} ausgeführt und registriert sich beim Broker für ein definiertes Topic beziehungsweise Subject. Die empfangenen Nachrichten werden verarbeitet und mit zusätzlichen Messwerten, insbesondere dem Empfangszeitpunkt, angereichert. Auf Basis dieser Informationen kann die Ende-zu-Ende-\gls{latenz} berechnet werden. Die Subscriber bleiben für einen vordefinierten Zeitraum aktiv, um auch verzögert eintreffende Nachrichten berücksichtigen zu können, und beenden anschließend kontrolliert die Verbindung zum Broker.
+Auch jede Subscriber-Instanz wird in einem eigenen \gls{container} ausgeführt und registriert sich beim Broker für ein definiertes Topic beziehungsweise Subject. Die empfangenen Nachrichten werden verarbeitet und mit zusätzlichen Messwerten, insbesondere dem Empfangszeitpunkt, angereichert. Auf Basis dieser Informationen kann die Ende-zu-Ende-\gls{latenz} berechnet werden. Die Subscriber bleiben für einen vordefinierten Zeitraum aktiv, um auch verzögert eintreffende Nachrichten berücksichtigen zu können. Anschließend beenden sie die Verbindung zum Broker kontrolliert.
 
 \paragraph{Metadaten-Service}
 \label{subsubsec:04-01-02-04-metadata}
 
-Ein zusätzlicher Service dient der Erfassung von Metadaten zu jedem Testdurchlauf. Dieser Service wird vor Beginn der eigentlichen Kommunikation gestartet und persistiert Informationen wie die eindeutige ID des Durchlaufs, den Ausführungszeitpunkt sowie die gewählten Testparameter. Dadurch wird eine eindeutige Zuordnung der Messergebnisse zu den jeweiligen Szenarien ermöglicht.
+Ein zusätzlicher Service dient der Erfassung von Metadaten zu jedem Testdurchlauf. Dieser Service wird vor Beginn der eigentlichen Kommunikation gestartet und persistiert Metadaten wie die eindeutige ID des Durchlaufs, den Ausführungszeitpunkt sowie die gewählten Testparameter. Dadurch wird eine eindeutige Zuordnung der Messergebnisse zu den jeweiligen Szenarien ermöglicht.
 
 \paragraph{Ressourcen-Monitoring}
 
-Ein weiterer unterstützender Service erfasst während der Laufzeit eines Testdurchlaufs den Ressourcenverbrauch der beteiligten \gls{container}. Er misst die \acrshort{cpu}- und \acrshort{ram}-Auslastung einzelner \gls{container} und persistiert diese Informationen für die spätere Analyse.
+Ein weiterer unterstützender Service erfasst während der Laufzeit eines Testdurchlaufs den Ressourcenverbrauch der beteiligten \gls{container}. Er misst die \acrshort{cpu}- und \acrshort{ram}-Auslastung der jeweiligen \gls{container} und persistiert diese Informationen für die spätere Analyse.
 
 \subsection{Persistierung}
 \label{subsec:04-01-03-persistence}
 
-Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host} gespeichert. Die \gls{container} exportieren ihre Ergebnisdateien über Docker Volumes aus dem \gls{container}-Dateisystem. Die Testdurchläufe werden gruppiert nach verwendetem Protokoll und durchgeführtem Szenario. Für jeden Testdurchlauf wird ein eigenes Verzeichnis mit einer eindeutigen ID angelegt. Dieses Verzeichnis enthält sowohl die Metadaten des Durchlaufs als auch die von den Publishern, Subscribern und dem Ressourcen-Monitoring erzeugten Messdateien. \vref{fig:04-01-01-directory-structure-of-measurements} zeigt die resultierende Verzeichnisstruktur.
+Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host} gespeichert. Die \gls{container} exportieren ihre Ergebnisdateien über Volumes aus ihren \gls{container}-Dateisystemen. Die Testdurchläufe werden nach verwendetem Protokoll und durchgeführtem Szenario gruppiert. Für jeden Testdurchlauf wird ein eigenes Verzeichnis mit einer eindeutigen ID angelegt. Dieses Verzeichnis enthält sowohl die Metadaten des Durchlaufs als auch die von den Publishern, Subscribern und dem Ressourcen-Monitoring erzeugten Messdateien. \vref{fig:04-01-01-directory-structure-of-measurements} zeigt die resultierende Verzeichnisstruktur.
 
 \begin{figure}[H]
         \begin{tikzpicture}[
@@ -80,15 +80,15 @@ Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host}
 
 \subsection{Messgenauigkeit}
 
-Da alle \gls{container} auf demselben \gls{host} ausgeführt werden, nutzen Publisher und Subscriber eine gemeinsame Systemzeit. Eine zusätzliche Zeitsynchronisation ist daher nicht erforderlich. Die gemessenen \gls{latenz}en repräsentieren folglich ausschließlich den protokoll- und systembedingten Overhead innerhalb der Testumgebung und dienen dem relativen Vergleich der Protokolle und Konfigurationen.
+Da alle \gls{container} auf demselben \gls{host} ausgeführt werden, nutzen Publisher und Subscriber eine gemeinsame Systemzeit. Eine zusätzliche Zeitsynchronisation ist daher nicht erforderlich. Die gemessenen \gls{latenz}en repräsentieren daher ausschließlich den protokoll- und systembedingten Overhead innerhalb der Testumgebung und dienen dem relativen Vergleich der Protokolle und Konfigurationen.
 
 \subsection{Lebenszyklus}
 \label{subsec:04-01-05-lifecycle}
 
-Der Ablauf eines Testdurchlaufs ist sequenziell gestaltet, um konsistente Startbedingungen sicherzustellen. Zunächst wird der Metadaten-Service gestartet und nach erfolgreichem Schreiben der Daten beendet. Anschließend werden schrittweise der Service zum Ressourcen-Monitoring, der Broker sowie die Clients gestartet. Abhängig von der Anzahl der Clients wird für eine Zeitperiode gewartet, in der sich alle Clients mit dem Broker verbinden können. Nach Ablauf der Zeit beginnen alle Publisher gleichzeitig mit der Veröffentlichung der Nachrichten. Dieser Ablauf stellt sicher, dass sämtliche relevanten Metriken erfasst werden und keine Nachrichten aufgrund nicht verfügbarer Komponenten verloren gehen.
+Der Ablauf eines Testdurchlaufs ist sequenziell gestaltet, um konsistente Startbedingungen sicherzustellen. Zunächst wird der Metadaten-Service gestartet und nach erfolgreichem Schreiben der Daten beendet. Anschließend werden schrittweise der Service zum Ressourcen-Monitoring, der Broker sowie die Clients gestartet. Abhängig von der Anzahl der Clients wird eine Startzeit festgelegt, bis zu der sich alle Clients mit dem Broker verbinden. Nach Ablauf dieser Wartezeit beginnen alle Publisher gleichzeitig mit der Veröffentlichung der Nachrichten. Dieser Ablauf stellt sicher, dass sämtliche relevanten Metriken erfasst werden und keine Nachrichten aufgrund nicht verfügbarer Komponenten verloren gehen.
 
 \pagebreak
 
 \subsection{Abgrenzung}
 
-Reale Fahrzeughardware, drahtlose Übertragungstechnologien oder Cloud-Infrastrukturen sind kein Bestandteil der beschriebenen Systemarchitektur. Diese Aspekte werden bewusst abstrahiert, um den Einfluss der Kommunikationsprotokolle isoliert und unter kontrollierten Bedingungen untersuchen zu können.
+Reale Fahrzeughardware, drahtlose Übertragungstechnologien oder Cloud-Infrastrukturen sind nicht Bestandteil der beschriebenen Systemarchitektur. Diese Aspekte werden bewusst abstrahiert, um den Einfluss der Kommunikationsprotokolle isoliert und unter kontrollierten Bedingungen untersuchen zu können.
