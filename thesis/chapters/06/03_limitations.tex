@@ -11,7 +11,7 @@ Abschließend werden in diesem Abschnitt die Limitationen der durchgeführten Un
 
 \paragraph{Begrenzte Skalierung} Die Skalierung der Clients beschränkte sich auf maximal zehn Publisher und zehn Subscriber. Damit erlaubt die Untersuchung Aussagen über relative Tendenzen hinsichtlich der Skalierung. Es sind allerdings keine belastbaren Aussagen über das Verhalten bei einer sehr großen Anzahl Clients, wie in realen Szenarien, möglich.
 
-\paragraph{Begrenzte Ressourcen des \gls{host}s} Da alle \gls{container} auf einem \gls{host} ausgeführt wurden, teilten sich diese auch CPU- und RAM-Ressourcen. Entsprechend kann die gegenseitige Beeinflussung der Komponenten nicht vollständig ausgeschlossen werden. Gerade unter sehr hoher Auslastung können Messergebnisse beeinflusst sein, was die absolute Vergleichbarkeit einzelner Messpunkte einschränkt.
+\paragraph{Begrenzte Ressourcen des \gls{host}s} Da alle \gls{container} auf einem \gls{host} ausgeführt wurden, teilten sich diese auch \acrshort{cpu}- und \acrshort{ram}-Ressourcen. Entsprechend kann die gegenseitige Beeinflussung der Komponenten nicht vollständig ausgeschlossen werden. Gerade unter sehr hoher Auslastung können Messergebnisse beeinflusst sein, was die absolute Vergleichbarkeit einzelner Messpunkte einschränkt.
 
 \paragraph{MQTT-Broker} Für MQTT wurde ausschließlich der Broker Mosquitto verwendet. Die Ergebnisse sind damit nicht direkt auf andere Broker-Implementierungen übertragbar und stellen eher die konkreten Grenzen der Implementierung statt des Protokolls dar.
 
