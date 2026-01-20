@@ -3,7 +3,7 @@
 
 Das Baseline-Szenario dient als Referenzpunkt für den Vergleich der beiden Protokolle unter minimalen Anforderungen an die Kommunikation. Aufgrund der geringen Payload-Größe, niedrigen Nachrichtenfrequenz und einfachen Topologie fallen die absoluten Werte der quantitativen Metriken insgesamt sehr niedrig aus. Dennoch erlaubt dieses Szenario bereits eine grundlegende relative Gegenüberstellung von MQTT und NATS. Im Folgenden werden die gemessenen Metriken getrennt voneinander betrachtet.
 
-\paragraph{\gls{latenz}}
+\paragraph{Latenz}
 
 Der Boxplot in \vref{fig:05-01-latency} zeigt die Verteilung der gemessenen \gls{latenz}en für beide Protokolle. Der schwarze Strich innerhalb der Box stellt die Median-\gls{latenz} dar. Die Begrenzung der Box stellt das untere und obere Quartil dar. Die Whisker umfassen alle Werte des 99\%-Quantils. Bereits im Baseline-Szenario sind Unterschiede erkennbar. Die Median-\gls{latenz} der Kommunikation über NATS liegt bei etwa \SI{0,250}{\ms} und ist damit rund \SI{26,3}{\%} geringer als bei MQTT. Darüber hinaus weist MQTT eine größere Streuung der \gls{latenz}werte auf. Dies zeigt sich insbesondere im \gls{jitter}, der als Standardabweichung der \gls{latenz} bei MQTT etwa \SI{0,874}{\ms} beträgt, während er bei NATS bei rund \SI{0,119}{\ms} liegt.
 
@@ -14,11 +14,11 @@ Der Boxplot in \vref{fig:05-01-latency} zeigt die Verteilung der gemessenen \gls
     \label{fig:05-01-latency}
 \end{figure}
 
-\paragraph{\gls{durchsatz}}
+\paragraph{Durchsatz}
 
 Aufgrund der geringen Anforderungen des Baseline-Szenarios erreichen beide Protokolle die vorgegebene Frequenz ohne Einschränkungen. Der gemessene \gls{durchsatz} entspricht bei MQTT und NATS jeweils der Konfiguration von \SI{200}{\Hz}.
 
-\paragraph{\gls{paketverlust}}
+\paragraph{Paketverlust}
 
 Im Baseline-Szenario tritt bei beiden Protokollen kein \gls{paketverlust} auf. Über alle Durchläufe hinweg wurden alle vom Publisher gesendeten Nachrichten erfolgreich vom Subscriber empfangen.
 
