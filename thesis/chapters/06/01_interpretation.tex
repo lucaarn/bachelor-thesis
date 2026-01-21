@@ -1,7 +1,7 @@
 \section{Interpretation der Ergebnisse}
 \label{sec:06-01-interpretation}
 
-Nachfolgend werden die zuvor präsentierten Ergebnisse interpretiert und technisch eingeordnet. Ziel ist es, die beobachteten Unterschiede zwischen MQTT und NATS auf protokollspezifische Eigenschaften zurückzuführen. Der Fokus liegt dabei auf den Zusammenhängen zwischen den variierten Parametern und den gemessenen Metriken.
+Im Folgenden werden die zuvor präsentierten Ergebnisse interpretiert und technisch eingeordnet. Ziel ist es, die beobachteten Unterschiede zwischen MQTT und NATS auf protokollspezifische Eigenschaften zurückzuführen. Der Fokus liegt dabei auf den Zusammenhängen zwischen den variierten Parametern und den gemessenen Metriken.
 
 \subsection{Latenzverhalten}
 
@@ -9,19 +9,19 @@ Die \gls{latenz} stellt eine zentrale Kenngröße für den Austausch von Echtzei
 
 Die Ursache hierfür liegt primär in der unterschiedlichen Architektur der Protokolle. NATS wurde als leichtgewichtiges Messaging-System mit minimalem Protokoll-Overhead konzipiert, wodurch die Verarbeitungszeit pro Nachricht sowohl im Broker als auch auf Client-Seite gering bleibt. MQTT verfolgt hingegen einen stärker generalisierten Ansatz, der zusätzliche Protokoll- und Verwaltungslogik erfordert und damit einen höheren Verarbeitungsaufwand verursacht.
 
-Bei sehr großen Payloads steigt die \gls{latenz} bei beiden Protokollen deutlich an. In diesen Szenarien wirken sich insbesondere Serialisierungsprozesse, Speicherzugriffe und sonstige Operationen stärker auf die Gesamtlatenz aus. Der vergleichsweise stärkere Anstieg bei MQTT deutet darauf hin, dass zusätzlicher Protokoll-Overhead bei großen Nachrichten stärker ins Gewicht fällt. Auch eine steigende Nachrichtenfrequenz wirkt sich insbesondere bei MQTT negativ auf die \gls{latenz} aus. Dies lässt darauf schließen, dass MQTT unter hoher Last womöglich schneller an Grenzen bei der zeitnahen Verarbeitung eingehender Nachrichten stößt.
+Bei sehr großen Payloads steigt die \gls{latenz} bei beiden Protokollen deutlich an. In diesen Szenarien wirken sich insbesondere Serialisierungsprozesse, Speicherzugriffe und sonstige Operationen stärker auf die Gesamtlatenz aus. Der vergleichsweise stärkere Anstieg bei MQTT deutet darauf hin, dass zusätzlicher Protokoll-Overhead bei großen Nachrichten stärker ins Gewicht fällt. Auch eine steigende Nachrichtenfrequenz wirkt sich insbesondere bei MQTT negativ auf die \gls{latenz} aus. Dies lässt darauf schließen, dass MQTT unter hoher Last potenziell schneller an Grenzen bei der zeitnahen Verarbeitung eingehender Nachrichten stößt.
 
 \subsection{Zeitliche Stabilität}
 
-Neben der absoluten \gls{latenz} ist der \gls{jitter} als Maß für die zeitliche Stabilität der Kommunikation von besonderer Bedeutung. Bereits im Baseline-Szenario weist MQTT eine größere Streuung der \gls{latenz}werte auf als NATS. Dieser Effekt verstärkt sich mit steigender Nachrichtenfrequenz deutlich.
+Neben der absoluten \gls{latenz} ist der \gls{jitter} als Maß für die zeitliche Stabilität der Kommunikation von zentraler Bedeutung. Bereits im Baseline-Szenario weist MQTT eine größere Streuung der \gls{latenz}werte auf als NATS. Dieser Effekt verstärkt sich mit steigender Nachrichtenfrequenz deutlich.
 
-Auffällig ist, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT in einzelnen Szenarien mit moderater Last wieder abnimmt. Dies lässt sich womöglich dadurch erklären, dass unter konstanter, leicht erhöhter Last gleichmäßigere Verarbeitungs-Zyklen entstehen, während bei sehr geringer Last sporadische Verzögerungen stärker ins Gewicht fallen. Unter hoher Last hingegen treten diese Effekte erneut verstärkt auf.
+Auffällig ist, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT in einzelnen Szenarien mit moderater Last wieder abnimmt. Dies lässt sich womöglich dadurch erklären, dass unter konstanter, leicht erhöhter Last gleichmäßigere Verarbeitungszyklen entstehen, während bei sehr geringer Last sporadische Verzögerungen stärker ins Gewicht fallen. Unter hoher Last hingegen treten diese Effekte erneut verstärkt auf.
 
-NATS zeigt über alle Szenarien hinweg eine deutlich geringere Streuung der \gls{latenz}werte. Auch bei extremen Lastfällen bleibt der \gls{jitter} vergleichsweise niedrig, was auf eine gleichmäßigere interne Verarbeitung von Nachrichten und eine geringere Sensitivität gegenüber kurzfristigen Lastspitzen hindeutet.
+NATS zeigt über alle Szenarien hinweg eine deutlich geringere Streuung der \gls{latenz}werte. Auch bei extremen Lastfällen bleibt der \gls{jitter} vergleichsweise niedrig, was auf eine gleichmäßigere interne Verarbeitung von Nachrichten und eine geringere Sensitivität des Systems gegenüber kurzfristigen Lastspitzen hindeutet.
 
 \subsection{Ressourcenverbrauch}
 
-Der MQTT-Broker weist über alle betrachteten Szenarien hinweg eine geringere \acrshort{cpu}-Auslastung auf als der NATS-Broker. Dieses Verhalten ist insbesondere auf die schlanke Implementierung von Mosquitto zurückzuführen, die bei minimaler Konfiguration eine geringe Grundlast aufweist. Der NATS-Broker hält hingegen auch bei geringer Last interne Strukturen für die Verwendung von Streams vor, was zu einer höheren Grundauslastung führt.
+Der MQTT-Broker weist über alle betrachteten Szenarien hinweg eine geringere \acrshort{cpu}-Auslastung auf als der NATS-Broker. Dieses Verhalten ist insbesondere auf die schlanke Implementierung von Mosquitto zurückzuführen, die bei minimaler Konfiguration eine geringe Grundauslastung aufweist. Der NATS-Broker hält hingegen auch bei geringer Last interne Strukturen für die Verwendung von Streams vor, was zu einer höheren Grundauslastung führt.
 
 Auf Client-Seite zeigt sich ein entgegengesetztes Bild. Sowohl Publisher als auch Subscriber weisen bei NATS durchgehend eine geringere \acrshort{cpu}-Auslastung auf, insbesondere bei hohen Nachrichtenfrequenzen. Dies deutet darauf hin, dass bei MQTT ein größerer Anteil der Verarbeitungslogik auf die Clients entfällt, während NATS eine effizientere Client-Kommunikation ermöglicht.
 
@@ -31,9 +31,9 @@ Dieses Verhalten lässt sich darauf zurückführen, dass bei einer hohen Sendefr
 
 \subsection{Zuverlässigkeit}
 
-Die Aktivierung von Zuverlässigkeitsmechanismen führt bei beiden Protokollen zu einem messbaren Anstieg von \gls{latenz} und Ressourcenbedarf. Bei MQTT erfordern Retain-Nachrichten mit \gls{qos}~2 mehrere zusätzliche Kommunikationsschritte sowie eine persistente Speicherung der Nachrichten, was den signifikanteren Anstieg der \gls{latenz} erklärt.
+Die Aktivierung von Zuverlässigkeitsmechanismen führt bei beiden Protokollen zu einem messbaren Anstieg der \gls{latenz} und des Ressourcenbedarfs. Bei MQTT erfordern Retain-Nachrichten mit \gls{qos}~2 mehrere zusätzliche Kommunikationsschritte sowie eine persistente Speicherung der Nachrichten, was den stärkeren Anstieg der \gls{latenz} erklärt.
 
-Bei NATS führt der Einsatz von Nachrichtenstreams zu einem vergleichsweise moderaten Anstieg der \gls{latenz}, jedoch zu einer deutlich erhöhten \acrshort{cpu}-Auslastung des Brokers. Die persistente Verwaltung von Streams und die damit verbundene Speicher- und Zustandsverwaltung schlagen sich insbesondere auf Broker-Seite nieder, während die Clients weiterhin vergleichsweise effizient arbeiten.
+Bei NATS führt der Einsatz von Nachrichtenstreams zu einem vergleichsweise moderaten Anstieg der \gls{latenz}, jedoch zu einer deutlich erhöhten \acrshort{cpu}-Auslastung des Brokers. Die persistente Verwaltung von Streams und die damit verbundene Speicher- und Zustandsverwaltung wirken sich insbesondere auf den Broker aus, während die Clients weiterhin vergleichsweise effizient arbeiten.
 
 \subsection{Sicherheit}
 
