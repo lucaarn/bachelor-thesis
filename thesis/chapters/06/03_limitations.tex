@@ -1,9 +1,9 @@
 \section{Limitationen der Untersuchung}
 \label{sec:06-03-limitations}
 
-Abschließend werden in diesem Abschnitt die Limitationen der durchgeführten Untersuchung diskutiert. Dazu zählen sowohl methodische Einschränkungen des Versuchsaufbaus als auch externe Einflussfaktoren, die die Übertragbarkeit der Ergebnisse begrenzen können. Größtenteils handelt es sich bei den aufgeführten Punkten um bewusste Entscheidungen, die die Komplexität der Szenarien und des Prototypen auf ein angemessenes Maß für diese Arbeit reduzieren. Die Betrachtung dieser Limitationen dient einer realistischen Einordnung der gewonnenen Erkenntnisse.
+Abschließend werden in diesem Abschnitt die Limitationen der durchgeführten Untersuchung diskutiert. Dazu zählen sowohl methodische Einschränkungen des Versuchsaufbaus als auch externe Einflussfaktoren, die die Übertragbarkeit der Ergebnisse begrenzen können. Größtenteils handelt es sich bei den aufgeführten Punkten um bewusste Entscheidungen, die die Komplexität der Szenarien und des Prototypen auf ein angemessenes Maß für diese Arbeit reduzieren. Die Betrachtung dient einer realistischen Einordnung der gewonnenen Erkenntnisse.
 
-\paragraph{Lokale Containerisierung} Wie in \autoref{ch:04-prototype} vorgestellt, basiert die prototypische Implementierung auf der Verwendung von \gls{container}n auf demselben \gls{host}. Dies führt dazu, dass die gemessene \gls{latenz} und der \gls{jitter} ausschließlich auf den Protokoll-Overhead zurückzuführen sind und absolute Werte unrealistisch niedrig ausfallen. Entsprechend lassen sich diese Werte nicht auf ein realistisches \gls{dt}-Szenario übertragen, eignen sich jedoch gut für relative Vergleiche.
+\paragraph{Lokale Containerisierung} Wie in \autoref{ch:04-prototype} vorgestellt, basiert die prototypische Implementierung auf der Verwendung von \glslink{container}{Containern} auf demselben \gls{host}. Dies führt dazu, dass die gemessene \gls{latenz} und der \gls{jitter} ausschließlich auf den Protokoll-Overhead zurückzuführen sind und absolute Werte unrealistisch niedrig ausfallen. Entsprechend lassen sich diese Werte nicht auf ein realistisches \gls{dt}-Szenario übertragen, eignen sich jedoch gut für relative Vergleiche.
 
 \paragraph{Keine Netzwerksimulation} Es wurden keine Mechanismen zur Simulation instabiler oder variabler Netzwerke verwendet. Künstliche \gls{latenz}, \gls{paketverlust} oder eine begrenzte Bandbreite hätten eine bessere Bewertung von Zuverlässigkeit und Robustheit der Protokolle unter Mobilfunkbedingungen ermöglicht.
 
@@ -11,7 +11,7 @@ Abschließend werden in diesem Abschnitt die Limitationen der durchgeführten Un
 
 \paragraph{Begrenzte Skalierung} Die Skalierung der Clients beschränkte sich auf maximal zehn Publisher und zehn Subscriber. Damit erlaubt die Untersuchung Aussagen über relative Tendenzen hinsichtlich der Skalierung. Es sind allerdings keine belastbaren Aussagen über das Verhalten bei einer sehr großen Anzahl an Clients, wie in realen Szenarien, möglich.
 
-\paragraph{Begrenzte Ressourcen des \gls{host}s} Da alle \gls{container} auf einem \gls{host} ausgeführt wurden, teilten sich diese auch \acrshort{cpu}- und \acrshort{ram}-Ressourcen. Entsprechend kann die gegenseitige Beeinflussung der Komponenten nicht vollständig ausgeschlossen werden. Gerade unter sehr hoher Auslastung können Messergebnisse beeinflusst sein, was die absolute Vergleichbarkeit einzelner Messpunkte einschränkt.
+\paragraph{Begrenzte Ressourcen des Hostsystems} Da alle \gls{container} auf einem \gls{host} ausgeführt wurden, teilten sich diese auch \acrshort{cpu}- und \acrshort{ram}-Ressourcen. Entsprechend kann die gegenseitige Beeinflussung der Komponenten nicht vollständig ausgeschlossen werden. Gerade unter sehr hoher Auslastung können Messergebnisse beeinflusst sein, was die absolute Vergleichbarkeit einzelner Messpunkte einschränkt.
 
 \paragraph{MQTT-Broker} Für MQTT wurde ausschließlich der Broker Mosquitto verwendet. Die Ergebnisse sind damit nicht direkt auf andere Broker-Implementierungen übertragbar und stellen eher die konkreten Grenzen der Implementierung statt des Protokolls dar.
 

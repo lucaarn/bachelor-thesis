@@ -12,11 +12,11 @@ Die Definition quantitativer Metriken dient als Grundlage für die experimentell
 
 \paragraph{Latenz}
 
-Die \gls{latenz} wird gemessen als Differenz zwischen dem Empfangszeitpunkt im Subscriber und dem Zeitstempel bei Versand des Publishers. Wie in \autoref{subsec:03-01-03-categorisation} beschrieben, sind die gemessenen absoluten Werte nicht als realistische \gls{latenz}werte zwischen \gls{sdv} und \gls{dt} zu betrachten, sondern dienen als relativer Vergleich der Protokolle und Konfigurationen.
+Die \gls{latenz} wird gemessen als Differenz zwischen dem Empfangszeitpunkt im Subscriber und dem Zeitstempel bei Versand des Publishers. Wie in \autoref{subsec:03-01-03-categorisation} beschrieben, sind die gemessenen absoluten Werte nicht als realistische \glslink{latenz}{Latenzwerte} zwischen \gls{sdv} und \gls{dt} zu betrachten, sondern dienen als relativer Vergleich der Protokolle und Konfigurationen.
 
 \paragraph{Jitter}
 
-Der \gls{jitter} der Kommunikation wird als Standardabweichung der gemessenen \gls{latenz}en berechnet.
+Der \gls{jitter} der Kommunikation wird als Standardabweichung der gemessenen \glslink{latenz}{Latenzen} berechnet.
 
 \paragraph{Durchsatz}
 
@@ -24,7 +24,7 @@ Da die Payload-Größe in den betrachteten Szenarien variiert, wird der \gls{dur
 
 \paragraph{Paketverlust}
 
-Die Messung des \gls{paketverlust}s ist vorrangig relevant für MQTT mit \gls{qos}~0 und NATS ohne die Verwendung von Streams. Nur in diesen Fällen kann es zu nicht zugestellten Paketen kommen. Der Wert kann direkt über die Anzahl gesendeter und empfangener Pakete von Publisher und Subscriber berechnet werden.
+Die Messung des \glslink{paketverlust}{Paketverlusts} ist vorrangig relevant für MQTT mit \gls{qos}~0 und NATS ohne die Verwendung von Streams. Nur in diesen Fällen kann es zu nicht zugestellten Paketen kommen. Der Wert kann direkt über die Anzahl gesendeter und empfangener Pakete von Publisher und Subscriber berechnet werden.
 
 \paragraph{Ressourcenbedarf}
 

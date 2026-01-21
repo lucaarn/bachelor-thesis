@@ -7,7 +7,7 @@ Aufbauend auf dem Baseline-Szenario werden in diesem Abschnitt die Auswirkungen 
 
 \vref{fig:05-02-payload-latency} zeigt den Einfluss der Payload-Größe auf die \gls{latenz}. Betrachtet werden Payload-Größen von \SI{128}{\byte}, \SI{20}{\kilo\byte} und \SI{1}{\mega\byte}, die logarithmisch auf der x-Achse aufgetragen sind. Während ein Payload von \SI{20}{\kilo\byte} nur geringe Auswirkungen auf beide Protokolle hat, führt ein Payload von \SI{1}{\mega\byte} zu einem deutlichen Anstieg der \gls{latenz}. Die Median-\gls{latenz} von NATS liegt in diesem Szenario etwa \SI{15,5}{\%} unter der von MQTT. NATS weist einen weniger ausgeprägten Anstieg der \gls{latenz} auf als MQTT.
 
-Der Verlauf des \gls{jitter}s ist in \vref{fig:05-02-payload-jitter} dargestellt. Es ist erkennbar, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT mit steigender Payload-Größe bis \SI{20}{\kilo\byte} abnimmt. Bei NATS sind keine signifikanten Veränderungen zu beobachten. Bei einem Payload von \SI{1}{\mega\byte} steigt der \gls{jitter} bei beiden Protokollen geringfügig an. Bei einer Payload-Größe von \SI{1}{\mega\byte} ist der \gls{jitter} bei NATS \SI{30,2}{\%} niedriger.
+Der Verlauf des \glslink{jitter}{Jitters} ist in \vref{fig:05-02-payload-jitter} dargestellt. Es ist erkennbar, dass der im Baseline-Szenario vergleichsweise hohe \gls{jitter} bei MQTT mit steigender Payload-Größe bis \SI{20}{\kilo\byte} abnimmt. Bei NATS sind keine signifikanten Veränderungen zu beobachten. Bei einem Payload von \SI{1}{\mega\byte} steigt der \gls{jitter} bei beiden Protokollen geringfügig an. Bei einer Payload-Größe von \SI{1}{\mega\byte} ist der \gls{jitter} bei NATS \SI{30,2}{\%} niedriger.
 
 \begin{figure}[H]
     \centering
@@ -117,7 +117,7 @@ Auch bei hohen Nachrichtenfrequenzen wird der konfigurierte \gls{durchsatz} erre
 
 \paragraph{Zusammenfassung}
 
-Eine steigende Nachrichtenfrequenz führt insbesondere bei MQTT zu einem starken Anstieg des \gls{jitter}s. Gleichzeitig nimmt der Ressourcenbedarf bei beiden Protokollen zu, wobei die NATS-Clients bei höheren Frequenzen wesentlich geringere \acrshort{cpu}-Auslastungen aufweisen.
+Eine steigende Nachrichtenfrequenz führt insbesondere bei MQTT zu einem starken Anstieg des \glslink{jitter}{Jitters}. Gleichzeitig nimmt der Ressourcenbedarf bei beiden Protokollen zu, wobei die NATS-Clients bei höheren Frequenzen wesentlich geringere \acrshort{cpu}-Auslastungen aufweisen.
 
 \subsection{Skalierung der Anzahl Clients}
 
@@ -179,7 +179,7 @@ Die Skalierung der Anzahl an Publishern und Subscribern wirkt sich besonders bei
 \subsection{Zuverlässigkeit}
 \label{subsec:05-02-04-reliability}
 
-In diesem Abschnitt wird der Einfluss von Zuverlässigkeitsmechanismen auf die Kommunikation betrachtet. Bei MQTT werden Retain-Nachrichten mit \gls{qos}~2 und bei NATS ein Nachrichtenstream verwendet. Wie in \vref{fig:05-02-reliability-latency} dargestellt, steigt die \gls{latenz} bei MQTT im Vergleich zum Baseline-Szenario um etwa \SI{82,3}{\%}. Bei NATS erhöht sich die \gls{latenz} um etwa \SI{34}{\%}. Die Änderung des \gls{jitter}s ist in \vref{fig:05-02-reliability-jitter} zu sehen. Analog zu den Payload-Szenarien tritt der hohe \gls{jitter} lediglich im Baseline-Szenario auf. Bei der Verwendung von Zuverlässigkeitsmechanismen ist der \gls{jitter} bei MQTT und NATS nahezu identisch.
+In diesem Abschnitt wird der Einfluss von Zuverlässigkeitsmechanismen auf die Kommunikation betrachtet. Bei MQTT werden Retain-Nachrichten mit \gls{qos}~2 und bei NATS ein Nachrichtenstream verwendet. Wie in \vref{fig:05-02-reliability-latency} dargestellt, steigt die \gls{latenz} bei MQTT im Vergleich zum Baseline-Szenario um etwa \SI{82,3}{\%}. Bei NATS erhöht sich die \gls{latenz} um etwa \SI{34}{\%}. Die Änderung des \glslink{jitter}{Jitters} ist in \vref{fig:05-02-reliability-jitter} zu sehen. Analog zu den Payload-Szenarien tritt der hohe \gls{jitter} lediglich im Baseline-Szenario auf. Bei der Verwendung von Zuverlässigkeitsmechanismen ist der \gls{jitter} bei MQTT und NATS nahezu identisch.
 
 \begin{figure}[H]
     \centering

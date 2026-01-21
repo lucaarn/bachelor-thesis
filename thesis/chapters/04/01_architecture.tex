@@ -8,7 +8,7 @@ Die prototypische Testumgebung folgt einer containerbasierten Architektur, die e
 
 Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikationsparadigma (vgl. \autoref{subsec:02-03-01-paradigm}) und bildet den Datenaustausch zwischen Publishern, einem zentralen Broker und Subscribern nach. Ziel ist eine isolierte Testumgebung, in der verschiedene Protokolle unter identischen Randbedingungen evaluiert werden können. Der Entwurf der Architektur folgt dabei den folgenden Prinzipien.
 
-\paragraph{Reproduzierbarkeit} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Dies wird durch die Verwendung von \gls{container}n und deterministischen Testabläufen ermöglicht.
+\paragraph{Reproduzierbarkeit} Alle Experimente sollen unter identischen Bedingungen durchführbar sein. Dies wird durch die Verwendung von \glslink{container}{Containern} und deterministischen Testabläufen ermöglicht.
 
 \paragraph{Skalierbarkeit} Die Architektur muss eine flexible Skalierung der Publisher und Subscriber ermöglichen, um die verschiedenen Test- und Last-Szenarien durchführen zu können. Die Anzahl der Clients ist zur Laufzeit ohne Code-Änderungen konfigurierbar.
 
@@ -16,7 +16,7 @@ Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikations
 
 \pagebreak
 
-\paragraph{Messbarkeit} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese für die spätere Analyse auf dem \gls{host}. Die Metriken umfassen Metadaten für einen vollständigen Testdurchlauf, Messwerte eines einzelnen Clients sowie die Performance jedes \gls{container}s.
+\paragraph{Messbarkeit} Das System erfasst während der Laufzeit eigenständig alle relevanten Metriken und persistiert diese für die spätere Analyse auf dem \gls{host}. Die Metriken umfassen Metadaten für einen vollständigen Testdurchlauf, Messwerte eines einzelnen Clients sowie die Performance jedes \glslink{container}{Containers}.
 
 \paragraph{Protokollneutralität} Die Architektur ist so gestaltet, dass sowohl MQTT als auch NATS ohne grob strukturelle Änderungen evaluiert werden können. Die protokollspezifische Logik beschränkt sich auf die Client-Implementierung.
 
@@ -52,7 +52,7 @@ Ein weiterer unterstützender Service erfasst während der Laufzeit eines Testdu
 \subsection{Persistierung}
 \label{subsec:04-01-03-persistence}
 
-Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host} gespeichert. Die \gls{container} exportieren ihre Ergebnisdateien über Volumes aus ihren \gls{container}-Dateisystemen. Die Testdurchläufe werden nach verwendetem Protokoll und durchgeführtem Szenario gruppiert. Für jeden Testdurchlauf wird ein eigenes Verzeichnis mit einer eindeutigen ID angelegt. Dieses Verzeichnis enthält sowohl die Metadaten des Durchlaufs als auch die von den Publishern, Subscribern und dem Ressourcen-Monitoring erzeugten Messdateien. \vref{fig:04-01-01-directory-structure-of-measurements} zeigt die resultierende Verzeichnisstruktur.
+Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host} gespeichert. Die \gls{container} exportieren ihre Ergebnisdateien über Volumes aus ihren \gls{container}-Datei-\break systemen. Die Testdurchläufe werden nach verwendetem Protokoll und durchgeführtem Szenario gruppiert. Für jeden Testdurchlauf wird ein eigenes Verzeichnis mit einer eindeutigen ID angelegt. Dieses Verzeichnis enthält sowohl die Metadaten des Durchlaufs als auch die von den Publishern, Subscribern und dem Ressourcen-Monitoring erzeugten Messdateien. \vref{fig:04-01-01-directory-structure-of-measurements} zeigt die resultierende Verzeichnisstruktur.
 
 \begin{figure}[H]
         \begin{tikzpicture}[
@@ -80,7 +80,7 @@ Alle während eines Testdurchlaufs erzeugten Messdaten werden auf dem \gls{host}
 
 \subsection{Messgenauigkeit}
 
-Da alle \gls{container} auf demselben \gls{host} ausgeführt werden, nutzen Publisher und Subscriber eine gemeinsame Systemzeit. Eine zusätzliche Zeitsynchronisation ist daher nicht erforderlich. Die gemessenen \gls{latenz}en repräsentieren daher ausschließlich den protokoll- und systembedingten Overhead innerhalb der Testumgebung und dienen dem relativen Vergleich der Protokolle und Konfigurationen.
+Da alle \gls{container} auf demselben \gls{host} ausgeführt werden, nutzen Publisher und Subscriber eine gemeinsame Systemzeit. Eine zusätzliche Zeitsynchronisation ist daher nicht erforderlich. Die gemessenen \glslink{latenz}{Latenzen} repräsentieren daher ausschließlich den protokoll- und systembedingten Overhead innerhalb der Testumgebung und dienen dem relativen Vergleich der Protokolle und Konfigurationen.
 
 \subsection{Lebenszyklus}
 \label{subsec:04-01-05-lifecycle}
