@@ -1,16 +1,16 @@
 \section{Implementierung der Testumgebung}
 \label{sec:04-02-implementation}
 
-Dieses Kapitel beschreibt die konkrete Implementierung der zuvor vorgestellten \nameref{sec:04-01-architecture}. Der Fokus liegt dabei auf den Komponenten und Mechanismen, die unmittelbar an der \gls{pubsub}-Kommunikation beteiligt sind. Ziel ist es, die protokollunabhängige Grundstruktur sowie die protokollspezifischen Erweiterungen für MQTT und NATS nachvollziehbar darzustellen. Die Beschreibung der Implementierung konzentriert sich bewusst auf die Komponenten, die direkten Einfluss auf die \gls{pubsub}-Kommunikation haben. Services wie für die Metadaten oder das Ressourcen-Monitoring werden funktional eingesetzt, jedoch nicht im Detail erklärt.
+Im Folgenden wird die konkrete Implementierung der zuvor vorgestellten \nameref{sec:04-01-architecture} beschrieben. Der Fokus liegt dabei auf den Komponenten und Mechanismen, die unmittelbar an der \gls{pubsub}-Kommunikation beteiligt sind. Ziel ist es, sowohl die protokollunabhängige Grundstruktur als auch die protokollspezifischen Erweiterungen für MQTT und NATS nachvollziehbar darzustellen. Unterstützende Komponenten wie der Metadaten-Service oder das Ressourcen-Monitoring werden funktional eingesetzt, sind jedoch kein zentraler Bestandteil der Architektur und werden daher nicht im Detail erläutert.
 
 \subsection{Ausführungsumgebung}
 
-Nachfolgend werden zuerst die \nameref{para:04-02-01-system} des Testsystems dargestellt und anschließend den zur Implementierung verwendeten \nameref{para:04-02-01-technologies}.
+Zunächst werden die \nameref{para:04-02-01-system} des Testsystems dargestellt und anschließend die zur Implementierung verwendeten \nameref{para:04-02-01-technologies} beschrieben.
 
 \paragraph{System- und Laufzeitparameter}
 \label{para:04-02-01-system}
 
-\vref{tab:04-02-system} zeigt die physische und softwareseitige Ausführungsumgebung der Experimente. Da die quantitativen Metriken maßgeblich durch das \gls{host} und die Laufzeitumgebung beeinflusst werden, sind diese Parameter für die Reproduzierbarkeit der Messergebnisse relevant.
+\vref{tab:04-02-system} zeigt die physische und softwareseitige Ausführungsumgebung der Experimente. Da die quantitativen Metriken maßgeblich durch das \gls{host} und die Laufzeitumgebung beeinflusst werden, sind diese Parameter für die Reproduzierbarkeit der Messergebnisse essenziell.
 
 \vspace{1em}
 \begin{table}[H]
@@ -26,23 +26,26 @@ Nachfolgend werden zuerst die \nameref{para:04-02-01-system} des Testsystems dar
       & Architektur & x86\_64 \\
     \midrule
     Betriebssystem
-      & Distribution & Omarchy \cite{510:omarchy} \\
-      & Kernel & Linux Surface \cite{511:linux-surface} \\
+      & Distribution & Omarchy 3.2.3 \cite{510:omarchy} \\
+      & Kernel & Linux Surface arch-6.17.1-1 \cite{511:linux-surface} \\
     \midrule
     \gls{container}
-      & Laufzeit & Docker \cite{508:docker} 29.1.3 \\
-      & Orchestrierung & Docker Compose \cite{509:docker-compose} 5.0.0 \\
+      & Laufzeit & Docker 29.1.3 \cite{508:docker} \\
+      & Orchestrierung & \gls{compose} 5.0.0 \cite{509:docker-compose} \\
     \bottomrule
   \end{tabular}
   \caption{System- und Laufzeitparameter der Testumgebung}
   \label{tab:04-02-system}
 \end{table}
-\todo{Versionen}
 
 \paragraph{Technologien und Werkzeuge}
 \label{para:04-02-01-technologies}
 
-\vref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung und der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen. Für die Implementierung der Clients werden die Bibliotheken \texttt{aiomqtt} für MQTT und \texttt{nats-py} für NATS verwendet. Beide Bibliotheken basieren auf \texttt{asyncio} und ermöglichen eine nicht-blockierende Verarbeitung eingehender sowie ausgehender Nachrichten. Als Broker kommen die offiziellen Docker \gls{image}s von Eclipse Mosquitto und NATS zum Einsatz.
+\vref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung sowie der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen.
+
+\pagebreak
+
+Für die Implementierung der Clients werden die Bibliotheken \texttt{aiomqtt} für MQTT und \texttt{nats-py} für NATS verwendet. Beide Bibliotheken basieren auf \texttt{asyncio} und ermöglichen eine nicht-blockierende Verarbeitung eingehender sowie ausgehender Nachrichten. Als Broker kommen die offiziellen Docker-\gls{image}s von Eclipse Mosquitto und NATS zum Einsatz.
 
 \vspace{1em}
 \begin{table}
@@ -72,16 +75,16 @@ Nachfolgend werden zuerst die \nameref{para:04-02-01-system} des Testsystems dar
 
 \subsection{Broker-Konfiguration}
 
-Die Broker werden über die jeweiligen Konfigurationsdateien für die betrachteten Szenarien angepasst. Dabei werden pro Broker zwei verschiedene Dateien angelegt. Eine minimale Konfigurationsdatei bestimmt lediglich den verwendeten Port und erlaubt eine Verbindung ohne jegliche Sicherheitsmechanismen. Eine weitere \texttt{secure}-Konfigurationsdatei gibt entsprechend die Pfade zu den Zertifikatsdateien für die \acrshort{tls}-Verbindung und die Daten für die \gls{authentifizierung} der Clients an.
+Die Broker werden über szenariospezifische Konfigurationsdateien angepasst. Für jeden Broker werden zwei separate Konfigurationen verwendet. Eine minimale Konfigurationsdatei bestimmt lediglich den verwendeten Port und erlaubt eine Verbindung ohne jegliche Sicherheitsmechanismen. Eine weitere \texttt{secure}-Konfigurationsdatei definiert die Pfade zu den Zertifikatsdateien für die \acrshort{tls}-Verbindung sowie die Zugangsdaten zur \gls{authentifizierung} der Clients.
 
 \subsection{Gemeinsame Abstraktionsschicht}
 
-Zur Sicherstellung der Vergleichbarkeit zwischen MQTT und NATS wurde für die Clients eine gemeinsame, protokollunabhängige Abstraktionsschicht implementiert. Diese stellt gemeinsame Funktionalitäten bereit und definiert einheitliche Abläufe für Publisher und Subscriber, während protokollspezifische Details in separaten Implementierungen verbleiben.
+Zur Sicherstellung der Vergleichbarkeit zwischen MQTT und NATS wurde bei den Clients eine gemeinsame, protokollunabhängige Abstraktionsschicht implementiert. Diese stellt übergreifende Funktionalitäten bereit und definiert einheitliche Abläufe für Publisher und Subscriber, während protokollspezifische Details in separaten Implementierungen verbleiben.
 
 \paragraph{Konfigurationsverwaltung}
 \label{para:04-02-03-01-configuration}
 
-Die Konfiguration der Clients erfolgt ausschließlich über Umgebungsvariablen. Diese ermöglichen eine flexible Parametrisierung ohne Anpassung des Quellcodes und die reproduzierbare Durchführung der Experimente. Die Basiskonfiguration wird in einer gemeinsamen Klasse definiert und für die Publisher sowie Subscriber jeweils erweitert. Jeder Client erhält zudem eine eindeutige \texttt{client\_id}, die sich aus seiner Rolle und dem Hostnamen des \gls{container}s zusammensetzt. \vref{lst:04-02-configuration} zeigt die Umsetzung der Konfigurationsklassen in Python.
+Die Konfiguration der Clients erfolgt ausschließlich über Umgebungsvariablen. Diese ermöglichen eine flexible Parametrisierung ohne Anpassung des Quellcodes sowie die reproduzierbare Durchführung der Experimente. Die Basiskonfiguration wird in einer gemeinsamen Klasse definiert und für die Publisher und Subscriber jeweils erweitert. Jeder Client erhält zudem eine eindeutige \texttt{client\_id}, die sich aus der jeweiligen Rolle im System und dem Hostnamen des \gls{container}s zusammensetzt. \vref{lst:04-02-configuration} zeigt die Umsetzung der Konfigurationsklassen in Python.
 
 \begin{codebox}[float,label={lst:04-02-configuration}]{python}{Konfigurationsklassen für Publisher und Subscriber}
 @dataclass
@@ -108,13 +111,13 @@ class SubscriberConfig(BaseConfig):
 \paragraph{Nachrichtengenerierung}
 \label{para:04-02-03-02-message-generation}
 
-Ein zentrales Ziel der Testumgebung ist das Generieren von Nachrichten mit fester Größe, um die in \vref{tab:03-02-scenarios} definierten \nameref{tab:03-02-scenarios} korrekt abzubilden. Hierzu wird der Payload einer Nachricht dynamisch so erzeugt, dass eine vorgegebene Zielgröße exakt erreicht wird. Die Nachrichten bestehen aus strukturierten Metadaten (Zeitstempel und ID der Nachricht) sowie einem variablen Padding-Anteil. Es wird eine deterministische Generierung der Nachrichten sichergestellt, um Reproduzierbarkeit zu gewährleisten.
+Ein zentrales Ziel der Testumgebung ist das Generieren von Nachrichten mit fester Größe, um die in \vref{tab:03-02-scenarios} definierten \nameref{tab:03-02-scenarios} korrekt abzubilden. Hierzu wird der Payload einer Nachricht dynamisch so erzeugt, dass eine vorgegebene Zielgröße exakt erreicht wird. Die Nachrichten bestehen aus strukturierten Metadaten (Zeitstempel und Nachrichten-ID) sowie einem variablen Padding-Anteil. Die Generierung der Testnachrichten ist deterministisch, um Reproduzierbarkeit zu gewährleisten.
 
 \pagebreak
 
 \paragraph{Datenlogging}
 
-Zur Persistierung der Messdaten wird eine zentrale Logging-Komponente verwendet, die Messwerte in einem gegebenem Schema als CSV-Datei ablegt. Publisher und Subscriber nutzen die in \vref{lst:04-02-csvlogger} dargestellten Methoden \texttt{write\_row()} und \texttt{close()} zum Schreiben relevanter Metriken pro verarbeiteter Nachricht und zum sauberen Schließen vor Herunterfahren des \gls{container}s.
+Zur Persistierung der Messdaten wird eine zentrale Logging-Komponente verwendet, die Messwerte in einem gegebenem Schema als CSV-Datei speichert. Publisher und Subscriber nutzen die in \vref{lst:04-02-csvlogger} dargestellten Methoden \texttt{write\_row()} und \texttt{close()} zum Schreiben relevanter Metriken pro verarbeiteter Nachricht und zum kontrollierten Schließen vor dem Herunterfahren des \gls{container}s.
 
 \begin{codebox}[label={lst:04-02-csvlogger}]{python}{Methoden der Klasse CSVLogger}
 def write_row(self, data: Dict):
@@ -128,7 +131,7 @@ def close(self):
 
 \paragraph{Abstrakte Basisklassen}
 
-Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basisklassen, dargestellt in \vref{fig:04-02-01-abc-base-publisher-subscriber}. Die abstrakten Methoden sind \textit{kursiv} dargestellt. Die Klassen definieren für den Client den grundlegenden Ablauf eines Testdurchlaufs, einschließlich Verbindungsaufbau, Nachrichtenverarbeitung und kontrollierter Terminierung. Darüber hinaus stellt unter anderem eine Hilfsfunktion den Kontext für den Aufbau einer verschlüsselten Verbindung bereit. Die insgesamt vier unterschiedlichen abstraken Methoden werden von Protokoll-Clients in Abhängigkeit der verwendeten Bibliothek implementiert. Auf diese Weise bleibt der Ablauf der Experimente unabhängig vom eingesetzten Protokoll identisch.
+Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basisklassen, die in \vref{fig:04-02-01-abc-base-publisher-subscriber} dargestellt sind. Die abstrakten Methoden sind \textit{kursiv} dargestellt. Die Klassen definieren für den Client den grundlegenden Ablauf eines Testdurchlaufs, einschließlich Verbindungsaufbau, Nachrichtenverarbeitung und kontrollierter Terminierung. Darüber hinaus stellt unter anderem eine Hilfsfunktion den Kontext für den Aufbau einer verschlüsselten Verbindung bereit. Die insgesamt vier unterschiedlichen abstrakten Methoden werden von Protokoll-Clients in Abhängigkeit von der verwendeten Bibliothek implementiert. Auf diese Weise bleibt der Ablauf der Experimente unabhängig vom eingesetzten Protokoll identisch.
 
 \begin{figure}[H]
   \centering
@@ -169,11 +172,11 @@ Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basiskla
 
 \subsection{MQTT-Implementierung}
 
-Die MQTT-Clients basieren auf der Bibliothek \texttt{aiomqtt}, welche mit einem asynchronen Context Manager arbeitet. Dieser verwaltet den Verbindungsaufbau sowie -abbau. MQTT-Clients benötigen neben der Basiskonfiguration zusätzlich das \gls{qos}-Level und den Wert für die Retain-Flag. Die verwendete Bibliothek stellt die Methoden \texttt{publish()} und \texttt{subscribe()} zur Verfügung, welche entsprechend in der Implementierung der abstrakten Methoden verwendet werden. Subscriber abonnieren das konfigurierte Topic und verarbeiten eingehende Nachrichten innerhalb einer asynchronen Schleife.
+Die MQTT-Clients basieren auf der Bibliothek \texttt{aiomqtt}, welche mit einem asynchronen Context-Manager arbeitet. Dieser verwaltet den Verbindungsaufbau sowie -abbau. MQTT-Clients benötigen neben der Basiskonfiguration zusätzlich das \gls{qos}-Level sowie den Wert der Retain-Flag. Die verwendete Bibliothek stellt die Methoden \texttt{publish()} und \texttt{subscribe()} zur Verfügung, die entsprechend zur Implementierung der abstrakten Methoden genutzt werden. Subscriber abonnieren das konfigurierte Topic und verarbeiten eingehende Nachrichten in einer asynchronen Schleife.
 
 \subsection{NATS-Implementierung}
 
-Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} umgesetzt, die eine native \texttt{asyncio}-basierte Implementierung bereitstellt. Subscriber registrieren sich für ein Subject und übergeben eine Callback-Funktion, die bei Eintreffen einer Nachricht aufgerufen wird. Falls im Szenario ein Nachrichtenstream verwendet werden soll, muss dieser zuerst angelegt werden. Der Subscriber, der zuerst eine erfolgreiche Verbindung aufgebaut hat, teilt dem Broker mit, einen Stream zu erstellen (s. \vref{lst:04-02-nats-stream}). Nachrichten müssen entsprechend vom Publisher in diesen Stream veröffentlicht werden. Der Subscriber abonniert zusätzlich den angelegten Stream. Auch die in \autoref{para:02-04-02-jetstream} beschriebenen nötigen Anpassungen für eine \textit{exactly once}-Kommunikation wurden implementiert. Die Verarbeitung der Daten erfolgt analog zur MQTT-Implementierung.
+Die NATS-Clients werden mithilfe der Bibliothek \texttt{nats-py} implementiert, die eine native\break\texttt{asyncio}-basierte Implementierung bereitstellt. Subscriber registrieren sich für ein Subject und übergeben eine Callback-Funktion, die bei Eintreffen einer Nachricht aufgerufen wird. Falls im Szenario ein Nachrichtenstream verwendet werden soll, muss dieser vorab angelegt werden. Der Subscriber, der zuerst eine erfolgreiche Verbindung aufgebaut hat, weist den Broker an, einen Stream zu erstellen (s. \vref{lst:04-02-nats-stream}). Nachrichten werden vom Publisher in diesen Stream veröffentlicht. Der Subscriber abonniert zusätzlich das Subject des angelegten Streams. Auch die in \autoref{para:02-04-02-jetstream} beschriebenen erforderlichen Anpassungen für eine \textit{exactly once}-Kommunikation wurden implementiert. Die Verarbeitung der Daten erfolgt analog zur MQTT-Implementierung.
 
 \begin{codebox}[label={lst:04-02-nats-stream}]{python}{Anlegen eines Streams im Broker durch den Subscriber}
 await self.jetstream.add_stream(
@@ -183,7 +186,7 @@ await self.jetstream.add_stream(
 
 \subsection{Containerisierung}
 
-Die Orchestrierung der Testumgebung erfolgt per \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. In einer Compose-Datei werden alle benötigten Services definiert. In \vref{lst:04-02-compose} ist ein vollständig konfigurierter Client-Service dargestellt. Nachfolgend wird detailliert auf die Definition eines solchen Services eingegangen.
+Die Orchestrierung der Testumgebung erfolgt mittels \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. In einer Compose-Datei werden alle benötigten Services definiert. In \vref{lst:04-02-compose} ist ein vollständig konfigurierter Client-Service dargestellt. Nachfolgend wird detailliert auf die Definition eines solchen Services eingegangen.
 
 \begin{codebox}[float,label={lst:04-02-compose}]{yaml}{Service für NATS-Publisher}
 nats-publisher:
@@ -211,25 +214,23 @@ nats-publisher:
 
 \paragraph{Umgebungsvariablen}
 
-In \autoref{para:04-02-03-01-configuration} wurde die \nameref{para:04-02-03-01-configuration} der Clients unter Verwendung von Umgebungsvariablen beschrieben. Die Verwaltung dieser Variablen erfolgt zum einen über eine \texttt{.env}-Datei, die das spezifische Szenario definiert, und zum anderen über manuell gesetzte Umgebungsvariablen.
+In \autoref{para:04-02-03-01-configuration} wurde die \nameref{para:04-02-03-01-configuration} der Clients unter Verwendung von Umgebungsvariablen beschrieben. Die Verwaltung dieser Variablen erfolgt über eine szenariospezifische \texttt{.env}-Datei sowie über manuell gesetzte Umgebungsvariablen.
 
 \paragraph{Volumes}
 
 Die generierten Dateien eines Clients werden in einem Verzeichnis innerhalb des \gls{container}s abgelegt. Dieses ist durch die Definition eines Volumes mit einem Verzeichnis auf dem \gls{host} verknüpft. Außerdem werden die auf dem \gls{host} generierten Zertifikate für die \acrshort{tls}-Verbindung dem Service bereitgestellt.
 
-\pagebreak
-
 \paragraph{Abhängigkeiten}
 
-Es werden Abhängigkeiten zwischen den Services definiert, um das in \autoref{subsec:04-01-05-lifecycle} beschriebene schrittweise Hochfahren der \gls{container} zu gewährleisten. Dabei wurden unterschiedliche Bedingungen gewählt, um beispielsweise auf das erfolgreiche Terminieren des Metadaten-Services und Starten des Brokers zu warten.
+Es werden Abhängigkeiten zwischen den Services definiert, um das in \autoref{subsec:04-01-05-lifecycle} beschriebene schrittweise Hochfahren der \gls{container} zu gewährleisten. Dabei wurden unterschiedliche Bedingungen gewählt, um beispielsweise auf das erfolgreiche Terminieren des Metadaten-Services und das Starten des Brokers zu warten.
 
 \paragraph{Profile}
 
-Ein zentraler Punkt für die isolierte Betrachtung der Protokolle ist die Verwendung von Profilen. Broker und Clients werden dabei entweder MQTT oder NATS zugeordnet und können unter Angabe von \texttt{----profile \textless mqtt|nats\textgreater} einzeln gestartet werden.
+Ein zentraler Punkt für die isolierte Betrachtung der Protokolle ist die Verwendung von Profilen. Broker und Clients werden dabei entweder MQTT oder NATS zugeordnet und können unter Verwendung von \texttt{----profile \textless mqtt|nats\textgreater} einzeln gestartet werden.
 
 \paragraph{Images}
 
-Die in Python implementierten Clients werden in einer \gls{dockerfile} angegeben, um daraus die benötigten \gls{image}s zu bauen. Dabei wird pro Protokoll ein \gls{image} verwendet, wobei die \gls{dockerfile}s für MQTT und NATS einem einheitlichen Schema folgen. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Es werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. \vref{lst:04-02-dockerfile} zeigt die bedingte Ausführung am Ende der \gls{dockerfile}. Dies ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber.
+Die in Python implementierten Clients werden in einer \gls{dockerfile} verwendet, um daraus die benötigten \gls{image}s zu bauen. Dabei wird pro Protokoll ein \gls{image} verwendet, wobei die \gls{dockerfile}s für MQTT und NATS einem einheitlichen Schema folgen. Als Basis dient das offizielle \gls{image} \texttt{python:3.14-slim}. Es werden die benötigten Python-Pakete installiert und die Skripte in den \gls{container} kopiert. \vref{lst:04-02-dockerfile} zeigt die bedingte Ausführung am Ende der \gls{dockerfile}. Dies ermöglicht die Verwendung desselben \gls{image}s für Publisher und Subscriber.
 
 \begin{codebox}[label={lst:04-02-dockerfile}]{Dockerfile}{Auszug aus Dockerfile für MQTT Services}
 CMD if [ "$ROLE" = "publisher" ]; then \
@@ -245,11 +246,11 @@ Zusätzlich können die Services dynamisch über den Parameter \texttt{----scale
 
 \subsection{Testausführung und Parametrisierung}
 
-Die Testausführung sowie Vor- als auch Nachbereitung wird über eine \texttt{Makefile} gesteuert, die eine einfache Anwendung der \gls{compose} Befehle ermöglicht. Die Definition der Szenarien erfolgt in eigenen \texttt{.env}-Dateien, die bei der Testausführung übergeben werden.
+Die Testausführung sowie die Vor- und Nachbereitung werden über ein \texttt{Makefile} gesteuert, das eine einfache Anwendung der \gls{compose}-Befehle ermöglicht. Die Definition der Szenarien erfolgt in eigenen \texttt{.env}-Dateien, die bei der Testausführung übergeben werden.
 
 \paragraph{Makefile-basierte Steuerung}
 
-In einer Makefile werden einfache Befehle definiert, um die \gls{image}s zu Bauen und einen Testdurchlauf zu starten sowie inklusive Bereinigung der Volumes zu beenden. Innerhalb des Befehls wird das Protokoll und das zu verwendende Szenario angegeben. Ein typischer Testaufruf ist in \vref{lst:04-02-make-command} dargestellt. Dieser Befehl startet einen MQTT-Testdurchlauf mit der Konfiguration aus Szenario \texttt{00\_baseline}.
+In einem Makefile werden einfache Befehle definiert, um die \gls{image}s zu bauen sowie einen Testdurchlauf zu starten und einschließlich der Bereinigung der Volumes zu beenden. Innerhalb des Befehls wird das Protokoll sowie das zu verwendende Szenario angegeben. Ein typischer Testaufruf ist in \vref{lst:04-02-make-command} dargestellt. Dieser Befehl startet einen MQTT-Testdurchlauf mit der Konfiguration aus dem Szenario \texttt{00\_baseline}.
 
 \begin{codebox}[label={lst:04-02-make-command}]{bash}{Beispielhafter Testaufruf}
 make mqtt SCENARIO=00_baseline
@@ -257,9 +258,9 @@ make mqtt SCENARIO=00_baseline
 
 \paragraph{Szenario-Verwaltung}
 
-Neben den in \vref{lst:04-02-compose} unter \texttt{environment} aufgeführten Umgebungsvariablen werden die Parameter des Szenarios in eigenen Dateien definiert. Diese \texttt{.env}-Dateien werden im Verzeichnis \texttt{configs/scenarios/} abgelegt. Die Umsetzung des in \vref{tab:03-02-scenarios} definierten Szenarios \texttt{00\_baseline} ist in \vref{lst:04-02-baseline-env} zu sehen.
+Neben den in \vref{lst:04-02-compose} unter \texttt{environment} aufgeführten Umgebungsvariablen werden die Parameter des Szenarios in separaten Dateien definiert. Diese \texttt{.env}-Dateien werden im Verzeichnis \texttt{configs/scenarios/} abgelegt. Die Umsetzung des in \vref{tab:03-02-scenarios} definierten Szenarios \texttt{00\_baseline} ist in \vref{lst:04-02-baseline-env} dargestellt.
 
-\begin{codebox}[label={lst:04-02-baseline-env}]{ini}{Konfigurationsdatei für Szenario \texttt{00\_baseline}}
+\begin{codebox}[label={lst:04-02-baseline-env}]{ini}{Konfigurationsdatei für das Szenario \texttt{00\_baseline}}
 EXPERIMENT_NAME=baseline
 
 MESSAGE_SIZE=128
@@ -283,12 +284,12 @@ JETSTREAM=false
 Ein vollständiger Testdurchlauf folgt einer definierten Sequenz:
 
 \begin{enumerate}
-  \item \textbf{Build:} Mit \texttt{make build} werden alle Docker \gls{image}s erstellt. Dieser Schritt ist nur notwendig, nachdem Änderungen am Code vorgenommen wurden.
-  \item \textbf{Start:} Der Befehl \texttt{make mqtt} oder \texttt{make nats} inklusive Angabe des Szenarios initiiert den Test. Außerdem wird der Startzeitpunkt des Experiments aus der Anzahl der teilnehmenden Clients errechnet. \gls{compose} beginnt mit dem Starten der \gls{container}.
-  \item \textbf{Metadaten:} Der Service \texttt{metadata} startet als erstes, schreibt die JSON-Datei in das Verzeichnis und terminiert erfolgreich.
-  \item \textbf{Ressourcen-Monitoring:} Nachdem die Metadaten persistiert wurden, wird der Service \texttt{monitoring} gestartet, der die Ressourcen aller MQTT- beziehungsweise NATS-\gls{container} überwacht. Das Skript wartet mit der Aufzeichnung bis zum übergebenen Startzeitpunkt.
-  \item \textbf{Broker:} Der für den Test benötigte Broker wird gestartet und ist bereit Client-\break Verbindungen zu akzeptieren.
-  \item \textbf{Clients:} Die Publisher- sowie Subscriber-\gls{container} starten und verbinden sich mit dem Broker. Die Subscriber abonnieren das konfigurierte Topic. Die Publisher warten bis zum übergebenen Startzeitpunkt und senden anschließend die Testnachrichten an das definierte Topic.
-  \item \textbf{Terminierung:} Nachdem alle Nachrichten ausgetauscht wurden, terminieren zuerst die Publisher und anschließend die Subscriber, ausgelöst durch den Timeout.
+  \item \textbf{Build:} Mit \texttt{make build} werden alle Docker-\gls{image}s erstellt. Dieser Schritt ist nur notwendig, nachdem Änderungen am Code vorgenommen wurden.
+  \item \textbf{Start:} Der Befehl \texttt{make mqtt} oder \texttt{make nats} unter Angabe des Szenarios initiiert den Test. Außerdem wird der Startzeitpunkt des Experiments aus der Anzahl der teilnehmenden Clients berechnet. \gls{compose} beginnt mit dem Starten der \gls{container}.
+  \item \textbf{Metadaten:} Der Service \texttt{metadata} startet als erstes, schreibt die JSON-Datei in das vorgesehene Verzeichnis und terminiert erfolgreich.
+  \item \textbf{Ressourcen-Monitoring:} Nachdem die Metadaten persistiert wurden, wird der Service \texttt{monitoring} gestartet, der die Ressourcen aller MQTT- beziehungsweise NATS-\gls{container} überwacht. Das Skript wartet mit der Aufzeichnung bis zum vorgegebenen Startzeitpunkt.
+  \item \textbf{Broker:} Der für den Test benötigte Broker wird gestartet und ist bereit, Client-\break Verbindungen zu akzeptieren.
+  \item \textbf{Clients:} Die Publisher- und Subscriber-\gls{container} starten und verbinden sich mit dem Broker. Die Subscriber abonnieren das konfigurierte Topic. Die Publisher warten bis zum vorgegebenen Startzeitpunkt und senden anschließend die Testnachrichten an das definierte Topic.
+  \item \textbf{Terminierung:} Nachdem alle Nachrichten ausgetauscht wurden, terminieren zuerst die Publisher und anschließend die Subscriber, ausgelöst durch einen Timeout.
   \item \textbf{Beenden:} Mit \texttt{make down} werden alle \gls{container} und Volumes entfernt.
 \end{enumerate}
