@@ -26,12 +26,17 @@
 
     \hspace{1cm}
     \begin{minipage}{\dimexpr\textwidth-1.5cm\relax}
-        \hrulefill
+        % \hrulefill
 
-        \vspace{2em}
+        % \vspace{2em}
 
         \let\documentYear\relax
-        {\LARGE\textbf{\textsf{\documentSubject\documentYear}}}
+        {\Large\textsf{\makebox[\linewidth]{%
+                    \hrulefill\hspace{0.8em}%
+                    \raisebox{-0.7ex}{\textbf{\documentSubject\documentYear}}%
+                    \hspace{0.4em}\hrulefill%
+                }}}
+        
 
         \vspace{2em}
 
@@ -39,12 +44,17 @@
 
         % \vspace{2em}
 
-        {\RaggedRight
+        {\Centering
         \setstretch{1}
-        \LARGE\textsf{\documentSubtitle}\par}
+        \huge\textsf{
+            Evaluierung von\\
+            Publish/Subscribe-Kommunikationsprotokollen\\
+            für die Echtzeit-Datenübertragung\\
+            im Software-Defined Vehicle
+        }\par}
 
 
-        \vspace{1em}
+        \vspace{2em}
 
         \hrulefill
     \end{minipage}
@@ -53,18 +63,20 @@
 
     \vfil
 
-    \begingroup
-    \centering
-    \ifbool{thesis}{
-        \textsf{
-            Zur Erlangung des akademischen Grades\\
-            \textbf{\degree}\\
-            im Studiengang \studies\\
-            an der\\
-            \university\\
-        }
-    }{}
-    \endgroup
+    \hspace{1cm}
+    \begin{minipage}{\dimexpr\textwidth-1.5cm\relax}
+        \ifbool{thesis}{
+            \Centering
+            \setstretch{1}
+            \textsf{
+                Zur Erlangung des akademischen Grades\\
+                \textbf{\degree}\\
+                im Studiengang \studies\xspace an der\\
+                \university\\
+            }
+        }{}
+    \end{minipage}
+
 
     %----------------------------------------------------------------------------
 
@@ -72,16 +84,19 @@
 
     \hspace{1cm}
     \begin{minipage}{\dimexpr\textwidth-1.5cm\relax}
-        {\Large\textsf{
-            \ifbool{thesis}{
+        \setstretch{1}
+        \ifbool{thesis}{
+            \textsf{
                 vorgelegt von \\\textbf{\documentAuthor}
-            }{
-                \textbf{Autor\ifbool{singleAuthor}{}{en}:} \\\documentAuthor
-            }}}
+            }
+        }{
+            \textbf{Autor\ifbool{singleAuthor}{}{en}:} \\\documentAuthor
+        }
 
         \vspace{0.5cm}
 
-        {\Large\textsf{
+        {
+            \textsf{
             \textbf{Betreuende:}
             \ifbool{tutorA}{\\\tutorAName}{}
             \ifbool{tutorB}{\\\tutorBName}{}
@@ -89,7 +104,8 @@
 
         \vspace{0.5cm}
 
-        {\Large\textsf{
+        {
+            \textsf{
             \textbf{Abgabedatum:} \\\documentDate
         }}
     \end{minipage}
