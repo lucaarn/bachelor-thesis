@@ -1,7 +1,7 @@
 \section{Implementierung der Testumgebung}
 \label{sec:04-02-implementation}
 
-Im Folgenden wird die konkrete Implementierung der zuvor vorgestellten \nameref{sec:04-01-architecture} beschrieben. Der Fokus liegt dabei auf den Komponenten und Mechanismen, die unmittelbar an der \gls{pubsub}-Kommunikation beteiligt sind. Ziel ist es, sowohl die protokollunabhängige Grundstruktur als auch die protokollspezifischen Erweiterungen für MQTT und NATS nachvollziehbar darzustellen. Unterstützende Komponenten wie der Metadaten-Service oder das Ressourcen-Monitoring werden funktional eingesetzt, sind jedoch kein zentraler Bestandteil der Architektur und werden daher nicht im Detail erläutert.
+Im Folgenden wird die konkrete Implementierung der zuvor dargestellten \nameref{sec:04-01-architecture} beschrieben. Der Fokus liegt dabei auf den Komponenten und Mechanismen, die unmittelbar an der \gls{pubsub}-Kommunikation beteiligt sind. Ziel ist es, sowohl die protokollunabhängige Grundstruktur als auch die protokollspezifischen Erweiterungen für MQTT und NATS nachvollziehbar darzustellen. Unterstützende Komponenten wie der Metadaten-Service oder das Ressourcen-Monitoring werden funktional eingesetzt, sind jedoch kein zentraler Bestandteil der Architektur und werden daher nicht im Detail erläutert.
 
 \subsection{Ausführungsumgebung}
 
@@ -41,7 +41,7 @@ Zunächst werden die \nameref{para:04-02-01-system} des Testsystems dargestellt 
 \paragraph{Technologien und Werkzeuge}
 \label{para:04-02-01-technologies}
 
-\vref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten \nameref{subsec:04-01-02-components} erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung sowie der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen.
+\vref{tab:04-02-artifacts} gibt einen Überblick über die eingesetzten Technologien, Bibliotheken und Werkzeuge der Testumgebung. Die Implementierung der in \autoref{subsec:04-01-02-components} vorgestellten Komponenten erfolgt in Python. Die Entscheidung für Python wurde aufgrund der guten Unterstützung asynchroner Programmierung sowie der Verfügbarkeit stabiler Client-Bibliotheken für MQTT und NATS getroffen.
 
 \pagebreak
 
@@ -111,7 +111,7 @@ class SubscriberConfig(BaseConfig):
 \paragraph{Nachrichtengenerierung}
 \label{para:04-02-03-02-message-generation}
 
-Ein zentrales Ziel der Testumgebung ist das Generieren von Nachrichten mit fester Größe, um die in \vref{tab:03-02-scenarios} definierten \nameref{tab:03-02-scenarios} korrekt abzubilden. Hierzu wird der Payload einer Nachricht dynamisch so erzeugt, dass eine vorgegebene Zielgröße exakt erreicht wird. Die Nachrichten bestehen aus strukturierten Metadaten (Zeitstempel und Nachrichten-ID) sowie einem variablen Padding-Anteil. Die Generierung der Testnachrichten ist deterministisch, um Reproduzierbarkeit zu gewährleisten.
+Ein zentrales Ziel der Testumgebung ist das Generieren von Nachrichten mit fester Größe, um die in \vref{tab:03-02-scenarios} definierten Testszenarien korrekt abzubilden. Hierzu wird der Payload einer Nachricht dynamisch so erzeugt, dass eine vorgegebene Zielgröße exakt erreicht wird. Die Nachrichten bestehen aus strukturierten Metadaten (Zeitstempel und Nachrichten-ID) sowie einem variablen Padding-Anteil. Die Generierung der Testnachrichten ist deterministisch, um Reproduzierbarkeit zu gewährleisten.
 
 \pagebreak
 
@@ -220,7 +220,7 @@ nats-publisher:
 
 \paragraph{Umgebungsvariablen}
 
-In \autoref{para:04-02-03-01-configuration} wurde die \nameref{para:04-02-03-01-configuration} der Clients unter Verwendung von Umgebungsvariablen beschrieben. Die Verwaltung dieser Variablen erfolgt über eine szenariospezifische \texttt{.env}-Datei sowie über manuell gesetzte Umgebungsvariablen.
+In \autoref{para:04-02-03-01-configuration} wurde die Konfigurationsverwaltung der Clients unter Verwendung von Umgebungsvariablen beschrieben. Die Verwaltung dieser Variablen erfolgt über eine szenariospezifische \texttt{.env}-Datei sowie über manuell gesetzte Umgebungsvariablen.
 
 \paragraph{Volumes}
 
