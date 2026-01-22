@@ -1,7 +1,7 @@
 \section{Bewertungsmetriken und Szenarien}
 \label{sec:03-02-metrics}
 
-Aufbauend auf den in \vref{sec:03-01-realtime-communication} abgeleiteten domänenspezifischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt} wird hier der Bewertungsrahmen zur Evaluation der Protokolle aufgestellt. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \autoref{subsec:03-02-04-scenarios} werden die zuvor formulierten Anforderungen in messbare Szenarien überführt, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
+Aufbauend auf den in \autoref{sec:03-01-realtime-communication} abgeleiteten domänenspezifischen Anforderungen an die Kommunikation zwischen \gls{sdv} und \gls{dt} wird hier der Bewertungsrahmen zur Evaluation der Protokolle aufgestellt. Der Bewertungsrahmen gliedert sich in quantitative und qualitative Metriken. Es werden zentrale Parameter für die Testszenarien definiert, anhand derer der Einfluss einzelner Faktoren untersucht werden kann. In \autoref{subsec:03-02-04-scenarios} werden die zuvor formulierten Anforderungen in messbare Szenarien überführt, mit denen objektive und reproduzierbare Experimente durchgeführt werden können.
 
 \subsection{Quantitative Metriken}
 \label{subsec:03-02-01-quantitive}
@@ -53,12 +53,12 @@ Da die Umsetzung von \gls{autorisierung} zwar in NATS verfügbar, jedoch nicht T
 Neben den allgemeinen Parametern gibt es zusätzlich solche, die lediglich speziell für ein Protokoll gesetzt werden können:
 
 \begin{itemize}
-    \item \textbf{MQTT \gls{qos}-Level:} Vergleich der Zustellungsmechanismen \gls{qos}~0, 1 und 2
+    \item \textbf{MQTT \gls{qos}-Level:} Vergleich der Zustellungsmechanismen
     \item \textbf{MQTT Retain:} Setzen der Retain-Flag zur Persistierung von Nachrichten im Broker
     \item \textbf{NATS JetStream:} Vergleich zwischen NATS ohne und mit der Verwendung von Streams
 \end{itemize}
 
-Es wird bewusst nur NATS JetStream betrachtet, da auch für MQTT lediglich eine Broker-Implementierung eingesetzt wird. JetStream bietet zudem einen flexiblen Einsatz auch ohne Streams. Auf das Clustering von NATS wird verzichtet, da dies kein Bestandteil des MQTT-Standard ist.
+Es wird bewusst nur NATS JetStream betrachtet, da auch für MQTT lediglich eine Broker-Implementierung eingesetzt wird. JetStream bietet zudem einen flexiblen Einsatz auch ohne Streams. Auf das Clustering von NATS wird verzichtet, da dies kein Bestandteil des MQTT-Standards ist.
 
 \subsection{Qualitative Metriken}
 \label{subsec:03-02-03-qualitative}

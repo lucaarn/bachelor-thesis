@@ -1,7 +1,7 @@
 \section{Systemarchitektur}
 \label{sec:04-01-architecture}
 
-Die prototypische Testumgebung folgt einer containerbasierten Architektur, die eine reproduzierbare und vergleichbare Untersuchung der beiden \gls{pubsub}-Protokolle ermöglicht. Ziel der Architektur ist es, den Datenaustausch zwischen einem \gls{sdv} und einem \gls{dt} in abstrahierter Form nachzubilden und dabei den Einfluss der eingesetzten Protokolle isoliert zu analysieren. Dieses Kapitel beschreibt den konzeptionellen Aufbau des Systems, die Interaktion der einzelnen Komponenten sowie zentrale Entwurfsentscheidungen.
+Die prototypische Testumgebung folgt einer \glslink{container}{containerbasierten} Architektur, die eine reproduzierbare und vergleichbare Untersuchung der beiden \gls{pubsub}-Protokolle ermöglicht. Ziel der Architektur ist es, den Datenaustausch zwischen einem \gls{sdv} und einem \gls{dt} in abstrahierter Form nachzubilden und dabei den Einfluss der eingesetzten Protokolle isoliert zu analysieren. Dieses Kapitel beschreibt den konzeptionellen Aufbau des Systems, die Interaktion der einzelnen Komponenten sowie zentrale Entwurfsentscheidungen.
 
 \subsection{Überblick}
 \label{subsec:04-01-01-overview}
@@ -12,7 +12,7 @@ Die Systemarchitektur orientiert sich am klassischen \gls{pubsub}-Kommunikations
 
 \paragraph{Skalierbarkeit} Die Architektur muss eine flexible Skalierung der Publisher und Subscriber ermöglichen, um die verschiedenen Test- und Last-Szenarien durchführen zu können. Die Anzahl der Clients ist zur Laufzeit ohne Code-Änderungen konfigurierbar.
 
-\paragraph{Isolation} Jede Komponente des Systems läuft in einem eigenen \gls{container}, wodurch die gegenseitige Beeinflussung minimiert werden.
+\paragraph{Isolation} Jede Komponente des Systems läuft in einem eigenen \gls{container}, wodurch die gegenseitige Beeinflussung minimiert wird.
 
 \pagebreak
 
@@ -85,7 +85,7 @@ Da alle \gls{container} auf demselben \gls{host} ausgeführt werden, nutzen Publ
 \subsection{Lebenszyklus}
 \label{subsec:04-01-05-lifecycle}
 
-Der Ablauf eines Testdurchlaufs ist sequenziell gestaltet, um konsistente Startbedingungen sicherzustellen. Zunächst wird der Metadaten-Service gestartet und nach erfolgreichem Schreiben der Daten beendet. Anschließend werden schrittweise der Service zum Ressourcen-Monitoring, der Broker sowie die Clients gestartet. Abhängig von der Anzahl der Clients wird eine Startzeit festgelegt, bis zu der sich alle Clients mit dem Broker verbinden. Nach Ablauf dieser Wartezeit beginnen alle Publisher gleichzeitig mit der Veröffentlichung der Nachrichten. Dieser Ablauf stellt sicher, dass sämtliche relevanten Metriken erfasst werden und keine Nachrichten aufgrund nicht verfügbarer Komponenten verloren gehen.
+Der Ablauf eines Testdurchlaufs ist sequenziell gestaltet, um konsistente Startbedingungen sicherzustellen. Zunächst wird der Metadaten-Service gestartet und nach erfolgreichem Schreiben der Daten beendet. Anschließend werden schrittweise der Service zum Ressourcen-Monitoring, der Broker sowie die Clients gestartet. Abhängig von der Anzahl der Clients wird eine Startzeit festgelegt, bis zu der sich alle Clients mit dem Broker verbunden haben müssen. Nach Ablauf dieser Wartezeit beginnen alle Publisher gleichzeitig mit der Veröffentlichung der Nachrichten. Dieser Ablauf stellt sicher, dass sämtliche relevanten Metriken erfasst werden und keine Nachrichten aufgrund nicht verfügbarer Komponenten verloren gehen.
 
 \pagebreak
 

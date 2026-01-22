@@ -131,9 +131,11 @@ def close(self):
 
 \paragraph{Abstrakte Basisklassen}
 
-Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basisklassen, die in \vref{fig:04-02-01-abc-base-publisher-subscriber} dargestellt sind. Die abstrakten Methoden sind \textit{kursiv} dargestellt. Die Klassen definieren für den Client den grundlegenden Ablauf eines Testdurchlaufs, einschließlich Verbindungsaufbau, Nachrichtenverarbeitung und kontrollierter Terminierung. Darüber hinaus stellt unter anderem eine Hilfsfunktion den Kontext für den Aufbau einer verschlüsselten Verbindung bereit. Die insgesamt vier unterschiedlichen abstrakten Methoden werden von Protokoll-Clients in Abhängigkeit von der verwendeten Bibliothek implementiert. Auf diese Weise bleibt der Ablauf der Experimente unabhängig vom eingesetzten Protokoll identisch.
+Die Implementierung der Publisher und Subscriber basiert auf abstrakten Basisklassen, die in \vref{fig:04-02-01-abc-base-publisher-subscriber} dargestellt sind. Die abstrakten Methoden sind \textit{kursiv} dargestellt. Über die abgebildeten Methoden der abstrakten Klassen wird der grundlegende Ablauf eines Testdurchlaufs, einschließlich Verbindungsaufbau, Nachrichtenverarbeitung und kontrollierter Terminierung definiert. Darüber hinaus stellt unter anderem eine Hilfsfunktion den Kontext für den Aufbau einer verschlüsselten Verbindung bereit.
 
-\begin{figure}[H]
+Die abstrakten Methoden werden von den Clients in Abhängigkeit von der verwendeten Bibliothek implementiert. Auf diese Weise bleibt der Ablauf der Experimente unabhängig vom eingesetzten Protokoll identisch.
+
+\begin{figure}
   \centering
   \begin{tikzpicture}[
       class/.style={rectangle, draw=black, minimum width=4cm, minimum height=1.2cm},
@@ -184,9 +186,11 @@ await self.jetstream.add_stream(
 )
 \end{codebox}
 
+\pagebreak
+
 \subsection{Containerisierung}
 
-Die Orchestrierung der Testumgebung erfolgt mittels \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. In einer Compose-Datei werden alle benötigten Services definiert. In \vref{lst:04-02-compose} ist ein vollständig konfigurierter Client-Service dargestellt. Nachfolgend wird detailliert auf die Definition eines solchen Services eingegangen.
+Die Orchestrierung der Testumgebung erfolgt mittels \gls{compose}, das die Koordination mehrerer \gls{container} und deren Abhängigkeiten ermöglicht. In einer \glslink{compose}{Compose}-Datei werden alle benötigten Services definiert. In \vref{lst:04-02-compose} ist ein vollständig konfigurierter Client-Service dargestellt. Nachfolgend wird detailliert auf die Definition eines solchen Services eingegangen.
 
 \begin{codebox}[float,label={lst:04-02-compose}]{yaml}{Service für NATS-Publisher}
 nats-publisher:
@@ -246,7 +250,7 @@ Zusätzlich können die Services dynamisch über den Parameter \texttt{----scale
 
 \subsection{Testausführung und Parametrisierung}
 
-Die Testausführung sowie die Vor- und Nachbereitung werden über ein \texttt{Makefile} gesteuert, das eine einfache Anwendung der \glslink{compose}{Compose}-Befehle ermöglicht. Die Definition der Szenarien erfolgt in eigenen \texttt{.env}-Dateien, die bei der Testausführung übergeben werden.
+Die Testausführung sowie die Vor- und Nachbereitung werden über ein \textit{Makefile} gesteuert, das eine einfache Anwendung der \glslink{compose}{Compose}-Befehle ermöglicht. Die Definition der Szenarien erfolgt in eigenen \texttt{.env}-Dateien, die bei der Testausführung übergeben werden.
 
 \paragraph{Makefile-basierte Steuerung}
 
