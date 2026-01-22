@@ -31,12 +31,12 @@
 		\def\title{#1}
 	}
 
-	\markboth{\title\ -- \chaptername\ \thechapter\ }{}	% set chapter mark
+	\markboth{\title\ }{}	% set chapter mark
 }
 
 \renewcommand{\sectionmark}[1]{							% set section mark
 	\markright{
-		{\projectShortDescription}
+		{\chaptername\ \thechapter\ }
 	}
 }
 
@@ -79,7 +79,8 @@
 % set metadata of document
 \hypersetup{
 	pdfauthor={\firstAuthor},
-	pdftitle={\documentTitle\ -- \documentSubtitle},
+	% pdftitle={\documentTitle\ -- \documentSubtitle},
+	pdftitle={\documentSubtitle},
 	pdfsubject={\documentSubject \documentYear},
 	pdfkeywords={Betreut von \tutorAName und \tutorBName.}
 }
